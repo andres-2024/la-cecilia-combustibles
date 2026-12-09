@@ -1,0 +1,218 @@
+import { useMemo, useState } from 'react';
+import { IconoWhatsApp } from '../componentes/Iconos.jsx';
+import { useCatalogo } from '../contextos/Catalogo.jsx';
+import { useClub } from '../contextos/Club.jsx';
+import { useUI } from '../contextos/UI.jsx';
+import { WA_ESTACION } from '../lib/config.js';
+import { money, nf, norm } from '../lib/utils.js';
+import { traducirError } from '../lib/errores.js';
+import TarjetaProducto from './TarjetaProducto.jsx';
+
+const Vacio = ({ children }) => <div className="empty">{children}</div>;
+
+/** Barra lateral de accesos rápidos (escritorio). */
+export function Lateral() {
+  const { disponible } = useClub();
+  return (
+    <aside className="side" aria-label="Secciones">
+      <a href="#mercado">Mini-Mercado<small>Hielo, bebidas y más</small></a>
+      <a href="#playa">Playa de combustibles<small>Carga y lubricantes</small></a>
+      <a href="#promos">Promociones y vouchers<small>Ahorra en cada carga</small></a>
+      {disponible !== false && <a href="#club" className="side-club">La Cecilia Club<small>Suma puntos y canjéalos</small></a>}
+    </aside>
+  );
+}
+
+/** Cinta "Súmate al Club" junto al carrusel. */
+export function Cinta() {
+  const { cfg, abrirClub } = useClub();
+  const pct = cfg ? (cfg.voucher_bienvenida_pct ?? 0) : 20;
+  const bienv = cfg ? cfg.puntos_bienvenida : 10;
+  return (
+    <aside className="ribbon" id="reg">
+      <span className="rb-tag">La Cecilia Club</span>
+      <h3>Súmate al Club</h3>
+      <p className="rb-sub">Tu regalo de bienvenida te espera</p>
+      <ul className="rb-beneficios">
+        <li className="js-vb" hidden={!pct}><span className="rb-ico" aria-hidden="true">%</span>
+          <span><b><span className="js-vb-pct">{pct}</span>% de descuento</b><small>en tu próxima compra</small></span></li>
+        <li><span className="rb-ico" aria-hidden="true">★</span>
+          <span><b>+<span className="js-bienv">{bienv}</span> puntos</b><small>para empezar a sumar</small></span></li>
+      </ul>
+      <button className="btn rb-btn" type="button" data-club onClick={() => abrirClub()}>Quiero mi regalo</button>
+      <p className="rb-nota">Es gratis y te sumas en 1 minuto</p>
+    </aside>
+  );
+}
+
+/** Mini-Mercado y Playa de combustibles: buscador + categorías + grilla de productos. */
+export function Catalogo({ busqueda }) {
+  const { productos, estado, error, recargar } = useCatalogo();
+  const [cat, setCat] = useState('Todo');
+  const t = norm(busqueda);
+
+  const { mercado, playa, categorias } = useMemo(() => {
+    const coincide = p => norm(`${p.nombre} ${p.descripcion} ${p.categoria} ${p.detalle || ''}`).includes(t);
+    const cats = ['Todo', ...new Set(productos.filter(p => p.seccion === 'mercado').map(p => p.categoria))];
+    const c = cats.includes(cat) ? cat : 'Todo';
+    return {
+      categorias: cats,
+      // Al buscar se recorre todo el catálogo; el filtro de categoría aplica solo sin búsqueda.
+      mercado: productos.filter(p => p.seccion === 'mercado' && (t || c === 'Todo' || p.categoria === c) && coincide(p)),
+      playa: productos.filter(p => p.seccion === 'playa' && coincide(p))
+    };
+  }, [productos, cat, t]);
+
+  const cargando = <Vacio>Cargando productos…</Vacio>;
+  // Solo se arma cuando hay un error real (traducirError registra en consola lo que no reconoce).
+  const falla = () => <Vacio>{traducirError(error)} <button type="button" className="btn" data-retry onClick={recargar}>Reintentar</button></Vacio>;
+
+  return (
+    <>
+      <section className="s" id="mercado"><div className="wrap">
+        <h2>Mini-Mercado</h2>
+        <p className="lead">Todo lo que necesitas para el camino, listo para retirar.</p>
+        <div className="hero-img"><div className="em" aria-hidden="true">🧊🥤</div><div><b>Hielo y bebidas siempre frías</b><br /><span style={{ color: 'var(--mut)' }}>Retiro rápido en el local, sin esperas.</span></div></div>
+        <div className="chips" id="chips" role="group" aria-label="Categorías">
+          {estado === 'ok' && categorias.map(c => (
+            <button key={c} type="button" className="chip" data-cat={c} aria-pressed={c === (categorias.includes(cat) ? cat : 'Todo')}
+              onClick={() => setCat(c)}>{c}</button>
+          ))}
+        </div>
+        <div className="grid" id="mg" aria-live="polite">
+          {estado === 'cargando' ? cargando : estado === 'error' ? falla()
+            : mercado.length ? mercado.map(p => <TarjetaProducto key={p.id} p={p} />)
+            : <Vacio>{busqueda ? `Sin resultados para “${busqueda}”. Prueba con otra palabra.` : 'No hay productos en esta categoría.'}</Vacio>}
+        </div>
+      </div></section>
+
+      <section className="s" id="playa"><div className="wrap">
+        <h2>Playa de combustibles</h2>
+        <p className="lead">Combustibles y lubricantes. Compra tu voucher y úsalo cuando cargues.</p>
+        <div className="hero-img"><div className="em" aria-hidden="true">⛽</div><div><b>Carga con descuento</b><br /><span style={{ color: 'var(--mut)' }}>Vouchers prepagos para clientes registrados.</span></div></div>
+        <div className="grid" id="pg" aria-live="polite">
+          {estado === 'cargando' ? cargando : estado === 'error' ? null
+            : playa.length ? playa.map(p => <TarjetaProducto key={p.id} p={p} />)
+            : <Vacio>{busqueda ? `Sin resultados en la playa para “${busqueda}”.` : 'Pronto agregaremos productos.'}</Vacio>}
+        </div>
+      </div></section>
+    </>
+  );
+}
+
+/** Vouchers de descuento vigentes. "Obtener" lleva al club. */
+export function Vouchers() {
+  const { vouchers, estado } = useCatalogo();
+  const { abrirClub } = useClub();
+  return (
+    <section className="s" id="promos"><div className="wrap">
+      <h2>Promociones y vouchers</h2>
+      <p className="lead">Vouchers de carga para clientes registrados. Cuanto más cargas, más ahorras.</p>
+      <div className="vgrid" id="vg">
+        {estado === 'ok' && (vouchers.length ? vouchers.map((v, k) => (
+          <div className="vch" key={v.id ?? k}><div className="n">{v.porcentaje}%</div>
+            <b>{v.nombre}</b><p>{v.descripcion}</p>
+            <button type="button" className="btn p" data-reg onClick={() => abrirClub('vouchers')}>Obtener</button></div>
+        )) : <Vacio>No hay vouchers vigentes por el momento.</Vacio>)}
+      </div>
+    </div></section>
+  );
+}
+
+/** Sección pública de La Cecilia Club: cómo funciona, cuánto se suma y qué se puede canjear. */
+export function SeccionClub() {
+  const { cfg, productos, canjes, disponible, socio, abrirClub } = useClub();
+  if (disponible === false) return <section className="s club" id="club" hidden />;
+  const bienv = cfg ? cfg.puntos_bienvenida : 10;
+  const pct = cfg ? (cfg.voucher_bienvenida_pct ?? 0) : 20;
+  const cargando = !cfg;
+  return (
+    <section className="s club" id="club"><div className="wrap">
+      <div className="club-hero">
+        <div className="club-hero-txt">
+          <span className="pill">Programa de puntos</span>
+          <h2>La Cecilia Club</h2>
+          <p className="lead">Súmate gratis, acumula puntos en cada carga y en cada compra del Mini-Mercado, y canjéalos por descuentos.</p>
+          <button type="button" className="btn p lg" data-club id="clubCta" onClick={() => abrirClub()}>
+            {socio ? 'Ver mi club' : 'Quiero sumarme'}</button>
+        </div>
+        <div className="tarjeta-club demo" aria-hidden="true">
+          <div className="tc-top"><span className="tc-logo">LC</span><span>La Cecilia Club</span></div>
+          <div className="tc-pts"><b>{bienv}</b><small>puntos de bienvenida</small></div>
+          <div className="tc-num">LCC-000000</div>
+        </div>
+      </div>
+      <ol className="club-pasos">
+        <li><span className="n">1</span><b>Súmate</b><span>Crea tu cuenta, ingresa tu DNI y recibe <b className="js-bienv">{bienv}</b> puntos de regalo
+          <span className="js-vb" hidden={!pct}> y un voucher del <b className="js-vb-pct">{pct}</b>% para tu primera carga</span>.</span></li>
+        <li><span className="n">2</span><b>Suma en cada compra</b><span>Muestra tu tarjeta digital o tu DNI al pagar y sumamos tus puntos.</span></li>
+        <li><span className="n">3</span><b>Canjea</b><span>Cambia tus puntos por vouchers de descuento desde tu cuenta.</span></li>
+      </ol>
+      <div className="club-cols">
+        <div><h3>Cuánto sumas</h3>
+          <div className="club-reglas" id="clubReglas">
+            {cargando ? <Vacio>Cargando…</Vacio> : productos.length ? productos.map(p => (
+              <div className="regla" key={p.codigo}>
+                <span className="regla-ic" aria-hidden="true">{p.seccion === 'playa' ? '⛽' : '🛒'}</span>
+                <div><b>{p.nombre}</b><small>por cada $1.000</small></div>
+                <span className="regla-pts">{p.puntos_por_mil}<small>{p.puntos_por_mil === 1 ? 'punto' : 'puntos'}</small></span>
+              </div>)) : <Vacio>Pronto publicaremos las reglas.</Vacio>}
+          </div></div>
+        <div><h3>Qué puedes canjear</h3>
+          <div className="club-canjes" id="clubCanjes">
+            {cargando ? <Vacio>Cargando…</Vacio> : canjes.length ? canjes.map(k => (
+              <div className="canje-pub" key={k.id}>
+                <div className="pct">{k.porcentaje}%</div>
+                <div><b>{k.nombre}</b><small>{nf(k.puntos)} puntos · {k.condicion}</small></div>
+              </div>)) : <Vacio>Pronto publicaremos los canjes.</Vacio>}
+          </div></div>
+      </div>
+      <p className="muted club-legal" id="clubLegal">{cfg && `Se suma por cada $1.000 completos de cada compra. Los puntos vencen a los ${cfg.meses_vencimiento} meses `
+        + `de cada compra y, al canjear, se usan primero los que vencen antes. Los vouchers son válidos por ${cfg.dias_voucher} días `
+        + 'desde el canje. Para sumar, muestra tu tarjeta digital o tu DNI al pagar.'}</p>
+    </div></section>
+  );
+}
+
+export function Nosotros() {
+  return (
+    <section className="s" id="nosotros"><div className="wrap">
+      <h2>Nosotros</h2>
+      <p className="lead">Una estación pensada para que cargues, compres y sigas tu camino.</p>
+      <div className="tl">
+        <div><b>Nuestra historia</b><br />Empezamos como una estación de barrio y crecimos junto a nuestros clientes. (Reemplaza este texto con la biografía real de la empresa.)</div>
+        <div><b>Visión</b><br />Ser la estación de confianza de la zona, con atención rápida y tecnología al servicio del cliente.</div>
+        <div><b>Valores</b><br />Confianza, rapidez y trato cercano.</div>
+      </div>
+    </div></section>
+  );
+}
+
+export function BandaLibro() {
+  const { abrirLibro } = useUI();
+  return (
+    <section className="s libro-band" id="libro"><div className="wrap">
+      <div className="lb">
+        <div>
+          <h2>Libro de quejas y sugerencias</h2>
+          <p>¿Algo no salió como esperabas o quieres felicitar al equipo? Cuéntanos y recibirás un número de seguimiento.</p>
+        </div>
+        <button type="button" className="btn p lg" data-libro onClick={abrirLibro}>Abrir libro de quejas</button>
+      </div>
+    </div></section>
+  );
+}
+
+export function Pie() {
+  const { abrirLibro } = useUI();
+  return (
+    <>
+      <footer><div className="wrap">
+        <div><b>La Cecilia Combustibles</b><br />© 2026. Todos los derechos reservados.</div>
+        <div><a href={`https://wa.me/${WA_ESTACION}`} target="_blank" rel="noopener">WhatsApp</a> · <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a> · <button type="button" className="link" data-libro onClick={abrirLibro}>Libro de quejas</button></div>
+      </div></footer>
+      <a className="wa" href={`https://wa.me/${WA_ESTACION}?text=Hola%2C%20quisiera%20consultar...`} target="_blank" rel="noopener"
+        aria-label="Escríbenos por WhatsApp" data-tip="Escríbenos por WhatsApp"><IconoWhatsApp /></a>
+    </>
+  );
+}

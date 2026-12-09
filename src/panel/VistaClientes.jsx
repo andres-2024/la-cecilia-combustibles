@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from 'react';
+import Dialogo from '../componentes/Dialogo.jsx';
+import { IconoFicha } from '../componentes/Iconos.jsx';
+import { ENCABEZADOS_CSV_CLIENTES, FILTROS_CLIENTE, agruparFamilia, faltaMigracionClientes, filaCSVCliente, filtrarClientes, incompleto, inicial, nomCompleto } from '../lib/clientes.js';
+import { exportarCSV } from '../lib/panel.js';
+import { sb } from '../lib/supabase.js';
+import { ROLES, nf } from '../lib/utils.js';
+import FichaCliente from './FichaCliente.jsx';
+import { EstadoVista } from './Tabla.jsx';
+import { useCarga } from './useCarga.js';
+
+/** Clientes (encargado y super admin): lista con buscador y filtros; al tocar uno se abre su ficha completa. */
+export default function VistaClientes() {
+  const [texto, setTexto] = useState(''), [q, setQ] = useState(''), [filtro, setFiltro] = useState('');
+  const [ficha, setFicha] = useState(null);   // posición dentro de la lista filtrada, o null
+  const ultimoFoco = useRef(null);
+
+  // La búsqueda se hace en la base, un instante después de dejar de escribir.
+  useEffect(() => { const t = setTimeout(() => setQ(texto), 300); return () => clearTimeout(t); }, [texto]);
+
+  const carga = useCarga(async () => {
+    const { data, error } = await sb.rpc('clientes_listado', { p_texto: q.trim() || null });
+    if (error) { if (faltaMigracionClientes(error)) return { falta: true }; throw error; }
+    // Familiares (10_familia.sql): se agregan a la ficha si la tabla existe.
+    const fam = await sb.from('clientes_familia').select('user_id,nombre,parentesco,dia,mes').order('mes').order('dia');
+    return { filas: data, familia: agruparFamilia(fam.error ? [] : fam.data) };
+  }, [q]);
+
+  const d = carga.data;
+  if (d?.falta) return <><h2 style={{ marginTop: 0 }}>Clientes</h2><p className="note">Para ver la ficha completa de los clientes, ejecuta <b>supabase/09_clientes.sql</b> en el SQL Editor de Supabase (ver README).</p></>;
+  const lista = d ? filtrarClientes(d.filas, filtro) : [];
+
+  return (
+    <>
+      <div className="toolbar"><h2 style={{ margin: 0 }}>Clientes</h2>
+        {lista.length > 0 && <button type="button" className="btn" id="cliCsv"
+          onClick={() => exportarCSV('clientes.csv', ENCABEZADOS_CSV_CLIENTES, lista.map(c => filaCSVCliente(c, d.familia)))}>Descargar CSV</button>}</div>
+      <p className="note">Datos personales de los clientes: úsalos solo para atenderlos. Para enviar promociones, respeta los permisos
+        que cada uno eligió en "Mis datos" (filtro «Aceptan WhatsApp» y columnas del CSV) (Ley 25.326).</p>
+      <form className="filtros" id="cliF" role="search" aria-label="Buscar clientes" onSubmit={e => e.preventDefault()}>
+        <label className="ancho">Buscar<input type="search" name="q" value={texto} onChange={e => setTexto(e.target.value)} autoComplete="off"
+          placeholder="Nombre, apellido, correo, DNI, N° de socio, teléfono o vehículo" /></label>
+        <label>Mostrar<select name="filtro" value={filtro} onChange={e => setFiltro(e.target.value)}>
+          {FILTROS_CLIENTE.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></label>
+      </form>
+      <EstadoVista {...carga} />
+      {d && <>
+        <p className="muted" style={{ margin: '0 0 10px' }} id="cliRes">{lista.length} de {d.filas.length} persona(s){q.trim() ? ` para “${q.trim()}”` : ''}.
+          {' '}Toca un cliente para ver su ficha completa.</p>
+        {lista.length ? <ul className="cli-lista">{lista.map((c, i) => (
+          <li key={c.user_id}>
+            <button type="button" className="cli-fila" data-ficha={i} aria-label={`Ver la información completa de ${nomCompleto(c)}`}
+              onClick={e => { ultimoFoco.current = e.currentTarget; setFicha(i); }}>
+              <span className="avatar cli-av" aria-hidden="true">{inicial(c)}</span>
+              <span className="cli-nom"><b>{nomCompleto(c)}</b>
+                <small>{c.numero ? <><span className="cli-num">{c.numero}</span> · {nf(c.saldo)} pts</> : 'Sin club'}{c.rol !== 'cliente' ? ` · ${ROLES[c.rol] || c.rol}` : ''}</small></span>
+              {incompleto(c) && <span className="cli-falta" title="Le faltan datos">Faltan datos</span>}
+              <span className="ico cli-ver" data-tip="Haz clic para ver la información completa" aria-hidden="true"><IconoFicha /></span>
+            </button></li>))}</ul>
+          : <div className="empty">{q.trim() || filtro ? 'No hay clientes que coincidan.' : 'Todavía no hay clientes registrados.'}</div>}
+      </>}
+      <Dialogo abierto={ficha !== null} onCerrar={() => { setFicha(null); ultimoFoco.current?.focus?.(); }} id="fichaD" className="ancho ficha-d" aria-labelledby="fichaT">
+        {ficha !== null && lista.length > 0 && <FichaCliente lista={lista} i={ficha} setI={setFicha} familia={d.familia} />}
+      </Dialogo>
+    </>
+  );
+}

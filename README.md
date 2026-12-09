@@ -1,0 +1,96 @@
+# La Cecilia Combustibles — versión React
+
+Sitio de la estación de servicio y su panel de gestión, hechos con **React 18 + Vite** y **Supabase**
+(base de datos, ingreso de usuarios y archivos). Se publica como sitio estático en **GitHub Pages**.
+
+Qué incluye:
+
+- **Sitio público** (`index.html`): catálogo con buscador y categorías, carrusel de promociones, carrito y pedido,
+  comprobantes de pago, libro de quejas (llega en PDF por correo), ingreso / registro / recuperar contraseña,
+  **La Cecilia Club** (puntos, canjes, vouchers con QR, ticket por foto) y **Mis datos** (celular, cumpleaños, vehículos, familia).
+- **Panel de gestión** (`admin.html`): productos, promociones y vouchers (con fotos), pedidos, comprobantes, clientes,
+  club (cargar consumos, validar vouchers, tickets, socios, control por persona, reglas), precios, reclamos, campañas,
+  suscriptores y usuarios.
+
+La versión original (HTML/JS) sigue intacta en la carpeta `PROYECTO` y funciona sin cambios.
+
+## Requisitos
+Node.js 18 o superior (recomendado 20).
+
+## Uso en tu computadora
+```bash
+npm install
+cp .env.example .env     # completa con tus datos de Supabase (vacío = modo demostración, sin base de datos)
+npm run dev              # servidor local con recarga automática (sitio: /  ·  panel: /admin.html)
+npm test                 # pruebas unitarias y de componentes (vitest)
+npm run build            # genera dist/ con las dos páginas listo para publicar
+npm run preview          # sirve dist/ para revisarlo antes de publicar
+```
+En Windows, en lugar de `cp` usa `copy .env.example .env`.
+
+## Puesta en marcha de Supabase (una sola vez)
+1. Crea el proyecto en <https://supabase.com> (región más cercana: São Paulo).
+2. *SQL Editor* → pega y ejecuta **`supabase/schema.sql`** (instalación completa). Si tu base ya existía, ejecuta solo las migraciones
+   que te falten, **en orden**: `02` … `14`. Las del club, vendedor, clientes y fotos son necesarias para que el panel muestre todas sus secciones;
+   si falta alguna, la pantalla lo avisa y dice cuál ejecutar.
+3. Copia la **Project URL** y la clave **anon / publishable** (*Project Settings → API Keys*) en `.env`.
+   ⚠️ Nunca uses la clave `service_role` ni la *secret* en el sitio.
+4. *Authentication → URL Configuration*: en **Site URL** pon la dirección final del sitio (ver «Publicar») y en **Redirect URLs** agrega
+   también `http://localhost:5173/**` para probar en tu computadora.
+5. Crea el primer **super admin**: entra al sitio, toca *Ingresar → Crear cuenta*, confirma el correo y ejecuta:
+   ```sql
+   update public.profiles set rol = 'superadmin' where email = 'tu@correo.com';
+   ```
+   Desde `admin.html` → **Usuarios** asignas después los roles *Vendedor/a* y *Encargado/a*.
+6. **Libro de quejas por correo:** despliega la Edge Function `supabase/functions/enviar-reclamo/index.ts`
+   (*Edge Functions → Deploy a new function → Via Editor*), desactiva *Verify JWT* y carga los secrets `RESEND_API_KEY` y `MAIL_DESTINO`.
+
+## Niveles de acceso
+| Rol | Qué puede hacer |
+|---|---|
+| Visitante | Ver catálogo, promos y vouchers; libro de quejas; suscribirse |
+| Cliente | + Pedidos, comprobantes, Mi Club y Mis datos |
+| Vendedor/a | + Panel: ver pedidos y comprobantes, cargar consumos y validar vouchers del club, pedir cambios de precio |
+| Encargado/a | + Cargar productos, promos y vouchers; ver reclamos y suscriptores; aprobar precios; tickets, socios, consumos y control del club |
+| Super admin | + Modificar y borrar todo, reglas del club, usuarios y roles, cambios de precio directos |
+
+Los permisos los aplica **la base de datos** (Row Level Security y funciones). Ocultar botones en la pantalla es solo comodidad:
+aunque alguien manipule el navegador, la base rechaza la acción.
+
+## Publicar en GitHub Pages
+El archivo `.github/workflows/pages.yml` compila y publica solo, cada vez que subes cambios a la rama `main`
+(antes corre las pruebas: si fallan, no se publica).
+
+1. Crea un repositorio en GitHub y sube el contenido de esta carpeta (no subas `.env`: ya está en `.gitignore`).
+2. *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
+3. *Settings → Secrets and variables → Actions → New repository secret*: crea `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+4. Sube un cambio a `main` (o *Actions → Publicar en GitHub Pages → Run workflow*). Al terminar, el sitio queda en
+   `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/` y el panel en `…/admin.html`.
+5. Pon esa dirección en *Authentication → URL Configuration* de Supabase (Site URL y Redirect URLs).
+
+`vite.config.js` usa `base: './'`, por lo que el sitio funciona en cualquier subcarpeta o dominio propio.
+
+## Estructura
+```
+index.html, admin.html     las dos páginas de entrada
+src/
+  lib/          lógica pura (sin pantalla) con sus pruebas: utilidades, errores, club, perfil, catálogo, imágenes,
+                precios, clientes, campañas, club (panel), permisos del panel
+  hooks/        useFormulario (valores, errores y foco)
+  componentes/  Dialogo, Campo, Tooltip, Aviso, Iconos, Qr
+  contextos/    Toast, Confirmar, Auth, Catalogo, Club, Perfil, Carrito, UI (sitio) y Panel (usuario y rol del panel)
+  sitio/        pantallas del sitio público
+  panel/        pantallas del panel de gestión (una vista por sección)
+supabase/       esquema, migraciones SQL y Edge Function
+.github/workflows/pages.yml   publicación automática
+```
+
+## Pruebas
+- `npm test`: pruebas unitarias y de componentes (vitest + Testing Library).
+- Las pruebas de navegador real (Playwright) recorren el sitio y el panel con cada rol contra una base PostgreSQL con las mismas políticas de seguridad;
+  cubren permisos reales, validaciones, celular a 360 px y ausencia de errores de consola.
+
+## Seguridad
+- Solo la clave pública (anon / publishable) va en el navegador. Nunca la `service_role`.
+- React escapa el texto por defecto: no se usa `dangerouslySetInnerHTML`.
+- Los puntos del club los calcula siempre la base de datos; la pantalla solo los muestra.
