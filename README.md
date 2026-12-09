@@ -31,7 +31,7 @@ En Windows, en lugar de `cp` usa `copy .env.example .env`.
 ## Puesta en marcha de Supabase (una sola vez)
 1. Crea el proyecto en <https://supabase.com> (región más cercana: São Paulo).
 2. *SQL Editor* → pega y ejecuta **`supabase/schema.sql`** (instalación completa). Si tu base ya existía, ejecuta solo las migraciones
-   que te falten, **en orden**: `02` … `14`. Las del club, vendedor, clientes y fotos son necesarias para que el panel muestre todas sus secciones;
+   que te falten, **en orden**: `02` … `15` (la 15 es la de seguridad: topes anti-spam). Las del club, vendedor, clientes y fotos son necesarias para que el panel muestre todas sus secciones;
    si falta alguna, la pantalla lo avisa y dice cuál ejecutar.
 3. Copia la **Project URL** y la clave **anon / publishable** (*Project Settings → API Keys*) en `.env`.
    ⚠️ Nunca uses la clave `service_role` ni la *secret* en el sitio.
@@ -89,6 +89,7 @@ supabase/       esquema, migraciones SQL y Edge Function
 - `npm test`: pruebas unitarias y de componentes (vitest + Testing Library).
 - Las pruebas de navegador real (Playwright) recorren el sitio y el panel con cada rol contra una base PostgreSQL con las mismas políticas de seguridad;
   cubren permisos reales, validaciones, celular a 360 px y ausencia de errores de consola.
+- `seguridad/`: informe de la revisión de seguridad y los scripts de ataque (inyección SQL, acceso por rol, XSS, abuso). Solo para la base local de pruebas.
 
 ## Seguridad
 - Solo la clave pública (anon / publishable) va en el navegador. Nunca la `service_role`.

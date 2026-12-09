@@ -68,8 +68,19 @@ export function variacion(antes, despues) {
   return a > 0 ? (b - a) / a * 100 : null;
 }
 
-/** Escapa un valor para CSV (comillas dobles, saltos de línea y separadores). */
-export const celdaCSV = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+/**
+ * Neutraliza "inyección de fórmulas": un texto que empieza con = + - @ (o tabulación / retorno) se
+ * interpreta como fórmula al abrir el CSV en Excel o Sheets (p. ej. =HYPERLINK(...) puede filtrar datos).
+ * Se antepone una comilla simple para que quede como texto. Los números y los teléfonos (+54 9 3772…,
+ * -5) no se tocan: no son fórmulas.
+ */
+export const textoSeguroCSV = v => {
+  if (typeof v !== 'string') return v;
+  const peligroso = /^[=@\t\r]/.test(v) || /^[+-](?![\d\s().,-]*$)/.test(v);
+  return peligroso ? `'${v}` : v;
+};
+/** Escapa un valor para CSV (comillas dobles, saltos de línea y separadores) y lo deja a salvo de fórmulas. */
+export const celdaCSV = v => `"${String(textoSeguroCSV(v) ?? '').replace(/"/g, '""')}"`;
 export const armarCSV = (encabezados, filas) => '\ufeff' + [encabezados, ...filas].map(f => f.map(celdaCSV).join(',')).join('\n');
 
 /** Baja un archivo generado en el navegador (CSV, PDF…). */

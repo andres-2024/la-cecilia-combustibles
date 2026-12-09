@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   esAdmin, esStaff, esVendedor, esPersonal, puede, seccionesDe, seccionValida, estadosPermitidos, SECCIONES,
-  inicioDia, finDia, rangoInvertido, hayFiltros, filtrosVacios, filtrar, resumenLista, variacion, celdaCSV, armarCSV
+  inicioDia, finDia, rangoInvertido, hayFiltros, filtrosVacios, filtrar, resumenLista, variacion, celdaCSV, armarCSV, textoSeguroCSV
 } from './panel.js';
 
 describe('roles', () => {
@@ -99,6 +99,23 @@ describe('precios y CSV', () => {
   });
   it('celda con comillas, comas y saltos de línea', () => expect(celdaCSV('di "hola", ok\nchau')).toBe('"di ""hola"", ok\nchau"'));
   it('null y undefined quedan vacíos', () => expect(celdaCSV(null)).toBe('""'));
+  describe('inyección de fórmulas en CSV', () => {
+    it.each(['=1+1', '=HYPERLINK("http://x","clic")', '@SUMA(A1)', '+cmd|calc', '-2+3', '\t=1', '\r=1', '=cmd|\' /C calc\'!A0'])(
+      '«%s» queda como texto (con comilla)', v => {
+        expect(textoSeguroCSV(v).startsWith("'")).toBe(true);
+        expect(celdaCSV(v).startsWith('"\'')).toBe(true);
+      });
+    it.each(['Juan Pérez', '3772 406053', '+54 9 3772 406053', '(3772) 40-6053', '-5', '-12,50', 'a=b', 'x@y.com', '', '2026-12-08'])(
+      '«%s» no se modifica', v => expect(textoSeguroCSV(v)).toBe(v));
+    it('los números no se tocan (aunque sean negativos)', () => {
+      expect(textoSeguroCSV(-5)).toBe(-5);
+      expect(celdaCSV(-5)).toBe('"-5"');
+    });
+    it('armarCSV neutraliza las celdas de datos y los encabezados', () => {
+      const csv = armarCSV(['=A'], [['=1+1', 'ok']]);
+      expect(csv.slice(1)).toBe('"\'=A"\n"\'=1+1","ok"');
+    });
+  });
   it('CSV con BOM para Excel', () => {
     const csv = armarCSV(['A', 'B'], [[1, 'x,y'], [2, null]]);
     expect(csv.charCodeAt(0)).toBe(0xfeff);
