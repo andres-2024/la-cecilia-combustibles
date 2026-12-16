@@ -1,4 +1,4 @@
-import logo from '../assets/logo.webp';
+import logo from '../assets/logo-cabecera.webp';
 import { useEffect, useState } from 'react';
 import { BotonTema } from '../componentes/BotonTema.jsx';
 import Tooltip from '../componentes/Tooltip.jsx';

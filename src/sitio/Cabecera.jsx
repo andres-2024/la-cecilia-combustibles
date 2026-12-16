@@ -1,4 +1,4 @@
-import logo from '../assets/logo.webp';
+import logo from '../assets/logo-cabecera.webp';
 import { useEffect, useRef, useState } from 'react';
 import { BotonTema, OpcionTemaMenu } from '../componentes/BotonTema.jsx';
 import { IconoCarrito, IconoUsuario } from '../componentes/Iconos.jsx';
@@ -28,6 +28,10 @@ export function Menu() {
   return (
     <nav id="menu" aria-label="Menú principal" className={abierto ? 'open' : ''} inert={abierto ? undefined : ''}
       onClick={e => { if (e.target.closest('a')) cerrarPanel(); }}>
+      <div className="menu-marca" aria-hidden="true">
+        <img src={logo} alt="" width="88" height="88" />
+        <span>La Cecilia Combustibles</span>
+      </div>
       <button type="button" className={`btn p${avisoCls}`} id="menuLogin" {...avisoAttrs} onClick={() => { cerrarPanel(); abrirCuenta(); }}>{user ? 'Mi cuenta' : 'Ingresar'}</button>
       <a href="#mercado">Mini-Mercado</a><a href="#playa">Playa de combustibles</a><a href="#promos">Promociones y vouchers</a>
       {disponible !== false && <a href="#club">La Cecilia Club</a>}

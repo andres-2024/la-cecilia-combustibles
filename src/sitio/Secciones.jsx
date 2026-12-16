@@ -1,4 +1,5 @@
 import logo from '../assets/logo.webp';
+import logoGrande from '../assets/logo-grande.webp';
 import { useEffect, useMemo, useState } from 'react';
 import { IconoWhatsApp } from '../componentes/Iconos.jsx';
 import { useCatalogo } from '../contextos/Catalogo.jsx';
@@ -178,8 +179,11 @@ export function SeccionClub() {
 export function Nosotros() {
   return (
     <section className="s" id="nosotros"><div className="wrap">
-      <h2>Nosotros</h2>
-      <p className="lead">Una estación pensada para que cargues, compres y sigas tu camino.</p>
+      <div className="nos-cab">
+        <img className="nos-logo" src={logoGrande} alt="Logo de La Cecilia Combustibles" width="240" height="240" loading="lazy" decoding="async" />
+        <div><h2>Nosotros</h2>
+          <p className="lead">Una estación pensada para que cargues, compres y sigas tu camino.</p></div>
+      </div>
       <div className="tl">
         <div><b>Nuestra historia</b><br />Empezamos como una estación de barrio y crecimos junto a nuestros clientes. (Reemplaza este texto con la biografía real de la empresa.)</div>
         <div><b>Visión</b><br />Ser la estación de confianza de la zona, con atención rápida y tecnología al servicio del cliente.</div>

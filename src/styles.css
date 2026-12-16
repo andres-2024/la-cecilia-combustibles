@@ -104,7 +104,7 @@ dialog::backdrop{background:#000a}
 .ci .t{font-size:28px}.ci>div{flex:1;font-size:14px}
 .q{white-space:nowrap}
 .q button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--bg3)}
-#menu{position:fixed;inset:0 auto 0 0;width:min(300px,86%);background:var(--bg2);z-index:30;transform:translateX(-100%);transition:transform .3s;padding:70px 18px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);overflow:auto}
+#menu{position:fixed;inset:0 auto 0 0;width:min(300px,86%);background:var(--bg2);z-index:30;transform:translateX(-100%);transition:transform .3s;padding:22px 18px 28px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);overflow:auto}
 #menu.open{transform:none}
 #menu a{padding:13px;border-radius:10px;color:var(--tx);text-decoration:none;font-weight:600}
 #menu a:hover{background:var(--bg3)}
@@ -720,12 +720,12 @@ dialog.prod-d{max-width:720px}
 @media(max-width:560px){
   #loginBtn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0}
   #loginBtn .cta-ico{display:inline-block}
-  #loginBtn .cta-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #loginBtn .cta-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 }
 @media(max-width:380px){.acts{gap:6px}.brand{gap:6px}#burger{padding:9px 11px}}
 /* En 360 px o menos se oculta el círculo «LC» para que se lea el nombre completo. */
 /* ≤360 px: el logo ya trae el nombre; el texto queda solo para lectores de pantalla */
-@media(max-width:360px){header .brand .logo{width:40px;height:40px}header .brand>div:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media(max-width:360px){header .brand .logo{width:40px;height:40px}header .brand>div:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}}
 /* WhatsApp flotante: más chico en celulares y se corre a un lado mientras se baja (vuelve al subir o al llegar al final). */
 .wa{transition:box-shadow .15s,transform .15s,border-color .15s,background .2s,color .2s,translate .25s,opacity .25s}
 @media(max-width:900px){
@@ -780,11 +780,44 @@ dialog.prod-d{max-width:720px}
 /* Botón de tema */
 .tema-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:50%}
 .tema-btn svg{display:block}
-.tema-btn .sol{display:none}
-:root[data-tema=claro] .tema-btn .sol{display:block}
-:root[data-tema=claro] .tema-btn .luna{display:none}
+.tema-btn .luna{display:none}
+:root[data-tema=claro] .tema-btn .sol{display:none}
+:root[data-tema=claro] .tema-btn .luna{display:block}
 #menu .tema-menu{display:flex;align-items:center;gap:10px}
 @media(max-width:560px){header .tema-btn:not(.siempre){display:none}}
 @media(min-width:561px){#menu .tema-menu{display:none}}
 
 dialog.datos-d .pf-pie{margin:16px calc(-1 * clamp(18px,2.2vw,32px)) 0;padding-left:clamp(18px,2.2vw,32px);padding-right:clamp(18px,2.2vw,32px)}
+
+/* Logo grande en computadora: cuelga de la cabecera como una insignia para que se lea el texto del sello */
+@media(min-width:901px){
+  .hd{position:relative}
+  .hd .logo{width:92px;height:92px;margin:-4px 0 -34px;position:relative;z-index:21;pointer-events:none;box-shadow:0 0 0 3px var(--bg2),0 6px 16px #0006,0 0 0 4px var(--line)}
+  .hd .brand{align-items:flex-start;gap:14px}
+  .hd .brand>div:last-child{padding-top:14px}
+  .layout{margin-top:34px}
+}
+/* Nosotros con el logo grande */
+.nos-cab{display:flex;align-items:center;gap:clamp(18px,3vw,40px);margin-bottom:26px}
+.nos-cab .lead{margin-bottom:0}
+.nos-logo{flex:none;width:clamp(120px,18vw,240px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--line),6px 6px 0 var(--neon-sombra,transparent)}
+:root[data-tema=claro] .nos-logo{box-shadow:0 0 0 3px var(--line),6px 6px 0 var(--neon)}
+@media(max-width:560px){.nos-cab{flex-direction:column;align-items:center;text-align:center;gap:14px}.nos-logo{width:min(56vw,210px)}}
+
+/* Opción de tema dentro del menú ☰: un solo ícono (sol en oscuro, luna en claro) */
+#menu .tema-menu .sol{display:block}
+#menu .tema-menu .luna{display:none}
+:root[data-tema=claro] #menu .tema-menu .sol{display:none}
+:root[data-tema=claro] #menu .tema-menu .luna{display:block}
+/* Pantallas táctiles: el efecto «hover» no debe quedarse pegado después de tocar */
+@media(hover:none){
+  :is(.btn,.chip,.card,.side a,.acc-card,.tabs button,.opts .opt span,.ico):hover:not(:active){box-shadow:none!important;transform:none!important}
+  :root[data-tema=claro] :is(.btn,.chip,.card,.side a,.acc-card,.tabs button,.opts .opt span):hover:not(:active){box-shadow:2px 2px 0 var(--neon)!important}
+}
+
+/* Marca en el menú ☰ */
+.menu-marca{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 16px;margin-bottom:6px;border-bottom:1px solid var(--line);flex:none}
+.menu-marca img{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 0 0 3px var(--line)}
+.menu-marca span{font-weight:800;font-size:15px;letter-spacing:.2px}
+@media(max-height:620px){.menu-marca{flex-direction:row;gap:12px;padding-bottom:12px}.menu-marca img{width:56px;height:56px}}
+#menu>*{flex:none}
