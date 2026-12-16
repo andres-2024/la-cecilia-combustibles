@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconoCarrito } from '../componentes/Iconos.jsx';
+import { IconoCarrito, IconoUsuario } from '../componentes/Iconos.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
 import { useClub } from '../contextos/Club.jsx';
@@ -66,7 +66,7 @@ export function Cabecera({ onBuscar }) {
         <button type="button" className="btn" id="cartBtn" onClick={() => { setMsgCarrito(null); abrirPanel('carrito'); }}>
           <IconoCarrito /><span className="cart-txt">Carrito</span><span className="badge" id="cnt" aria-label="productos">{cantidad}</span>
         </button>
-        <button type="button" className={`btn p hide-m${cuentaCls}`} id="loginBtn" {...cuentaAttrs} onClick={abrirCuenta}>{user ? 'Mi cuenta' : 'Ingresar'}</button>
+        <button type="button" className={`btn p${cuentaCls}`} id="loginBtn" {...cuentaAttrs} onClick={abrirCuenta}><span className="cta-ico"><IconoUsuario /></span><span className="cta-txt">{user ? 'Mi cuenta' : 'Ingresar'}</span></button>
       </div>
     </div></header>
   );

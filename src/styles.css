@@ -12,7 +12,7 @@ button:disabled{opacity:.6;cursor:wait}
 .muted{color:var(--mut);font-size:13px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,17,14,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.hd{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 0}
+.hd{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding-top:10px;padding-bottom:10px}   /* el margen lateral lo pone .wrap */
 .brand{display:flex;align-items:center;gap:12px}
 .logo{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g3));display:grid;place-items:center;color:#06281a;font-weight:800;font-size:18px;flex:none}
 .brand small{display:block;color:var(--mut);font-size:12px}
@@ -128,7 +128,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
  .side{flex-direction:row;overflow-x:auto}.side a{min-width:190px}
  #burger{display:inline-block}
  .search{grid-column:1/-1;order:5}
- .brand small,.hide-m{display:none}
+ .brand small{display:none}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* Libro de quejas: franja y ventana emergente */
@@ -709,4 +709,22 @@ dialog.prod-d{max-width:720px}
   .pr-li .pr-precio{order:4;margin-left:56px}
   .pf-cab{flex-direction:column;align-items:flex-start}
   .pf-acc .btn{flex:1 1 calc(50% - 8px);justify-content:center}
+}
+
+/* ---------- Responsive: acceso a la cuenta y botón de WhatsApp ---------- */
+/* "Ingresar / Mi cuenta" queda siempre a la vista en el encabezado; en celulares chicos pasa a ser solo el ícono. */
+.cta-ico{display:none}
+@media(max-width:560px){
+  #loginBtn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0}
+  #loginBtn .cta-ico{display:inline-block}
+  #loginBtn .cta-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media(max-width:380px){.acts{gap:6px}.brand{gap:6px}#burger{padding:9px 11px}}
+/* En 360 px o menos se oculta el círculo «LC» para que se lea el nombre completo. */
+@media(max-width:360px){header .brand .logo{display:none}}
+/* WhatsApp flotante: más chico en celulares y se corre a un lado mientras se baja (vuelve al subir o al llegar al final). */
+.wa{transition:box-shadow .15s,transform .15s,border-color .15s,background .2s,color .2s,translate .25s,opacity .25s}
+@media(max-width:900px){
+  .wa{width:48px;height:48px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  .wa.fuera{translate:72px 0;opacity:0;pointer-events:none}
 }

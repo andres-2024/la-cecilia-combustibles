@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { IconoWhatsApp } from '../componentes/Iconos.jsx';
 import { useCatalogo } from '../contextos/Catalogo.jsx';
 import { useClub } from '../contextos/Club.jsx';
@@ -203,15 +203,35 @@ export function BandaLibro() {
   );
 }
 
+/** Mientras se baja la página el botón de WhatsApp se corre a un lado (así no tapa «Agregar» ni otros botones);
+ *  vuelve al subir, al llegar al final o al enfocarlo con el teclado. Solo tiene efecto en pantallas chicas (CSS). */
+export function useWhatsAppFuera() {
+  const [fuera, setFuera] = useState(false);
+  useEffect(() => {
+    let ultimo = window.scrollY;
+    const alMover = () => {
+      const y = window.scrollY, d = y - ultimo;
+      if (Math.abs(d) < 10) return;
+      ultimo = y;
+      const alFinal = window.innerHeight + y >= document.documentElement.scrollHeight - 120;
+      setFuera(d > 0 && y > 240 && !alFinal);
+    };
+    window.addEventListener('scroll', alMover, { passive: true });
+    return () => window.removeEventListener('scroll', alMover);
+  }, []);
+  return [fuera, setFuera];
+}
+
 export function Pie() {
   const { abrirLibro } = useUI();
+  const [fuera, setFuera] = useWhatsAppFuera();
   return (
     <>
       <footer><div className="wrap">
         <div><b>La Cecilia Combustibles</b><br />© 2026. Todos los derechos reservados.</div>
         <div><a href={`https://wa.me/${WA_ESTACION}`} target="_blank" rel="noopener">WhatsApp</a> · <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a> · <button type="button" className="link" data-libro onClick={abrirLibro}>Libro de quejas</button></div>
       </div></footer>
-      <a className="wa" href={`https://wa.me/${WA_ESTACION}?text=Hola%2C%20quisiera%20consultar...`} target="_blank" rel="noopener"
+      <a className={`wa${fuera ? ' fuera' : ''}`} onFocus={() => setFuera(false)} href={`https://wa.me/${WA_ESTACION}?text=Hola%2C%20quisiera%20consultar...`} target="_blank" rel="noopener"
         aria-label="Escríbenos por WhatsApp" data-tip="Escríbenos por WhatsApp"><IconoWhatsApp /></a>
     </>
   );
