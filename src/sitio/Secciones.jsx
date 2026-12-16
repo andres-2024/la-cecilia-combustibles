@@ -1,3 +1,4 @@
+import logo from '../assets/logo.webp';
 import { useEffect, useMemo, useState } from 'react';
 import { IconoWhatsApp } from '../componentes/Iconos.jsx';
 import { useCatalogo } from '../contextos/Catalogo.jsx';
@@ -137,7 +138,7 @@ export function SeccionClub() {
             {socio ? 'Ver mi club' : 'Quiero sumarme'}</button>
         </div>
         <div className="tarjeta-club demo" aria-hidden="true">
-          <div className="tc-top"><span className="tc-logo">LC</span><span>La Cecilia Club</span></div>
+          <div className="tc-top"><img className="tc-logo" src={logo} alt="" width="34" height="34" /><span>La Cecilia Club</span></div>
           <div className="tc-pts"><b>{bienv}</b><small>puntos de bienvenida</small></div>
           <div className="tc-num">LCC-000000</div>
         </div>

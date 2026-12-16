@@ -1,3 +1,4 @@
+import logo from '../assets/logo.webp';
 import { useEffect, useRef, useState } from 'react';
 import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
@@ -157,7 +158,7 @@ function PanelClub({ tab, setTab, filtros, cambiarFiltro }) {
     <>
       <div className="club-top">
         <div className="tarjeta-club">
-          <div className="tc-top"><span className="tc-logo">LC</span><span>La Cecilia Club</span></div>
+          <div className="tc-top"><img className="tc-logo" src={logo} alt="" width="34" height="34" /><span>La Cecilia Club</span></div>
           <div className="tc-pts"><b>{nf(saldo)}</b><small>puntos disponibles</small></div>
           <div className="tc-pie">
             <div><small>Socio</small><b>{nombre}</b></div>

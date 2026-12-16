@@ -43,7 +43,7 @@ export default function Carrusel() {
         const img = urlImagen('promos', s.imagen);
         const fondo = img
           ? `linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.1) 70%),url('${img.replace(/'/g, '%27')}') center/cover,${col}`
-          : `linear-gradient(135deg,${col},var(--bg2))`;
+          : `linear-gradient(135deg,${col},var(--slide-fin))`;
         const activa = k === i;
         return (
           <div key={s.id ?? k} className={`slide${activa ? ' on' : ''}${img ? ' con-img' : ''}`} role="group"

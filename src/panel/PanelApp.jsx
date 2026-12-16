@@ -1,4 +1,6 @@
+import logo from '../assets/logo.webp';
 import { useEffect, useState } from 'react';
+import { BotonTema } from '../componentes/BotonTema.jsx';
 import Tooltip from '../componentes/Tooltip.jsx';
 import { ConfirmarProvider } from '../contextos/Confirmar.jsx';
 import { PanelProvider, usePanel } from '../contextos/Panel.jsx';
@@ -34,11 +36,12 @@ function Panel() {
     <>
       <header><div className="wrap hd" style={{ gridTemplateColumns: 'auto 1fr auto' }}>
         <div className="brand">
-          <div className="logo" aria-hidden="true">LC</div>
+          <img className="logo" src={logo} alt="" width="48" height="48" />
           <div><small>Panel de gestión</small><b>La Cecilia Combustibles</b></div>
         </div>
         <div className="muted" id="who" style={{ textAlign: 'right' }}>{user ? `${perfil?.nombre || user.email} · ${ROLES[rol] || 'Cliente'}` : ''}</div>
         <div className="acts">
+          <BotonTema siempre />
           <a className="btn" href="index.html">Ver sitio</a>
           <button type="button" className="btn" id="salir" hidden={!user} onClick={salir}>Salir</button>
         </div>

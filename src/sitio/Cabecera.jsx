@@ -1,4 +1,6 @@
+import logo from '../assets/logo.webp';
 import { useEffect, useRef, useState } from 'react';
+import { BotonTema, OpcionTemaMenu } from '../componentes/BotonTema.jsx';
 import { IconoCarrito, IconoUsuario } from '../componentes/Iconos.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
@@ -30,6 +32,7 @@ export function Menu() {
       <a href="#mercado">Mini-Mercado</a><a href="#playa">Playa de combustibles</a><a href="#promos">Promociones y vouchers</a>
       {disponible !== false && <a href="#club">La Cecilia Club</a>}
       <a href="#nosotros">Nosotros</a>
+      <OpcionTemaMenu />
       <button type="button" className="menu-btn" data-libro onClick={abrirLibro}>Libro de quejas y sugerencias</button>
       <a href={`https://wa.me/${WA_ESTACION}`} target="_blank" rel="noopener">WhatsApp</a>
       <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
@@ -56,13 +59,14 @@ export function Cabecera({ onBuscar }) {
     <header><div className="wrap hd">
       <div className="brand">
         <button type="button" id="burger" className={`btn${menuCls}`} aria-label="Abrir menú" {...menuAttrs} onClick={() => abrirPanel('menu')}>☰</button>
-        <div className="logo" aria-hidden="true">LC</div>
+        <img className="logo" src={logo} alt="" width="48" height="48" />
         <div><small>¡Bienvenidos!</small><b>La Cecilia Combustibles</b></div>
       </div>
       <div className="search"><span aria-hidden="true">⌕</span>
         <input id="q" type="search" placeholder="¿Qué buscas?" aria-label="Buscar productos" autoComplete="off"
           value={texto} onChange={e => escribir(e.target.value)} /></div>
       <div className="acts">
+        <BotonTema />
         <button type="button" className="btn" id="cartBtn" onClick={() => { setMsgCarrito(null); abrirPanel('carrito'); }}>
           <IconoCarrito /><span className="cart-txt">Carrito</span><span className="badge" id="cnt" aria-label="productos">{cantidad}</span>
         </button>
