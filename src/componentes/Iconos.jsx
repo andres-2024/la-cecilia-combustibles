@@ -45,3 +45,7 @@ export const IconoRechazar = () => <Icono><path d="M18 6 6 18" /><path d="m6 6 1
 export const IconoCopiar = () => <Icono><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></Icono>;
 export const IconoCorreo = () => <Icono><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></Icono>;
 export const IconoSumar = () => <Icono><path d="M12 5v14" /><path d="M5 12h14" /></Icono>;
+
+// Botones de la cabecera del panel
+export const IconoCasa = () => <Icono tam={22}><path d="M3 11.5 12 4l9 7.5" /><path d="M5.5 10v10h4.5v-6h4v6h4.5V10" /></Icono>;
+export const IconoEquis = () => <Icono className="equis" tam={26} grosor={3.2}><path d="M6 6l12 12M18 6 6 18" /></Icono>;

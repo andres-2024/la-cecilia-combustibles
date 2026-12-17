@@ -2,7 +2,8 @@ import logo from '../assets/logo-cabecera.webp';
 import { useEffect, useState } from 'react';
 import { BotonTema } from '../componentes/BotonTema.jsx';
 import Tooltip from '../componentes/Tooltip.jsx';
-import { ConfirmarProvider } from '../contextos/Confirmar.jsx';
+import { IconoCasa, IconoEquis } from '../componentes/Iconos.jsx';
+import { ConfirmarProvider, useConfirmar } from '../contextos/Confirmar.jsx';
 import { PanelProvider, usePanel } from '../contextos/Panel.jsx';
 import { ToastProvider } from '../contextos/Toast.jsx';
 import { ROLES } from '../lib/utils.js';
@@ -25,6 +26,7 @@ export default function PanelApp() {
 
 function Panel() {
   const { user, perfil, rol, esPersonal, salir } = usePanel();
+  const confirmar = useConfirmar();
   const [seccion, setSeccion] = useState('productos');
   const [recarga, setRecarga] = useState(0);            // tocar la pestaña activa vuelve a cargar la vista
   const dentro = !!user && esPersonal;
@@ -32,9 +34,19 @@ function Panel() {
   useEffect(() => { if (actual && actual !== seccion) setSeccion(actual); }, [actual, seccion]);
   const Vista = actual ? VISTAS[actual] : null;
 
+  // Cerrar sesión siempre pregunta antes, para que la persona pueda arrepentirse.
+  const pedirSalir = async () => {
+    const si = await confirmar({
+      titulo: '¿Quieres cerrar la sesión?',
+      texto: 'Saldrás del panel de gestión. Para volver a entrar tendrás que ingresar tu correo y tu contraseña.',
+      aceptar: 'Cerrar sesión', cancelar: 'Regresar', tono: 'peligro'
+    });
+    if (si) salir();
+  };
+
   return (
-    <>
-      <header><div className="wrap hd" style={{ gridTemplateColumns: 'auto 1fr auto' }}>
+    <div className="panel-pagina">
+      <header><div className="wrap hd hd-panel" style={{ gridTemplateColumns: 'auto 1fr auto' }}>
         <div className="brand">
           <img className="logo" src={logo} alt="" width="48" height="48" />
           <div><small>Panel de gestión</small><b>La Cecilia Combustibles</b></div>
@@ -42,12 +54,12 @@ function Panel() {
         <div className="muted" id="who" style={{ textAlign: 'right' }}>{user ? `${perfil?.nombre || user.email} · ${ROLES[rol] || 'Cliente'}` : ''}</div>
         <div className="acts">
           <BotonTema siempre />
-          <a className="btn" href="index.html">Ver sitio</a>
-          <button type="button" className="btn" id="salir" hidden={!user} onClick={salir}>Salir</button>
+          <a className="btn ico-hd" id="verSitio" href="index.html" aria-label="Regresar a la página principal" data-tip="Regresar a la página principal"><IconoCasa /></a>
+          <button type="button" className="btn ico-hd ico-salir" id="salir" hidden={!user} aria-label="Cerrar sesión" data-tip="Cerrar sesión" onClick={pedirSalir}><IconoEquis /></button>
         </div>
       </div></header>
 
-      <main className="wrap" style={{ padding: '24px 16px 60px' }}>
+      <main className={`wrap${dentro ? '' : ' panel-acceso'}`} style={{ padding: dentro ? '24px 16px 60px' : '24px 16px' }}>
         {!dentro && <Acceso />}
         {dentro && (
           <section id="panel">
@@ -60,6 +72,6 @@ function Panel() {
           </section>
         )}
       </main>
-    </>
+    </div>
   );
 }

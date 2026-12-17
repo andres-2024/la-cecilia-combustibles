@@ -893,3 +893,30 @@ dialog.datos-d .pf-pie{margin:16px calc(-1 * clamp(18px,2.2vw,32px)) 0;padding-l
 :root[data-tema=claro] .stepper{box-shadow:2px 2px 0 var(--neon)}
 :root[data-tema=claro] .stepper button[data-add]{background:#065f46;color:#fff}
 :root[data-tema=claro] .marca-n{background:#fff;color:#4b5563}
+
+/* ---------- Cabecera del panel: logo sin pisar textos y botones de ícono ---------- */
+.hd.hd-panel{align-items:center;padding-top:12px;padding-bottom:12px}
+.hd.hd-panel .brand{align-items:center;gap:16px}
+.hd.hd-panel .brand>div:last-child{padding-top:0}
+.hd.hd-panel .logo{width:60px;height:60px;margin:0;position:static;pointer-events:auto;box-shadow:0 0 0 2px var(--line)}
+.ico-hd{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border-radius:50%}
+.ico-hd svg{display:block}
+.ico-salir{color:#ef4444;border-color:#ef4444;background:transparent}
+.ico-salir:hover:not(:disabled),.ico-salir:focus-visible{background:#dc2626;border-color:#dc2626;color:#fff}
+.ico-salir:active:not(:disabled){background:#991b1b;border-color:#991b1b;color:#fff}
+:root[data-tema=claro] .ico-salir{color:#b91c1c;border-color:#b91c1c;background:#fff}
+:root[data-tema=claro] .ico-salir:hover:not(:disabled),:root[data-tema=claro] .ico-salir:focus-visible{background:#dc2626;border-color:#dc2626;color:#fff}
+@media(max-width:560px){
+  .hd.hd-panel .logo{width:46px;height:46px}
+  .hd.hd-panel .brand{gap:12px}
+  .ico-hd{width:42px;height:42px}
+}
+
+/* ---------- Panel: la pantalla de ingreso siempre centrada, en cualquier pantalla ---------- */
+.panel-pagina{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.panel-pagina>main{width:100%;min-width:0}
+main.panel-acceso{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
+.panel-acceso #gate{width:min(100%,460px);margin:0 auto;padding:clamp(22px,4vw,36px);background:var(--bg2);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 48px #0006}
+.panel-acceso #gate h2{text-align:center;margin:0 0 14px;font-size:clamp(22px,5vw,28px)}
+.panel-acceso #gate .olvide{align-self:flex-end}
+:root[data-tema=claro] .panel-acceso #gate{box-shadow:4px 4px 0 var(--neon),0 10px 30px #0000001f}
