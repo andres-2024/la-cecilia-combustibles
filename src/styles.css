@@ -220,13 +220,14 @@ dialog.ancho{max-width:600px}
 dialog.auth{max-width:440px}
 @media(prefers-reduced-motion:reduce){.btn,.chip,.ico,.x,.tabs button,.q button,.nav button,.side a,#menu a,#menu .menu-btn,.wa{transform:none!important}}
 /* Filtros del panel */
-.filtros{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 12px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
-.filtros label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-.filtros input,.filtros select{height:42px;box-sizing:border-box;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:var(--tx);min-width:150px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:flex-end;margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg2)}
+.filtros label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.filtros input,.filtros select{height:36px;box-sizing:border-box;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg3);color:var(--tx);font-size:13.5px;min-width:130px}
+.filtros .btn{padding:7px 13px;font-size:13px}
 .ico.peligro{color:var(--bad-tx)}
 .ico.peligro:hover:not(:disabled){color:#f87171;background:var(--bad-bg)}
-@media(max-width:560px){.filtros label{flex:1 1 100%}.filtros input,.filtros select{width:100%}}
-.filtros label.ancho{flex:1 1 240px}
+@media(max-width:560px){.filtros label{flex:1 1 calc(50% - 6px);min-width:0}.filtros label.ancho{flex-basis:100%}.filtros input,.filtros select{width:100%;min-width:0}}
+.filtros label.ancho{flex:1 1 220px}
 .filtros label.ancho input{width:100%}
 
 /* =====================================================================
@@ -823,12 +824,12 @@ dialog.datos-d .pf-pie{margin:16px calc(-1 * clamp(18px,2.2vw,32px)) 0;padding-l
 #menu>*{flex:none}
 
 /* ---------- Filtros del catálogo (Mini-Mercado y Playa) ---------- */
-.filtros{margin:0 0 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
-.filtros>*{min-width:0}
-.filtros .chips{margin-bottom:0}
+.filtros-cat{margin:0 0 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.filtros-cat>*{min-width:0}
+.filtros-cat .chips{margin-bottom:0}
 .chip-n{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:99px;background:var(--bg3);color:var(--mut);font-size:12px;font-weight:700;min-width:20px;text-align:center}
 .chip[aria-pressed=true] .chip-n{background:#03201555;color:inherit}
-.filtros .chip{position:relative}
+.filtros-cat .chip{position:relative}
 .chip:disabled{opacity:.45;cursor:not-allowed}
 .fil-grupo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px}
 .fil-tit{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;min-width:92px}

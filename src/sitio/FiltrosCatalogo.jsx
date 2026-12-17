@@ -57,7 +57,7 @@ export default function FiltrosCatalogo({ id, fac, f, setF, cuantos, buscando, p
   const cambiarCat = cat => setF({ ...f, cat, marcas: [], pres: [] });
   const sin = hayFiltros(f);
   return (
-    <div className="filtros" id={`filtros-${id}`}>
+    <div className="filtros-cat" id={`filtros-${id}`}>
       {fac.categorias.length > 1 && (
         <div className="chips cat-tiles" id={id === 'mercado' ? 'chips' : `chips-${id}`} role="group" aria-label="Categorías">
           <button type="button" className="chip cat-tile" data-cat={TODO} aria-pressed={f.cat === TODO || buscando} onClick={() => cambiarCat(TODO)}>

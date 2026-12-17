@@ -125,7 +125,7 @@ function FiltrosProductos({ filas, F, cambiar, tieneDetalle }) {
   const limpiar = () => cambiar(filtroProdVacio());
   return (
     <form className="filtros" id="cFil" role="search" aria-label="Filtrar productos" onSubmit={e => e.preventDefault()}>
-      <label className="ancho">Buscar<input type="search" name="q" placeholder="Nombre, categoría, descripción, más información o proveedor" value={F.q} autoComplete="off"
+      <label className="ancho">Buscar<input type="search" name="q" placeholder="Nombre, categoría o proveedor" value={F.q} autoComplete="off"
         onChange={e => cambiar({ q: e.target.value })} /></label>
       <label>Sección<select name="seccion" value={F.seccion} onChange={e => cambiar({ seccion: e.target.value })}><option value="">Todas</option>
         {Object.entries(SECCION).map(([v, txt]) => <option key={v} value={v}>{txt}</option>)}</select></label>
