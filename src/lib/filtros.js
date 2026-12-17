@@ -13,7 +13,9 @@ const ORDEN_CATEGORIAS = ['aceites', 'liquidos refrigerantes', 'refrigerantes', 
 
 // Marcas conocidas que se reconocen en el nombre cuando el producto no tiene marca cargada.
 export const MARCAS_CONOCIDAS = ['YPF', 'Elaion', 'Shell', 'Helix', 'Castrol', 'Total', 'Quartz', 'Mobil', 'Valvoline', 'Motul', 'Petronas',
-  'Lubrax', 'Gulf', 'Prestone', 'Paraflu', 'Zerex', 'Coca-Cola', 'Pepsi', 'Sprite', 'Fanta', 'Villa del Sur', 'Speed', 'Monster', 'Red Bull'];
+  'Lubrax', 'Gulf', 'Prestone', 'Paraflu', 'Zerex', 'Coca-Cola', 'Pepsi', 'Sprite', 'Fanta', 'Villa del Sur', 'Speed', 'Monster', 'Red Bull',
+  'Manaos', 'Quilmes', 'Brahma', 'Stella Artois', 'Heineken', 'Andes', 'Corona', 'Imperial', 'Schneider', 'Gatorade', 'Powerade', 'Villavicencio',
+  'Cunnington', '7Up', 'Terma', 'Nescafé', 'Lay\'s', 'Pringles'];
 
 const UNIDADES = { l: ['L', 1000, 'vol'], lt: ['L', 1000, 'vol'], lts: ['L', 1000, 'vol'], litro: ['L', 1000, 'vol'], litros: ['L', 1000, 'vol'],
   ml: ['ml', 1, 'vol'], cc: ['ml', 1, 'vol'], kg: ['kg', 1000, 'peso'], kgs: ['kg', 1000, 'peso'], g: ['g', 1, 'peso'], gr: ['g', 1, 'peso'], grs: ['g', 1, 'peso'] };
@@ -44,9 +46,26 @@ export function presentacionDe(p) {
 export function marcaDe(p) {
   const cargada = String(p.marca ?? '').trim().replace(/\s+/g, ' ');
   if (cargada) return cargada;
-  const n = ` ${norm(p.nombre)} `;
-  return MARCAS_CONOCIDAS.find(m => n.includes(` ${norm(m)} `)) || '';
+  const n = ` ${soloPalabras(p.nombre)} `;
+  return MARCAS_CONOCIDAS.find(m => n.includes(` ${soloPalabras(m)} `)) || '';
 }
+const soloPalabras = t => norm(t).replace(/[^a-z0-9ñ]+/g, ' ').trim();   // «Coca Cola» y «Coca-Cola» son la misma marca
+
+/** Ícono de una categoría: el emoji más usado por sus productos (el que eligió el personal en el panel). */
+export function emojiDeCategoria(prods, categoria) {
+  const cuenta = new Map();
+  for (const p of prods) if (p.categoria === categoria && p.emoji) cuenta.set(p.emoji, (cuenta.get(p.emoji) || 0) + 1);
+  return [...cuenta.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '🛒';
+}
+/** Iniciales para el círculo de una marca sin logo: «Villa del Sur» → «VS», «YPF» → «YP». */
+export function inicialesMarca(nombre) {
+  const t = String(nombre ?? '').trim().replace(/[^\p{L}\p{N}\s]/gu, '');
+  const palabras = t.split(/\s+/).filter(w => w.length > 1 || /\d/.test(w));
+  if (palabras.length >= 2) return (palabras[0][0] + palabras.at(-1)[0]).toUpperCase();
+  return t.slice(0, 2).toUpperCase();
+}
+/** Nombre del archivo del logo de una marca (la tabla «marcas» del panel), o '' si no tiene. Se compara sin mayúsculas ni tildes. */
+export const logoDeMarca = (marcas, nombre) => (marcas || []).find(m => norm(m.nombre) === norm(nombre))?.imagen || '';
 
 const clave = s => norm(s);
 const ordenCategoria = c => { const i = ORDEN_CATEGORIAS.indexOf(norm(c)); return i < 0 ? 99 : i; };

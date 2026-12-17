@@ -4,7 +4,7 @@ import { norm } from './utils.js';
 
 export const SI_NO = v => (v ? 'Sí' : 'No');
 export const SECCION = { mercado: 'Mini-Mercado', playa: 'Playa de combustibles' };
-export const SINGULAR = { productos: 'producto', promociones: 'promoción', vouchers: 'voucher' };
+export const SINGULAR = { productos: 'producto', marcas: 'marca', promociones: 'promoción', vouchers: 'voucher' };
 
 // Íconos para elegir con un toque (además se puede escribir otro emoji).
 export const EMOJIS_PROMO = [['⭐', 'Estrella'], ['⛽', 'Surtidor'], ['🛢️', 'Aceite'], ['🧊', 'Hielo'], ['🥤', 'Gaseosa'], ['🍺', 'Cerveza'],
@@ -21,8 +21,8 @@ export const ENLACES = [['#promos', 'Promociones y vouchers'], ['#club', 'La Cec
 export const nombreEnlace = v => (!v ? 'Promociones y vouchers' : ENLACES.find(x => x[0] === v)?.[1] || v);
 
 // Imágenes: cada sección guarda sus archivos en su propio bucket público de Supabase Storage.
-export const BUCKET = { promociones: 'promos', productos: 'productos' };
-export const MIGRACION_IMG = { promociones: '11_promos_imagen.sql', productos: '12_productos_imagen.sql' };
+export const BUCKET = { promociones: 'promos', productos: 'productos', marcas: 'marcas' };
+export const MIGRACION_IMG = { promociones: '11_promos_imagen.sql', productos: '12_productos_imagen.sql', marcas: '17_marcas.sql' };
 
 export const CATALOGO = {
   productos: {
@@ -46,6 +46,18 @@ export const CATALOGO = {
         ayuda: 'JPG, PNG o WEBP. Ideal: el producto centrado, con fondo claro y la foto cuadrada o apaisada. La achicamos sola para que cargue rápido.' },
       { k: 'emoji', l: 'Ícono (se muestra si no hay foto)', tipo: 'emoji', ops: EMOJIS_PROD, def: '📦' },
       { k: 'proveedor', l: 'Proveedor (privado: no se muestra en el sitio)', max: 80, privado: true, lista: 'proveedores' },
+      { k: 'activo', l: 'Visible en el sitio', tipo: 'checkbox', def: true }
+    ]
+  },
+  marcas: {
+    titulo: 'Marcas', orden: 'orden',
+    campos: [
+      { k: 'nombre', l: 'Nombre de la marca', req: true, max: 40, lista: true, ph: 'Ej.: YPF, Coca-Cola, Quilmes',
+        ayuda: 'Escríbelo igual que en el campo «Marca» de los productos, así se unen solos.' },
+      { k: 'imagen', l: 'Logo (opcional)', tipo: 'imagen', ancho: 400, alto: 400, minimo: 120,
+        sin: 'Sin logo: el círculo muestra las iniciales de la marca.',
+        ayuda: 'JPG, PNG o WEBP. Ideal: el logo centrado, cuadrado y con fondo blanco o transparente. Se muestra dentro de un círculo.' },
+      { k: 'orden', l: 'Orden (las de número menor van primero)', tipo: 'number', def: 0 },
       { k: 'activo', l: 'Visible en el sitio', tipo: 'checkbox', def: true }
     ]
   },

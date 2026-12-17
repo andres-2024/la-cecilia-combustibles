@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { IconoInfo } from '../componentes/Iconos.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
 import { useUI } from '../contextos/UI.jsx';
@@ -7,20 +6,12 @@ import { money } from '../lib/utils.js';
 
 /** Tarjeta de un producto en el catálogo: foto o ícono, nombre, descripción corta y precio. */
 export default function TarjetaProducto({ p }) {
-  const { agregar } = useCarrito();
+  const { agregar, quitarUno, items } = useCarrito();
   const { abrirProducto } = useUI();
-  const [agregado, setAgregado] = useState(false);
-  const t = useRef();
-  useEffect(() => () => clearTimeout(t.current), []);
+  const q = items.find(i => String(i.id) === String(p.id))?.q || 0;
   const foto = urlImagen('productos', p.imagen);
   const mas = (p.detalle || '').trim();
   const abrir = e => { e.preventDefault(); abrirProducto(p.id); };
-  const sumar = () => {
-    agregar(p.id);
-    setAgregado(true);
-    clearTimeout(t.current);
-    t.current = setTimeout(() => setAgregado(false), 900);
-  };
   return (
     <article className="card">
       <div className={`thumb${foto ? ' con-img' : ''}`} data-prod={p.id} onClick={abrir}>
@@ -33,7 +24,15 @@ export default function TarjetaProducto({ p }) {
         <p>{p.descripcion}</p>
         {mas && <button type="button" className="link ver-mas" data-prod={p.id} tabIndex={-1} onClick={abrir}>Ver más información</button>}
         <div className="row"><span className="price">{money(p.precio)}</span>
-          <button className="btn p" data-add={p.id} aria-label={`Agregar ${p.nombre}`} onClick={sumar}>{agregado ? 'Agregado' : 'Agregar'}</button></div>
+          {q > 0
+            ? (
+              <div className="stepper" role="group" aria-label={`Cantidad de ${p.nombre} en tu carrito`}>
+                <button type="button" data-menos={p.id} aria-label={`Quitar uno de ${p.nombre}`} onClick={() => quitarUno(p.id)}>−</button>
+                <output aria-live="polite">{q}</output>
+                <button type="button" data-add={p.id} aria-label={`Agregar uno más de ${p.nombre}`} onClick={() => agregar(p.id)}>+</button>
+              </div>
+            )
+            : <button type="button" className="btn p" data-add={p.id} aria-label={`Agregar ${p.nombre}`} onClick={() => agregar(p.id)}>Agregar</button>}</div>
       </div>
     </article>
   );

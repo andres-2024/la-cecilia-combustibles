@@ -23,20 +23,22 @@ export async function pedirProductos() {
 }
 
 export async function cargarDatos() {
-  if (!sb) return { productos: DEMO.productos, promos: DEMO.promociones, vouchers: DEMO.vouchers };
-  const [a, b, c] = await Promise.all([
+  if (!sb) return { productos: DEMO.productos, promos: DEMO.promociones, vouchers: DEMO.vouchers, marcas: DEMO.marcas || [] };
+  const [a, b, c, m] = await Promise.all([
     pedirProductos(),
     sb.from('promociones').select('*').eq('activo', true).order('orden'),
-    sb.from('vouchers').select('id,nombre,porcentaje,descripcion').eq('activo', true).order('orden')
+    sb.from('vouchers').select('id,nombre,porcentaje,descripcion').eq('activo', true).order('orden'),
+    // Los logos de marca son opcionales: si todavía no se ejecutó la migración 17, el sitio sigue igual (círculos con iniciales).
+    sb.from('marcas').select('nombre,imagen').eq('activo', true).order('orden')
   ]);
   const err = a.error || b.error || c.error;
   if (err) throw err;
-  return { productos: a.data, promos: b.data, vouchers: c.data };
+  return { productos: a.data, promos: b.data, vouchers: c.data, marcas: m.error ? [] : m.data };
 }
 
 /** Productos, promociones y vouchers del sitio. estado: 'cargando' | 'ok' | 'error'. */
 export function CatalogoProvider({ children }) {
-  const [datos, setDatos] = useState({ productos: [], promos: [], vouchers: [] });
+  const [datos, setDatos] = useState({ productos: [], promos: [], vouchers: [], marcas: [] });
   const [estado, setEstado] = useState('cargando');
   const [error, setError] = useState(null);
 

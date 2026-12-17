@@ -82,7 +82,7 @@ export function Catalogo({ busqueda }) {
         <h2>Mini-Mercado</h2>
         <p className="lead">Todo lo que necesitas para el camino, listo para retirar.</p>
         <div className="hero-img"><div className="em" aria-hidden="true">🧊🥤</div><div><b>Hielo y bebidas siempre frías</b><br /><span style={{ color: 'var(--mut)' }}>Retiro rápido en el local, sin esperas.</span></div></div>
-        {estado === 'ok' && <FiltrosCatalogo id="mercado" fac={M.fac} f={M.f} setF={setFM} cuantos={M.lista.length} buscando={!!t} />}
+        {estado === 'ok' && <FiltrosCatalogo id="mercado" prods={productos.filter(p => p.seccion === 'mercado')} fac={M.fac} f={M.f} setF={setFM} cuantos={M.lista.length} buscando={!!t} />}
         <div className="grid" id="mg" aria-live="polite">
           {estado === 'cargando' ? cargando : estado === 'error' ? falla()
             : M.lista.length ? M.lista.map(p => <TarjetaProducto key={p.id} p={p} />)
@@ -94,7 +94,7 @@ export function Catalogo({ busqueda }) {
         <h2>Playa de combustibles</h2>
         <p className="lead">Aceites, refrigerantes, lubricantes y vouchers de carga. Elige por marca y por litros.</p>
         <div className="hero-img"><div className="em" aria-hidden="true">⛽</div><div><b>Carga con descuento</b><br /><span style={{ color: 'var(--mut)' }}>Vouchers prepagos para clientes registrados.</span></div></div>
-        {estado === 'ok' && <FiltrosCatalogo id="playa" fac={P.fac} f={P.f} setF={setFP} cuantos={P.lista.length} buscando={!!t} />}
+        {estado === 'ok' && <FiltrosCatalogo id="playa" prods={productos.filter(p => p.seccion === 'playa')} fac={P.fac} f={P.f} setF={setFP} cuantos={P.lista.length} buscando={!!t} />}
         <div className="grid" id="pg" aria-live="polite">
           {estado === 'cargando' ? cargando : estado === 'error' ? null
             : P.lista.length ? P.lista.map(p => <TarjetaProducto key={p.id} p={p} />)

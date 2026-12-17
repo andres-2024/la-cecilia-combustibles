@@ -13,6 +13,7 @@ import EditorCatalogo from './EditorCatalogo.jsx';
 import FichaProducto, { MiniProducto } from './FichaProducto.jsx';
 import Tabla, { EstadoVista } from './Tabla.jsx';
 import { useCarga } from './useCarga.js';
+import { inicialesMarca } from '../lib/filtros.js';
 
 // El proveedor está en una tabla privada (productos_proveedor); se une aquí.
 async function cargarProductos() {
@@ -34,6 +35,7 @@ async function cargarProductos() {
 async function cargar(tabla) {
   if (tabla === 'productos') return cargarProductos();
   const r = await sb.from(tabla).select('*').order(CATALOGO[tabla].orden);
+  if (r.error && tabla === 'marcas' && /marcas|schema cache|relation/i.test(r.error.message || '')) throw new Error('Para cargar marcas, ejecuta supabase/17_marcas.sql en Supabase (ver README).');
   if (r.error) throw r.error;
   return { sinTablaProveedores: false, filas: r.data };
 }
@@ -43,6 +45,8 @@ const miniImg = (t, r) => (r.imagen
   : <span className="tbl-emoji">{r.emoji}</span>);
 
 const COLUMNAS = {
+  marcas: [['', (r, t) => (r.imagen ? <img className="tbl-img cuad" src={urlImagen(BUCKET[t], r.imagen)} alt="" loading="lazy" /> : <span className="tbl-emoji" aria-hidden="true">{inicialesMarca(r.nombre)}</span>)],
+    ['Marca', r => r.nombre], ['Orden', r => r.orden], ['Visible', r => SI_NO(r.activo)]],
   promociones: [['', (r, t) => miniImg(t, r)], ['Título', r => r.titulo], ['Descripción', r => r.descripcion], ['Lleva a', r => nombreEnlace(r.enlace)], ['Orden', r => r.orden], ['Visible', r => SI_NO(r.activo)]],
   vouchers: [['Nombre', r => r.nombre], ['%', r => r.porcentaje], ['Descripción', r => r.descripcion], ['Orden', r => r.orden], ['Visible', r => SI_NO(r.activo)]]
 };

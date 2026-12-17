@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { facetas, filtrarProductos, filtroVacio, hayFiltros, leerPresentacion, marcaDe, presentacionDe, alternar } from './filtros.js';
+import { facetas, filtrarProductos, filtroVacio, hayFiltros, leerPresentacion, marcaDe, presentacionDe, alternar, emojiDeCategoria, inicialesMarca, logoDeMarca } from './filtros.js';
 
 const P = [
   { id: 1, categoria: 'Aceites', nombre: 'Aceite YPF Elaion 10W-40 1 L', precio: 9000, marca: '', presentacion: '' },
@@ -92,5 +92,29 @@ describe('utilidades', () => {
     expect(alternar(['a', 'b'], 'a')).toEqual(['b']);
     expect(hayFiltros(filtroVacio())).toBe(false);
     expect(hayFiltros({ ...filtroVacio(), marcas: ['YPF'] })).toBe(true);
+  });
+});
+
+describe('marcas visuales', () => {
+  it('reconoce marcas escritas con o sin guion', () => {
+    expect(marcaDe({ nombre: 'Gaseosa Coca Cola 2,25 L' })).toBe('Coca-Cola');
+    expect(marcaDe({ nombre: 'Cerveza Quilmes lata 473 ml' })).toBe('Quilmes');
+  });
+  it('el ícono de la categoría es el emoji más usado', () => {
+    const ps = [{ categoria: 'Bebidas', emoji: '🥤' }, { categoria: 'Bebidas', emoji: '🥤' }, { categoria: 'Bebidas', emoji: '🍺' }, { categoria: 'Hielos', emoji: '🧊' }];
+    expect(emojiDeCategoria(ps, 'Bebidas')).toBe('🥤');
+    expect(emojiDeCategoria(ps, 'Otra')).toBe('🛒');
+  });
+  it('iniciales para el círculo sin logo', () => {
+    expect(inicialesMarca('Villa del Sur')).toBe('VS');
+    expect(inicialesMarca('YPF')).toBe('YP');
+    expect(inicialesMarca('Coca-Cola')).toBe('CO');
+    expect(inicialesMarca('')).toBe('');
+  });
+  it('busca el logo sin importar mayúsculas ni tildes', () => {
+    const m = [{ nombre: 'Nescafé', imagen: 'abc-12345678.webp' }, { nombre: 'YPF', imagen: null }];
+    expect(logoDeMarca(m, 'NESCAFE')).toBe('abc-12345678.webp');
+    expect(logoDeMarca(m, 'YPF')).toBe('');
+    expect(logoDeMarca(undefined, 'x')).toBe('');
   });
 });

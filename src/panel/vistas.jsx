@@ -11,7 +11,7 @@ import VistaUsuarios from './VistaUsuarios.jsx';
 
 // Qué componente dibuja cada pestaña del panel.
 const VISTAS = {
-  productos: () => <VistaCatalogo tabla="productos" />, promociones: () => <VistaCatalogo tabla="promociones" />, vouchers: () => <VistaCatalogo tabla="vouchers" />,
+  productos: () => <VistaCatalogo tabla="productos" />, marcas: () => <VistaCatalogo tabla="marcas" />, promociones: () => <VistaCatalogo tabla="promociones" />, vouchers: () => <VistaCatalogo tabla="vouchers" />,
   pedidos: VistaPedidos, comprobantes: VistaComprobantes, clientes: VistaClientes,
   club: VistaClub, precios: VistaPrecios, reclamos: VistaReclamos,
   campanas: VistaCampanas, suscriptores: VistaSuscriptores, usuarios: VistaUsuarios

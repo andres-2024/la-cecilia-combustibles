@@ -12,7 +12,7 @@ export const puede = (rol, nivel) => (nivel === 'admin' ? esAdmin(rol) : nivel =
 
 // [id, texto de la pestaña, quién la ve]
 export const SECCIONES = [
-  ['productos', 'Productos', 'staff'], ['promociones', 'Promociones', 'staff'], ['vouchers', 'Vouchers', 'staff'],
+  ['productos', 'Productos', 'staff'], ['marcas', 'Marcas', 'staff'], ['promociones', 'Promociones', 'staff'], ['vouchers', 'Vouchers', 'staff'],
   ['pedidos', 'Pedidos', 'personal'], ['comprobantes', 'Comprobantes', 'personal'], ['clientes', 'Clientes', 'staff'], ['club', 'Club', 'personal'],
   ['precios', 'Precios', 'personal'], ['reclamos', 'Libro de quejas', 'staff'], ['campanas', 'Campañas', 'staff'],
   ['suscriptores', 'Suscriptores', 'staff'], ['usuarios', 'Usuarios', 'admin']
