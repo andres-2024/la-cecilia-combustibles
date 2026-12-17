@@ -5,6 +5,7 @@ import { useCatalogo } from '../contextos/Catalogo.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { WA_ESTACION } from '../lib/config.js';
+import { detalleVenta } from '../lib/filtros.js';
 import { urlImagen } from '../lib/supabase.js';
 import { SECC, mensajeConsulta, money, parsearTexto } from '../lib/utils.js';
 
@@ -45,6 +46,7 @@ function Ficha({ p }) {
   const [cant, setCant] = useState(1);
   const foto = urlImagen('productos', p.imagen);
   const mas = (p.detalle || '').trim();
+  const { marca, presentacion } = detalleVenta(p);
 
   const compartir = async () => {
     const texto = `Te recomiendo ${p.nombre} (${money(p.precio)}) en La Cecilia Combustibles`;
@@ -65,6 +67,12 @@ function Ficha({ p }) {
         <div className={`pd-foto${foto ? ' con-img' : ''}`}>{foto ? <img src={foto} alt={p.nombre} /> : <span aria-hidden="true">{p.emoji}</span>}</div>
         <div className="pd-info">
           <span className="pd-cat">{SECC[p.seccion] || ''} · {p.categoria}</span>
+          {(marca || presentacion) && (
+            <dl className="pd-datos">
+              {marca && <div><dt>Marca</dt><dd data-pd-marca>{marca}</dd></div>}
+              {presentacion && <div><dt>Presentación</dt><dd data-pd-pres>{presentacion}</dd></div>}
+            </dl>
+          )}
           {p.descripcion && <p className="pd-desc">{p.descripcion}</p>}
           <b className="pd-precio">{money(p.precio)}</b>
           <div className="pd-comprar">

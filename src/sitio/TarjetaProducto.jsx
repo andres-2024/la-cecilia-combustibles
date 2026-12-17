@@ -1,6 +1,7 @@
 import { IconoInfo } from '../componentes/Iconos.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
 import { useUI } from '../contextos/UI.jsx';
+import { detalleVenta } from '../lib/filtros.js';
 import { urlImagen } from '../lib/supabase.js';
 import { money } from '../lib/utils.js';
 
@@ -10,6 +11,7 @@ export default function TarjetaProducto({ p }) {
   const { abrirProducto } = useUI();
   const q = items.find(i => String(i.id) === String(p.id))?.q || 0;
   const foto = urlImagen('productos', p.imagen);
+  const linea = Object.values(detalleVenta(p)).filter(Boolean).join(' · ');
   const mas = (p.detalle || '').trim();
   const abrir = e => { e.preventDefault(); abrirProducto(p.id); };
   return (
@@ -20,6 +22,7 @@ export default function TarjetaProducto({ p }) {
           aria-label={`Ver la información completa de ${p.nombre}`}><IconoInfo /></button>
       </div>
       <div className="b">
+        {linea && <span className="card-marca" data-marca-linea>{linea}</span>}
         <h4><button type="button" className="card-nom" data-prod={p.id} tabIndex={-1} onClick={abrir}>{p.nombre}</button></h4>
         <p>{p.descripcion}</p>
         {mas && <button type="button" className="link ver-mas" data-prod={p.id} tabIndex={-1} onClick={abrir}>Ver más información</button>}

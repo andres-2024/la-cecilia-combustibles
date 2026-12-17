@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   CATALOGO, nombreEnlace, camposNoDisponibles, valoresIniciales, opcionesEnlace, armarDatos,
-  filtroProdVacio, filtrarProductos, filtroEfectivo, opcionesFiltroProd, hayFiltroProd, SIN_PROV, enlaceSitioProd
+  filtroProdVacio, filtrarProductos, filtroEfectivo, opcionesFiltroProd, hayFiltroProd, SIN_PROV, enlaceSitioProd, requiereMarca
 } from './catalogo.js';
 import { esChica, tamanoAjustado, validarArchivoImagen } from './imagen.js';
 
@@ -59,7 +59,7 @@ describe('valoresIniciales', () => {
 });
 
 describe('armarDatos', () => {
-  const prod = o => ({ ...valoresIniciales('productos', null), seccion: 'mercado', categoria: 'Bebidas', nombre: 'Jugo', precio: '1500', ...o });
+  const prod = o => ({ ...valoresIniciales('productos', null), seccion: 'mercado', categoria: 'Bebidas', nombre: 'Jugo', precio: '1500', marca: 'Cepita', presentacion: '1 L', ...o });
   it('producto válido', () => {
     const { datos, reglas } = armarDatos('productos', prod({ descripcion: ' fresco ' }));
     expect(datos).toMatchObject({ seccion: 'mercado', categoria: 'Bebidas', nombre: 'Jugo', descripcion: 'fresco', precio: 1500, emoji: '📦', activo: true });
@@ -69,6 +69,25 @@ describe('armarDatos', () => {
     const { reglas } = armarDatos('productos', prod({ nombre: 'a', precio: '' }));
     const mal = reglas.filter(([, ok]) => !ok).map(([k]) => k);
     expect(mal).toEqual(['nombre', 'precio']);
+  });
+  it('marca y presentación son obligatorias', () => {
+    const mal = o => armarDatos('productos', prod(o)).reglas.filter(([, ok]) => !ok).map(([k]) => k);
+    expect(mal({ marca: '', presentacion: '' })).toEqual(['marca', 'presentacion']);
+    expect(mal({ marca: ' ' })).toEqual(['marca']);
+    expect(mal({ presentacion: 'grande' })).toEqual(['presentacion']);   // sin cantidad no sirve
+    expect(mal({ presentacion: '473 ml' })).toEqual([]);
+    expect(armarDatos('productos', prod({ marca: '', presentacion: '' })).reglas.find(r => r[0] === 'marca')[2]).toMatch(/marca/i);
+  });
+  it('en Combustibles (vouchers) no hacen falta', () => {
+    const mal = armarDatos('productos', prod({ categoria: 'Combustibles', marca: '', presentacion: '' })).reglas.filter(([, ok]) => !ok);
+    expect(mal).toEqual([]);
+    expect(requiereMarca('combustibles')).toBe(false);
+    expect(requiereMarca(' Combústibles ')).toBe(false);
+    expect(requiereMarca('Aceites')).toBe(true);
+  });
+  it('si falta la migración 16 no se exigen', () => {
+    const omitir = { marca: '', presentacion: '' };
+    expect(armarDatos('productos', prod({ marca: '', presentacion: '' }), omitir).reglas.filter(([, ok]) => !ok)).toEqual([]);
   });
   it('precio negativo o no numérico', () => {
     expect(armarDatos('productos', prod({ precio: '-5' })).reglas.find(r => r[0] === 'precio')[1]).toBe(false);

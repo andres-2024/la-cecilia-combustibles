@@ -123,7 +123,7 @@ export default function EditorCatalogo({ tabla, fila, filas, sinTablaProveedores
           if (c.tipo === 'textarea') return <Campo key={c.k} f={f} nombre={c.k} etiqueta={c.l} tipo="textarea" rows={6} maxLength={c.max} placeholder={c.ph}
             ayuda={<>{c.ayuda} <span className="cont-txt" data-cont={c.k}>{String(f.v[c.k] || '').length} / {c.max}</span></>} />;
           const num = c.tipo === 'number' ? { step: 'any', min: c.min ?? 0, max: c.maxNum } : { maxLength: c.max };
-          return <Campo key={c.k} f={f} nombre={c.k} etiqueta={c.l} type={c.tipo || 'text'} placeholder={c.ph} ayuda={c.ayuda} {...num}
+          return <Campo key={c.k} f={f} nombre={c.k} etiqueta={c.l} type={c.tipo || 'text'} placeholder={c.ph} ayuda={c.ayuda} {...num} {...(c.req ? { 'aria-required': 'true' } : {})}
             {...(c.lista ? { list: `dl-${c.k}`, autoComplete: 'off' } : {})}
             extra={c.lista ? <datalist id={`dl-${c.k}`}>{sugerencias(c.k, c.sug).map(x => <option key={x} value={x} />)}</datalist> : null} />;
         })}
@@ -199,9 +199,10 @@ function VistaPromo({ v, img }) {
 function VistaProducto({ v, img }) {
   const emoji = v.emoji === '__otro' ? String(v.emoji_otro || '').trim() : v.emoji;
   const precio = Number(v.precio);
+  const linea = [v.marca, v.presentacion].map(x => String(x || '').trim()).filter(Boolean).join(' · ');
   return (
     <article className="card"><div className={`thumb${img ? ' con-img' : ''}`} aria-hidden="true">{img ? <img src={img} alt="" /> : emoji || ''}</div>
-      <div className="b"><h4>{String(v.nombre || '').trim() || 'Nombre del producto'}</h4><p>{String(v.descripcion || '').trim()}</p>
+      <div className="b">{linea && <span className="card-marca">{linea}</span>}<h4>{String(v.nombre || '').trim() || 'Nombre del producto'}</h4><p>{String(v.descripcion || '').trim()}</p>
         <div className="row"><span className="price">{precio > 0 ? money(precio) : '$ —'}</span><span className="btn p">Agregar</span></div></div></article>
   );
 }

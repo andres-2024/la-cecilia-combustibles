@@ -51,6 +51,9 @@ export function marcaDe(p) {
 }
 const soloPalabras = t => norm(t).replace(/[^a-z0-9ñ]+/g, ' ').trim();   // «Coca Cola» y «Coca-Cola» son la misma marca
 
+/** Marca y presentación para mostrar al cliente: lo cargado en el panel o, si falta, lo que se deduce del nombre. */
+export const detalleVenta = p => ({ marca: marcaDe(p), presentacion: presentacionDe(p)?.etiqueta || '' });
+
 /** Ícono de una categoría: el emoji más usado por sus productos (el que eligió el personal en el panel). */
 export function emojiDeCategoria(prods, categoria) {
   const cuenta = new Map();

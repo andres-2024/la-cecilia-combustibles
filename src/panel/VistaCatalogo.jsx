@@ -4,7 +4,7 @@ import { IconoEditar, IconoFicha } from '../componentes/Iconos.jsx';
 import { usePanel } from '../contextos/Panel.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import {
-  BUCKET, CATALOGO, SECCION, SI_NO, SIN_PROV, SINGULAR, filtrarProductos, filtroEfectivo, filtroProdVacio, hayFiltroProd, nombreEnlace, opcionesFiltroProd
+  BUCKET, CATALOGO, SECCION, requiereMarca, SI_NO, SIN_PROV, SINGULAR, filtrarProductos, filtroEfectivo, filtroProdVacio, hayFiltroProd, nombreEnlace, opcionesFiltroProd
 } from '../lib/catalogo.js';
 import { sb, urlImagen } from '../lib/supabase.js';
 import { money } from '../lib/utils.js';
@@ -13,7 +13,7 @@ import EditorCatalogo from './EditorCatalogo.jsx';
 import FichaProducto, { MiniProducto } from './FichaProducto.jsx';
 import Tabla, { EstadoVista } from './Tabla.jsx';
 import { useCarga } from './useCarga.js';
-import { inicialesMarca } from '../lib/filtros.js';
+import { detalleVenta, inicialesMarca } from '../lib/filtros.js';
 
 // El proveedor está en una tabla privada (productos_proveedor); se une aquí.
 async function cargarProductos() {
@@ -148,7 +148,10 @@ function ListaProductos({ lista, tieneDetalle, esAdmin, icoEditar, abrirFicha })
       <li className="pr-li" key={p.id}>
         <button type="button" className="cli-fila" data-pficha={i} aria-label={`Ver la información completa de ${p.nombre}`} onClick={e => abrirFicha(i, e.currentTarget)}>
           <MiniProducto p={p} />
-          <span className="cli-nom"><b>{p.nombre}</b><small>{p.categoria} · {SECCION[p.seccion] || p.seccion}{p.proveedor ? ` · ${p.proveedor}` : ''}</small></span>
+          <span className="cli-nom"><b>{p.nombre}</b><small>{p.categoria} · {SECCION[p.seccion] || p.seccion}{p.proveedor ? ` · ${p.proveedor}` : ''}</small>
+            {Object.values(detalleVenta(p)).some(Boolean) && <small className="cli-mp">{Object.values(detalleVenta(p)).filter(Boolean).join(' · ')}</small>}</span>
+          {'marca' in p && requiereMarca(p.categoria) && !String(p.marca || '').trim() && <span className="pr-chip falta-mp" data-falta="marca">Falta marca</span>}
+          {'presentacion' in p && requiereMarca(p.categoria) && !String(p.presentacion || '').trim() && <span className="pr-chip falta-mp" data-falta="presentacion">Falta presentación</span>}
           {!p.activo && <span className="pr-chip oculto">Oculto</span>}
           {tieneDetalle && !(p.detalle || '').trim() && <span className="pr-chip falta">Sin más info</span>}
           <b className="pr-precio">{money(p.precio)}</b>

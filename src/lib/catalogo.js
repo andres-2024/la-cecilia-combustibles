@@ -18,6 +18,9 @@ export const EMOJIS_PROD = [['📦', 'Caja'], ['🧊', 'Hielo'], ['🥤', 'Gaseo
 // Lugares del sitio a los que puede llevar el botón de una promoción.
 export const ENLACES = [['#promos', 'Promociones y vouchers'], ['#club', 'La Cecilia Club'], ['#mercado', 'Mini-Mercado'],
   ['#playa', 'Playa de combustibles'], ['#nosotros', 'Nosotros'], ['#libro', 'Libro de quejas y sugerencias']];
+// Marca y presentación son obligatorias al cargar un producto, salvo en estas categorías (vouchers de carga).
+export const CATEGORIAS_SIN_MARCA = ['combustibles'];
+export const requiereMarca = categoria => !CATEGORIAS_SIN_MARCA.includes(norm(String(categoria ?? '').trim()));
 export const nombreEnlace = v => (!v ? 'Promociones y vouchers' : ENLACES.find(x => x[0] === v)?.[1] || v);
 
 // Imágenes: cada sección guarda sus archivos en su propio bucket público de Supabase Storage.
@@ -31,10 +34,12 @@ export const CATALOGO = {
       { k: 'seccion', l: 'Sección', tipo: 'select', ops: [['mercado', 'Mini-Mercado'], ['playa', 'Playa de combustibles']] },
       { k: 'categoria', l: 'Categoría (ej.: Bebidas)', req: true, max: 40, lista: true, sug: ['Aceites', 'Líquidos refrigerantes', 'Lubricantes', 'Combustibles'],
         ayuda: 'Es el filtro principal del sitio. En la playa: Aceites, Líquidos refrigerantes, Lubricantes… Escribe siempre igual para que se agrupen.' },
-      { k: 'marca', l: 'Marca (opcional)', max: 40, lista: true, columna: '16_filtros_productos.sql', ph: 'Ej.: YPF, Shell, Castrol',
-        ayuda: 'Permite filtrar por marca en el sitio. Si la dejas vacía, se intenta tomar del nombre.' },
-      { k: 'presentacion', l: 'Presentación (opcional)', max: 20, lista: true, columna: '16_filtros_productos.sql', ph: 'Ej.: 1 L, 4 L, 20 L, 473 ml, 2 kg',
-        ayuda: 'Tamaño del envase, para filtrar por litros o kilos. Si la dejas vacía, se intenta tomar del nombre (ej.: «… 4 L»).' },
+      { k: 'marca', l: 'Marca', req: true, exento: true, max: 40, lista: true, columna: '16_filtros_productos.sql', ph: 'Ej.: YPF, Shell, Coca-Cola',
+        reqMsg: 'Escribe la marca del producto (ej.: YPF, Shell, Coca-Cola).',
+        ayuda: 'Obligatoria. La ve el cliente en la tarjeta y en la ficha, y sirve para filtrar. Escríbela siempre igual. En «Combustibles» (vouchers) no hace falta.' },
+      { k: 'presentacion', l: 'Presentación (tamaño del envase)', req: true, exento: true, exige: /\d/, max: 20, lista: true, columna: '16_filtros_productos.sql', ph: 'Ej.: 1 L, 4 L, 20 L, 473 ml, 2 kg',
+        reqMsg: 'Escribe la presentación con su cantidad (ej.: 1 L, 4 L, 473 ml, 2 kg).',
+        ayuda: 'Obligatoria. La ve el cliente y sirve para filtrar por litros o kilos. En «Combustibles» (vouchers) no hace falta.' },
       { k: 'nombre', l: 'Nombre', req: true, max: 120 },
       { k: 'descripcion', l: 'Descripción corta (se ve en la tarjeta)', max: 300 },
       { k: 'detalle', l: 'Más información (opcional)', tipo: 'textarea', max: 1500, columna: '14_productos_detalle.sql',
@@ -165,7 +170,8 @@ export function armarDatos(tabla, v, omitir = {}) {
       datos[c.k] = t === '' ? (c.def ?? 0) : n;
       continue;
     }
-    if (c.req) reglas.push([c.k, t.length >= 2, 'Este campo es obligatorio (mínimo 2 caracteres).']);
+    const exento = !!c.exento && !requiereMarca(v.categoria);
+    if (c.req && !exento) reglas.push([c.k, t.length >= 2 && (!c.exige || c.exige.test(t)), c.reqMsg || 'Este campo es obligatorio (mínimo 2 caracteres).']);
     if (c.tipo !== 'select' && t === '' && c.def != null) t = c.def;
     if (c.nulo && t === '') t = null;                        // vacío = sin dato (no texto vacío)
     datos[c.k] = t;

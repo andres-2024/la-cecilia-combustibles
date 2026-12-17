@@ -5,6 +5,7 @@ import { usePanel } from '../contextos/Panel.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { BUCKET, SECCION, enlaceSitioProd } from '../lib/catalogo.js';
 import { urlImagen } from '../lib/supabase.js';
+import { detalleVenta } from '../lib/filtros.js';
 import { fecha, money, parsearTexto } from '../lib/utils.js';
 
 export const MiniProducto = ({ p, cls = 'pr-mini' }) => (p.imagen
@@ -45,6 +46,7 @@ export default function FichaProducto({ lista, i, setI, tieneDetalle, alEditar, 
           <MiniProducto p={p} cls="pr-foto" />
           <div className="pf-cab-txt"><b className="ficha-nom">{p.nombre}</b>
             <small>{SECCION[p.seccion] || p.seccion} · {p.categoria}</small>
+            {Object.values(detalleVenta(p)).some(Boolean) && <small>{Object.values(detalleVenta(p)).filter(Boolean).join(' · ')}</small>}
             <b className="pr-precio grande">{money(p.precio)}</b>
             <span>{p.activo ? <span className="pr-chip visible">Visible en el sitio</span> : <span className="pr-chip oculto">Oculto en el sitio</span>}</span>
           </div>
