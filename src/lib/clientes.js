@@ -1,6 +1,6 @@
 // Lógica pura de la pestaña "Clientes" del panel: filtros, resúmenes y filas del CSV. Sin React ni Supabase.
 import { COMBUSTIBLES, MESES, TIPOS_VEH } from './perfil.js';
-import { ROLES, fecha } from './utils.js';
+import { ROLES, fecha, inicialDe } from './utils.js';
 
 /** Opciones del filtro "Mostrar": [valor, texto]. */
 export const FILTROS_CLIENTE = [
@@ -33,7 +33,7 @@ export const ENCABEZADOS_CSV_CLIENTES = [
 /** Nombre y apellido, o un guion si no cargó ninguno. */
 export const nomCompleto = c => [c.nombre, c.apellido].filter(Boolean).join(' ') || '—';
 /** Letra que va en el círculo del cliente. */
-export const inicial = c => (nomCompleto(c).trim()[0] || '?').toUpperCase();
+export const inicial = c => inicialDe(nomCompleto(c));
 /** ¿Le falta algún dato importante? (muestra la etiqueta "Faltan datos") */
 export const incompleto = c => !c.apellido || !c.telefono || !c.dni;
 /**

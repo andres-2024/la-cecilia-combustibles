@@ -2,8 +2,10 @@
  * "MI CUENTA": tarjetas de acceso a las funciones del cliente.
  */
 import { useEffect } from 'react';
+import Avatar from '../componentes/Avatar.jsx';
 import Dialogo, { CabeceraDialogo } from '../componentes/Dialogo.jsx';
 import {
+  IconoCamara,
   IconoEstrella,
   IconoLista,
   IconoPanel,
@@ -17,14 +19,14 @@ import { useClub } from '../contextos/Club.jsx';
 import { usePerfil } from '../contextos/Perfil.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { conY } from '../lib/perfil.js';
-import { ROLES, nf } from '../lib/utils.js';
+import { ROLES, inicialDe, nf } from '../lib/utils.js';
 
 /** "Mi cuenta": accesos del cliente (club, datos, comprobantes, vouchers) y cierre de sesión. */
 export default function DialogoCuenta() {
   const { cuenta, cerrarCuenta, abrirComprobante, verMisComprobantes } = useUI();
   const { user, perfil, esPersonal, cerrarSesion } = useAuth();
   const { disponible, abrirClub, socio, saldo, cfg, recargarSocio } = useClub();
-  const { cargado, faltan, pct, premio, familia, sinFamilia, abrirMisDatos } = usePerfil();
+  const { cargado, faltan, pct, premio, familia, sinFamilia, foto, abrirMisDatos } = usePerfil();
 
   // Siempre se recarga al abrir: el personal pudo haber sumado puntos desde la última vez.
   useEffect(() => {
@@ -66,9 +68,20 @@ export default function DialogoCuenta() {
     >
       <CabeceraDialogo id="accT">Mi cuenta</CabeceraDialogo>
       <div className="acc-user">
-        <span className="avatar" id="accAvatar" aria-hidden="true">
-          {(nombre.trim()[0] || '?').toUpperCase()}
-        </span>
+        {/* La foto es un botón: lleva a "Mis datos", donde se agrega o se cambia */}
+        <button
+          type="button"
+          className="acc-foto"
+          id="accFoto"
+          data-tip={foto ? 'Cambiar tu foto' : 'Agregar tu foto'}
+          aria-label={foto ? 'Cambiar tu foto' : 'Agregar tu foto'}
+          onClick={ir(abrirMisDatos)}
+        >
+          <Avatar id="accAvatar" foto={foto} inicial={inicialDe(nombre)} />
+          <span className="acc-foto-ic">
+            <IconoCamara />
+          </span>
+        </button>
         <div id="accInfo">
           <b>{nombre}</b>
           <br />

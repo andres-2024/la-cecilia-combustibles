@@ -12,6 +12,7 @@ import {
   useRef,
   useState
 } from 'react';
+import { useFotos } from '../hooks/useFotos.js';
 import { hoyAR } from '../lib/club.js';
 import { faltantes, pasosPerfil, pctPerfil, premioPendiente, primerNombre } from '../lib/perfil.js';
 import { sb } from '../lib/supabase.js';
@@ -51,12 +52,15 @@ const guardar = (clave, valor) => {
  *  · Carga el resumen al ingresar (perfil_resumen) y lo mantiene al día.
  *  · pasos / faltan / pct: avance del perfil (para "Mi cuenta", el encabezado y la ventana).
  *  · abrirMisDatos(), datosAbierto, cerrarDatos(): la ventana "Mis datos".
+ *  · foto: enlace temporal de la foto del cliente ('' si no tiene); recargarFoto() lo renueva.
  *  · pedirCel: aviso de "agrega tu celular" para cuentas anteriores que no lo tienen.
  */
 export function PerfilProvider({ children }) {
   const { user, perfil, abrirLogin } = useAuth();
   const { socio, cfg, recargarSocio, verVoucher } = useClub();
   const toast = useToast();
+  const { fotos, recargar: recargarFoto } = useFotos([user?.id]);
+  const foto = fotos[user?.id] || '';
   const [p, setP] = useState(VACIO);
   const [datosAbierto, setDatosAbierto] = useState(false);
   const [pedirCel, setPedirCel] = useState(false);
@@ -184,6 +188,8 @@ export function PerfilProvider({ children }) {
     const n = user && p.cargado ? faltan.length : 0;
     return {
       ...p,
+      foto,
+      recargarFoto,
       pasos,
       faltan,
       pct: pctPerfil(pasos),
@@ -203,6 +209,8 @@ export function PerfilProvider({ children }) {
     };
   }, [
     p,
+    foto,
+    recargarFoto,
     perfil,
     user,
     socio,

@@ -3,7 +3,8 @@
  *   DialogoDatos    la ventana y la pregunta "¿Salir sin guardar?"
  *   ContenidoDatos  pide los datos a la base y muestra "Cargando…" o el error
  *   Formulario      las secciones 1 a 5 y el botón "Guardar mis datos"
- * Vehículos y familia tienen sus propios archivos y se guardan por separado, al instante.
+ * La foto, los vehículos y la familia tienen sus propios archivos y se guardan por separado, al
+ * instante.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Aviso from '../componentes/Aviso.jsx';
@@ -27,6 +28,7 @@ import {
 } from '../lib/perfil.js';
 import { sb } from '../lib/supabase.js';
 import { celOk, nf, normalizarCel, verCel } from '../lib/utils.js';
+import SeccionFoto from './DatosFoto.jsx';
 import SeccionFamilia from './DatosFamilia.jsx';
 import SeccionVehiculos from './DatosVehiculos.jsx';
 
@@ -396,7 +398,7 @@ function Formulario({ sucio, salirDeDatos }) {
 
       <form id="pfF" noValidate onSubmit={guardar} />
       <div className="f pf-form">
-        {/* Sección 1: nombre, apellido, correo y celular */}
+        {/* Sección 1: foto, nombre, apellido, correo y celular */}
         <section className={`pf-sec${marca('apellido', 'tel')}`} aria-labelledby="pfS1">
           <h4 id="pfS1">
             <span className="pf-num" aria-hidden="true">
@@ -404,6 +406,7 @@ function Formulario({ sucio, salirDeDatos }) {
             </span>
             Contacto{chip('apellido', 'tel')}
           </h4>
+          <SeccionFoto />
           <div className="dos">
             <Campo
               f={f}
@@ -640,7 +643,8 @@ function Formulario({ sucio, salirDeDatos }) {
             <p>
               La Cecilia Combustibles guarda tu celular, tu fecha de nacimiento, los datos de tus
               vehículos y, si los cargas, los cumpleaños de tu familia para enviarte beneficios y
-              avisos relacionados con la estación, solo por los medios que elijas. Puedes ver,
+              avisos relacionados con la estación, solo por los medios que elijas. Si agregas tu
+              foto, sirve para que el personal te reconozca al atenderte: no es pública. Puedes ver,
               corregir o eliminar tus datos desde esta sección o pidiéndolo en la estación, de
               acuerdo con la Ley 25.326 de Protección de los Datos Personales. Completar esta
               sección es opcional y no es necesario para comprar ni para sumar puntos.

@@ -2,8 +2,10 @@
  * CLIENTES: lista con buscador y filtros. Al tocar un cliente se abre FichaCliente.jsx.
  */
 import { useEffect, useRef, useState } from 'react';
+import Avatar from '../componentes/Avatar.jsx';
 import Dialogo from '../componentes/Dialogo.jsx';
 import { IconoFicha } from '../componentes/Iconos.jsx';
+import { useFotos } from '../hooks/useFotos.js';
 import {
   ENCABEZADOS_CSV_CLIENTES,
   FILTROS_CLIENTE,
@@ -54,6 +56,7 @@ export default function VistaClientes() {
   }, [q]);
 
   const d = carga.data;
+  const { fotos } = useFotos((d?.filas || []).map(c => c.user_id));
   if (d?.falta)
     return (
       <>
@@ -144,9 +147,7 @@ export default function VistaClientes() {
                       setFicha({ lista, i });
                     }}
                   >
-                    <span className="avatar cli-av" aria-hidden="true">
-                      {inicial(c)}
-                    </span>
+                    <Avatar className="cli-av" foto={fotos[c.user_id]} inicial={inicial(c)} />
                     <span className="cli-nom">
                       <b>{nomCompleto(c)}</b>
                       <small>

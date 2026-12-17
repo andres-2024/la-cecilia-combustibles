@@ -3935,6 +3935,106 @@ dialog.prod-d {
   }
 }
 
+/* ---------- Foto de perfil del cliente ---------- */
+.avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+/* "Mi cuenta": la foto es un botón con una cámara en la esquina */
+.acc-foto {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.acc-foto .avatar {
+  width: 68px;
+  height: 68px;
+  font-size: 28px;
+}
+.acc-foto-ic {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg3);
+  color: var(--tx);
+  border: 1px solid var(--line);
+}
+.acc-foto-ic svg {
+  width: 15px;
+  height: 15px;
+}
+/* "Mis datos" → "Tu foto" */
+.pf-foto {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pf-foto > .avatar {
+  width: 88px;
+  height: 88px;
+  font-size: 34px;
+}
+.pf-foto > div {
+  min-width: 0;
+}
+.pf-foto-acc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 6px;
+}
+/* Encabezado: la foto reemplaza al ícono del botón "Mi cuenta" */
+#loginBtn.con-foto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#loginBtn.con-foto .cta-ico {
+  display: block;
+}
+#loginBtn.con-foto .avatar {
+  width: 26px;
+  height: 26px;
+}
+@media (max-width: 560px) {
+  #loginBtn.con-foto .avatar {
+    width: 36px;
+    height: 36px;
+  }
+}
+/* Panel: foto al lado del nombre en las tablas, y más grande donde se atiende al cliente */
+span.con-foto {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.socio-op {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ficha-cab > .avatar,
+.socio-card > .avatar,
+.voucher-adm > .avatar {
+  width: 72px;
+  height: 72px;
+  font-size: 28px;
+}
+
 /* =====================================================================
    TEMA CLARO (blanco + verde, sombras verde flúor en esquinas).
    Se activa con <html data-tema="claro">. El tema oscuro no cambia.

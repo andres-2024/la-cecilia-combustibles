@@ -2,8 +2,10 @@
  * FICHA COMPLETA DE UN CLIENTE, con botones para pasar al anterior o al siguiente.
  */
 import { useEffect } from 'react';
+import Avatar from '../componentes/Avatar.jsx';
 import { IconoChat, IconoCopiar, IconoCorreo } from '../componentes/Iconos.jsx';
 import { useToast } from '../contextos/Toast.jsx';
+import { useFotos } from '../hooks/useFotos.js';
 import {
   cumpleTxt,
   edad,
@@ -62,6 +64,7 @@ export default function FichaCliente({ lista, i, setI, familia }) {
   const c = lista[pos];
   // Va a otra posición de la lista.
   const ir = k => setI(((k % n) + n) % n);
+  const { fotos } = useFotos([c?.user_id]);
   // Al cambiar de cliente, la ventana vuelve arriba.
   useEffect(() => {
     document.getElementById('fichaD')?.scrollTo?.(0, 0);
@@ -93,9 +96,7 @@ export default function FichaCliente({ lista, i, setI, familia }) {
       </div>
       <div id="fichaCuerpo">
         <div className="ficha-cab">
-          <span className="avatar" aria-hidden="true">
-            {inicial(c)}
-          </span>
+          <Avatar foto={fotos[c.user_id]} inicial={inicial(c)} />
           <div>
             <b className="ficha-nom">{nomCompleto(c)}</b>
             <small>

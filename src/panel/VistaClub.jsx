@@ -7,12 +7,14 @@
  * pierdan al pasar de una a otra.
  */
 import { useRef, useState } from 'react';
+import Avatar from '../componentes/Avatar.jsx';
 import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import { IconoAprobar, IconoOjo, IconoRechazar, IconoSumar } from '../componentes/Iconos.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { usePanel } from '../contextos/Panel.jsx';
 import { useToast } from '../contextos/Toast.jsx';
+import { useFotos } from '../hooks/useFotos.js';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { diaAR, hoyAR, sumarDias, verDia } from '../lib/club.js';
 import {
@@ -32,10 +34,10 @@ import {
 import { traducirError } from '../lib/errores.js';
 import { TIPOS_VEH } from '../lib/perfil.js';
 import { sb } from '../lib/supabase.js';
-import { fecha, money, nf, verCel } from '../lib/utils.js';
+import { fecha, inicialDe, money, nf, verCel } from '../lib/utils.js';
 import { ConsumosClub, ControlClub } from './ClubConsumos.jsx';
 import ReglasClub from './ClubReglas.jsx';
-import { abrirArchivo, celdaAcc } from './comunes.jsx';
+import { ConFoto, abrirArchivo, celdaAcc } from './comunes.jsx';
 import Tabla, { EstadoVista } from './Tabla.jsx';
 import { useCarga } from './useCarga.js';
 
@@ -154,11 +156,10 @@ export default function VistaClub() {
 
 /* ---------- Cargar consumo ---------- */
 function TarjetaSocio({ s, alCambiar }) {
+  const { fotos } = useFotos([s.user_id]);
   return (
     <div className="socio-card">
-      <span className="avatar" aria-hidden="true">
-        {(s.nombre || '?').trim()[0]?.toUpperCase() || '?'}
-      </span>
+      <Avatar foto={fotos[s.user_id]} inicial={inicialDe(s.nombre)} />
       <div>
         <b>{s.nombre || s.email || '—'}</b>
         <small>
@@ -189,6 +190,7 @@ function BuscarSocio({ alElegir }) {
   const [texto, setTexto] = useState('');
   const [err, setErr] = useState('');
   const [lista, setLista] = useState(null);
+  const { fotos } = useFotos((lista || []).map(s => s.user_id));
   // Busca en la base. Si hay una coincidencia exacta (o un solo resultado), lo elige
   // directamente.
   const buscar = async () => {
@@ -247,10 +249,17 @@ function BuscarSocio({ alElegir }) {
                   data-socio={s.numero}
                   onClick={() => alElegir(s)}
                 >
-                  <b>{s.nombre || s.email}</b>
-                  <small>
-                    {s.numero} · DNI {s.dni} · {nf(s.saldo)} pts
-                  </small>
+                  <Avatar
+                    className="cli-av"
+                    foto={fotos[s.user_id]}
+                    inicial={inicialDe(s.nombre || s.email)}
+                  />
+                  <span>
+                    <b>{s.nombre || s.email}</b>
+                    <small>
+                      {s.numero} · DNI {s.dni} · {nf(s.saldo)} pts
+                    </small>
+                  </span>
                 </button>
               ))}
             </div>
@@ -598,6 +607,7 @@ function Voucher({ voucher, setVoucher }) {
     refrescar(v);
   };
   const v = voucher;
+  const { fotos } = useFotos([v?.user_id]);
   const est = v?.estado_actual;
   const etq = ETIQUETA_VOUCHER[est] || ['rechazado', est];
   return (
@@ -632,6 +642,10 @@ function Voucher({ voucher, setVoucher }) {
         {v && (
           <div className={`voucher-adm ${est}`}>
             <div className="pct">{v.porcentaje}%</div>
+            {/* La foto ayuda a comprobar que el voucher lo usa su dueño */}
+            {fotos[v.user_id] && (
+              <Avatar foto={fotos[v.user_id]} inicial={inicialDe(v.socio?.nombre)} />
+            )}
             <div className="va-txt">
               <b>{v.nombre}</b> <span className={`st ${etq[0]}`}>{etq[1]}</span>
               <code>{v.codigo}</code>
@@ -730,13 +744,16 @@ function Socios({ alElegir }) {
     return { socios: data, extra };
   }, [q]);
   const d = carga.data;
+  const { fotos } = useFotos((d?.socios || []).map(s => s.user_id));
   const filas = (d?.socios || []).map(s => {
     const x = d.extra[s.user_id];
     return {
       key: s.user_id ?? s.numero,
       celdas: [
         s.numero,
-        [s.nombre, x?.apellido].filter(Boolean).join(' ') || '—',
+        <ConFoto foto={fotos[s.user_id]}>
+          {[s.nombre, x?.apellido].filter(Boolean).join(' ') || '—'}
+        </ConFoto>,
         s.dni,
         x?.telefono ? verCel(x.telefono) : '—',
         s.email || '—',

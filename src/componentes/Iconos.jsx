@@ -64,6 +64,12 @@ export const IconoUsuario = () => (
     <path d="M4 21a8 8 0 0 1 16 0" />
   </Icono>
 );
+export const IconoCamara = () => (
+  <Icono {...G}>
+    <path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" />
+    <circle cx="12" cy="13" r="4" />
+  </Icono>
+);
 export const IconoSubir = () => (
   <Icono {...G}>
     <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />

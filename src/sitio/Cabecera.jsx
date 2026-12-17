@@ -3,6 +3,7 @@
  */
 import logo from '../assets/logo-cabecera.webp';
 import { useEffect, useRef, useState } from 'react';
+import Avatar from '../componentes/Avatar.jsx';
 import { BotonTema, OpcionTemaMenu } from '../componentes/BotonTema.jsx';
 import { IconoCarrito, IconoUsuario } from '../componentes/Iconos.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
@@ -80,6 +81,7 @@ export function Menu() {
 /** Encabezado: marca, buscador, carrito e ingreso. onBuscar recibe el texto (con una pausa mientras se escribe). */
 export function Cabecera({ onBuscar }) {
   const { user } = useAuth();
+  const { foto } = usePerfil();
   const { cantidad } = useCarrito();
   const { abrirPanel, abrirCuenta, setMsgCarrito } = useUI();
   const [texto, setTexto] = useState('');
@@ -145,13 +147,13 @@ export function Cabecera({ onBuscar }) {
           </button>
           <button
             type="button"
-            className={`btn p${cuentaCls}`}
+            className={`btn p${cuentaCls}${foto ? ' con-foto' : ''}`}
             id="loginBtn"
             {...cuentaAttrs}
             onClick={abrirCuenta}
           >
             <span className="cta-ico">
-              <IconoUsuario />
+              {foto ? <Avatar foto={foto} inicial={<IconoUsuario />} /> : <IconoUsuario />}
             </span>
             <span className="cta-txt">{user ? 'Mi cuenta' : 'Ingresar'}</span>
           </button>

@@ -15,7 +15,7 @@ import {
   enlaceSitioProd,
   requiereMarca
 } from './catalogo.js';
-import { esChica, tamanoAjustado, validarArchivoImagen } from './imagen.js';
+import { esChica, recorteCuadrado, tamanoAjustado, validarArchivoImagen } from './imagen.js';
 
 describe('definiciones', () => {
   it('cada campo tiene clave y etiqueta', () => {
@@ -350,6 +350,11 @@ describe('imágenes', () => {
     expect(validarArchivoImagen({ type: 'text/plain', size: 10 })).toMatch(/JPG, PNG o WEBP/);
     expect(validarArchivoImagen({ type: 'image/jpeg', size: 16 * 1048576 })).toMatch(/15 MB/);
     expect(validarArchivoImagen(null)).toBe('');
+  });
+  it('la foto de perfil se recorta en cuadrado sin salirse de la imagen', () => {
+    expect(recorteCuadrado(1200, 1600)).toEqual({ x: 0, y: 100, lado: 1200 }); // vertical
+    expect(recorteCuadrado(1600, 1200)).toEqual({ x: 200, y: 0, lado: 1200 }); // horizontal
+    expect(recorteCuadrado(500, 500)).toEqual({ x: 0, y: 0, lado: 500 });
   });
   it('achica sin deformar y sin agrandar', () => {
     expect(tamanoAjustado(3200, 1800, 1600, 1200)).toEqual({ ancho: 1600, alto: 900 });

@@ -4,6 +4,7 @@
  * acciones, 3) armar las filas, 4) dibujar.
  */
 import { useState } from 'react';
+import { useFotos } from '../hooks/useFotos.js';
 import { useToast } from '../contextos/Toast.jsx';
 import { usePanel } from '../contextos/Panel.jsx';
 import { traducirError } from '../lib/errores.js';
@@ -32,6 +33,8 @@ export default function VistaPedidos() {
     if (error) throw error;
     return { filas: data, total: count ?? data.length };
   }, [F.desde, F.hasta, F.estado, F.todo]);
+  // Fotos de los clientes, para reconocerlos cuando vienen a retirar el pedido.
+  const { fotos } = useFotos((carga.data?.filas || []).map(p => p.user_id));
   const borrar = useBorrar(carga.recargar);
   const [ocupado, setOcupado] = useState(null);
 
@@ -58,7 +61,7 @@ export default function VistaPedidos() {
     celdas: [
       p.id,
       fecha(p.created_at),
-      <Cliente perfil={p.profiles} />,
+      <Cliente perfil={p.profiles} foto={fotos[p.user_id]} />,
       <>
         {(p.items || []).map((i, k) => (
           <span key={k}>

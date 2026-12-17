@@ -25,6 +25,8 @@ export const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-');
 /** Fecha y hora cortas: "17/12/26, 14:25". */
 export const fecha = d =>
   new Date(d).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+/** Primera letra de un nombre, en mayúscula: va en el círculo de quien no tiene foto. */
+export const inicialDe = nombre => (String(nombre || '').trim()[0] || '?').toUpperCase();
 /** Deja solo los números de un texto: "30.123.456" → "30123456". */
 export const digitos = v => String(v).replace(/\D/g, '');
 /** Teléfono de cualquier tipo: solo símbolos permitidos y entre 8 y 15 números. */

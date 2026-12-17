@@ -33,6 +33,8 @@ export function traducirError(err) {
       /row-level security|permission denied|not allowed/i,
       'No tienes permiso para realizar esta acción.'
     ],
+    // Falta ejecutar en Supabase la migración que crea ese espacio de archivos.
+    [/bucket not found/i, 'Esta función todavía no está activada. Intenta más adelante.'],
     [/mime[ _]?type/i, 'Tipo de archivo no permitido. Usa JPG, PNG, WEBP o PDF.'],
     [/maximum allowed size|too large|payload/i, 'El archivo supera el tamaño máximo (5 MB).'],
     [/failed to fetch|network/i, 'Sin conexión con el servidor. Revisa tu internet.'],

@@ -31,7 +31,7 @@ En Windows, en lugar de `cp` usa `copy .env.example .env`.
 ## Puesta en marcha de Supabase (una sola vez)
 1. Crea el proyecto en <https://supabase.com> (región más cercana: São Paulo).
 2. *SQL Editor* → pega y ejecuta **`supabase/schema.sql`** (instalación completa). Si tu base ya existía, ejecuta solo las migraciones
-   que te falten, **en orden**: `02` … `17` (la 15 es la de seguridad: topes anti-spam; la 16 agrega marca y presentación, y la 17, los logos de las marcas). Las del club, vendedor, clientes y fotos son necesarias para que el panel muestre todas sus secciones;
+   que te falten, **en orden**: `02` … `18` (la 15 es la de seguridad: topes anti-spam; la 16 agrega marca y presentación, la 17, los logos de las marcas, y la 18, la foto de perfil de los clientes). Las del club, vendedor, clientes y fotos son necesarias para que el panel muestre todas sus secciones;
    si falta alguna, la pantalla lo avisa y dice cuál ejecutar.
 3. Copia la **Project URL** y la clave **anon / publishable** (*Project Settings → API Keys*) en `.env`.
    ⚠️ Nunca uses la clave `service_role` ni la *secret* en el sitio.
@@ -76,7 +76,7 @@ index.html, admin.html     las dos páginas de entrada
 src/
   lib/          lógica pura (sin pantalla) con sus pruebas: utilidades, errores, club, perfil, catálogo, imágenes,
                 precios, clientes, campañas, club (panel), permisos del panel
-  hooks/        useFormulario (valores, errores y foco)
+  hooks/        useFormulario (valores, errores y foco), useFotos (fotos de los clientes), useTema
   componentes/  Dialogo, Campo, Tooltip, Aviso, Iconos, Qr
   contextos/    Toast, Confirmar, Auth, Catalogo, Club, Perfil, Carrito, UI (sitio) y Panel (usuario y rol del panel)
   sitio/        pantallas del sitio público

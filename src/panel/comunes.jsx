@@ -3,6 +3,7 @@
  * privados, mostrar al cliente y cambiar el estado de un registro.
  */
 import { useCallback } from 'react';
+import Avatar from '../componentes/Avatar.jsx';
 import { IconoBorrar } from '../componentes/Iconos.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { usePanel } from '../contextos/Panel.jsx';
@@ -92,13 +93,24 @@ export function useBorrar(recargar) {
   );
 }
 
-/** Celda "Cliente": nombre y correo debajo. */
-export const Cliente = ({ perfil }) => (
-  <>
+/** Pone la foto del cliente al lado del contenido de una celda. Si no tiene foto, no cambia nada. */
+export const ConFoto = ({ foto, children }) =>
+  foto ? (
+    <span className="con-foto">
+      <Avatar className="cli-av" foto={foto} />
+      <span>{children}</span>
+    </span>
+  ) : (
+    children
+  );
+
+/** Celda "Cliente": su foto (si tiene), el nombre y el correo debajo. */
+export const Cliente = ({ perfil, foto }) => (
+  <ConFoto foto={foto}>
     {perfil?.nombre || '—'}
     <br />
     <span className="muted">{perfil?.email || ''}</span>
-  </>
+  </ConFoto>
 );
 
 /**
