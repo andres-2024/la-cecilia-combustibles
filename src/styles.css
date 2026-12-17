@@ -821,3 +821,33 @@ dialog.datos-d .pf-pie{margin:16px calc(-1 * clamp(18px,2.2vw,32px)) 0;padding-l
 .menu-marca span{font-weight:800;font-size:15px;letter-spacing:.2px}
 @media(max-height:620px){.menu-marca{flex-direction:row;gap:12px;padding-bottom:12px}.menu-marca img{width:56px;height:56px}}
 #menu>*{flex:none}
+
+/* ---------- Filtros del catálogo (Mini-Mercado y Playa) ---------- */
+.filtros{margin:0 0 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.filtros>*{min-width:0}
+.filtros .chips{margin-bottom:0}
+.chip-n{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:99px;background:var(--bg3);color:var(--mut);font-size:12px;font-weight:700;min-width:20px;text-align:center}
+.chip[aria-pressed=true] .chip-n{background:#03201555;color:inherit}
+.filtros .chip{position:relative}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.fil-grupo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px}
+.fil-tit{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;min-width:92px}
+.fil-fila{gap:8px}
+.chip-sub{padding:6px 12px;font-size:13.5px}
+.fil-barra{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fil-res{margin:0;color:var(--mut);font-size:14px;flex:1 1 auto}
+.fil-limpiar{font-size:14px}
+.fil-orden{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.fil-orden select{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;min-height:40px}
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media(max-width:640px){
+  .fil-grupo{grid-template-columns:minmax(0,1fr)}
+  .fil-fila{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .fil-fila .chip{flex:none;scroll-snap-align:start;min-height:40px}
+  #chips,[id^=chips-]{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+  #chips .chip,[id^=chips-] .chip{flex:none;min-height:40px}
+  .fil-barra{gap:10px}
+  .fil-orden{width:100%;justify-content:space-between}
+  .fil-orden select{flex:1;max-width:60%}
+}
+:root[data-tema=claro] .chip[aria-pressed=true] .chip-n{background:#ffffff33}

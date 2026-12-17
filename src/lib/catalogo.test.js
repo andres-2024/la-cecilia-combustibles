@@ -21,9 +21,11 @@ describe('migraciones pendientes', () => {
     const f = camposNoDisponibles('productos', [{ id: 1, nombre: 'a' }], false);
     expect(f.imagen).toMatch(/12_productos_imagen\.sql/);
     expect(f.detalle).toMatch(/14_productos_detalle\.sql/);
+    expect(f.marca).toMatch(/16_filtros_productos\.sql/);
+    expect(f.presentacion).toMatch(/16_filtros_productos\.sql/);
   });
-  it('con las columnas no falta nada', () => expect(camposNoDisponibles('productos', [{ imagen: null, detalle: '' }], false)).toEqual({}));
-  it('sin tabla de proveedores se omite el campo (sin aviso)', () => expect(camposNoDisponibles('productos', [{ imagen: null, detalle: '' }], true)).toEqual({ proveedor: '' }));
+  it('con las columnas no falta nada', () => expect(camposNoDisponibles('productos', [{ imagen: null, detalle: '', marca: '', presentacion: '' }], false)).toEqual({}));
+  it('sin tabla de proveedores se omite el campo (sin aviso)', () => expect(camposNoDisponibles('productos', [{ imagen: null, detalle: '', marca: '', presentacion: '' }], true)).toEqual({ proveedor: '' }));
   it('sin filas todavía no se puede saber: no se avisa', () => expect(camposNoDisponibles('promociones', [], false)).toEqual({}));
 });
 

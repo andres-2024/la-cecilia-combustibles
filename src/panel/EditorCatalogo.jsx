@@ -106,7 +106,7 @@ export default function EditorCatalogo({ tabla, fila, filas, sinTablaProveedores
     }
   };
 
-  const sugerencias = k => [...new Set((filas || []).map(r => r[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+  const sugerencias = (k, fijas = []) => [...new Set([...fijas, ...(filas || []).map(r => r[k]).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'es'));
   return (
     <>
       <h3 id="edT" style={{ marginTop: 0 }}>{fila ? 'Editar' : 'Nuevo'} · {def.titulo}</h3>
@@ -123,9 +123,9 @@ export default function EditorCatalogo({ tabla, fila, filas, sinTablaProveedores
           if (c.tipo === 'textarea') return <Campo key={c.k} f={f} nombre={c.k} etiqueta={c.l} tipo="textarea" rows={6} maxLength={c.max} placeholder={c.ph}
             ayuda={<>{c.ayuda} <span className="cont-txt" data-cont={c.k}>{String(f.v[c.k] || '').length} / {c.max}</span></>} />;
           const num = c.tipo === 'number' ? { step: 'any', min: c.min ?? 0, max: c.maxNum } : { maxLength: c.max };
-          return <Campo key={c.k} f={f} nombre={c.k} etiqueta={c.l} type={c.tipo || 'text'} placeholder={c.ph} {...num}
+          return <Campo key={c.k} f={f} nombre={c.k} etiqueta={c.l} type={c.tipo || 'text'} placeholder={c.ph} ayuda={c.ayuda} {...num}
             {...(c.lista ? { list: `dl-${c.k}`, autoComplete: 'off' } : {})}
-            extra={c.lista ? <datalist id={`dl-${c.k}`}>{sugerencias(c.k).map(x => <option key={x} value={x} />)}</datalist> : null} />;
+            extra={c.lista ? <datalist id={`dl-${c.k}`}>{sugerencias(c.k, c.sug).map(x => <option key={x} value={x} />)}</datalist> : null} />;
         })}
         <div id="edMsg" role="status">{msg && <Aviso tipo={msg.tipo}>{msg.texto}</Aviso>}</div>
         <div className="row"><button className="btn p" type="submit" disabled={!!guardando}>{guardando ? 'Guardando…' : 'Guardar'}</button>

@@ -29,7 +29,12 @@ export const CATALOGO = {
     titulo: 'Productos', orden: 'nombre',
     campos: [
       { k: 'seccion', l: 'Sección', tipo: 'select', ops: [['mercado', 'Mini-Mercado'], ['playa', 'Playa de combustibles']] },
-      { k: 'categoria', l: 'Categoría (ej.: Bebidas)', req: true, max: 40 },
+      { k: 'categoria', l: 'Categoría (ej.: Bebidas)', req: true, max: 40, lista: true, sug: ['Aceites', 'Líquidos refrigerantes', 'Lubricantes', 'Combustibles'],
+        ayuda: 'Es el filtro principal del sitio. En la playa: Aceites, Líquidos refrigerantes, Lubricantes… Escribe siempre igual para que se agrupen.' },
+      { k: 'marca', l: 'Marca (opcional)', max: 40, lista: true, columna: '16_filtros_productos.sql', ph: 'Ej.: YPF, Shell, Castrol',
+        ayuda: 'Permite filtrar por marca en el sitio. Si la dejas vacía, se intenta tomar del nombre.' },
+      { k: 'presentacion', l: 'Presentación (opcional)', max: 20, lista: true, columna: '16_filtros_productos.sql', ph: 'Ej.: 1 L, 4 L, 20 L, 473 ml, 2 kg',
+        ayuda: 'Tamaño del envase, para filtrar por litros o kilos. Si la dejas vacía, se intenta tomar del nombre (ej.: «… 4 L»).' },
       { k: 'nombre', l: 'Nombre', req: true, max: 120 },
       { k: 'descripcion', l: 'Descripción corta (se ve en la tarjeta)', max: 300 },
       { k: 'detalle', l: 'Más información (opcional)', tipo: 'textarea', max: 1500, columna: '14_productos_detalle.sql',

@@ -2505,3 +2505,13 @@ notify pgrst, 'reload schema';
 --    2) Ejecuta esta línea cambiando el correo:
 -- update public.profiles set rol = 'superadmin' where email = 'tu@correo.com';
 -- ---------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------
+-- 21. Filtros del catálogo: marca y presentación (migración 16)
+-- ---------------------------------------------------------------------
+alter table public.productos add column if not exists marca text not null default '';
+alter table public.productos drop constraint if exists productos_marca_check;
+alter table public.productos add constraint productos_marca_check check (length(marca) <= 40);
+alter table public.productos add column if not exists presentacion text not null default '';
+alter table public.productos drop constraint if exists productos_presentacion_check;
+alter table public.productos add constraint productos_presentacion_check check (length(presentacion) <= 20);

@@ -6,19 +6,20 @@ const CatalogoCtx = createContext(null);
 export const useCatalogo = () => useContext(CatalogoCtx);
 
 const COLUMNAS = 'id,seccion,categoria,nombre,descripcion,precio,emoji';
+// Columnas que dependen de migraciones de Supabase (12 imagen, 14 detalle, 16 marca y presentación).
+const OPCIONALES = ['imagen', 'detalle', 'marca', 'presentacion'];
 
-/** Pide los productos activos. Si todavía no se ejecutaron 12_productos_imagen.sql o 14_productos_detalle.sql,
- *  falta la columna "imagen" o "detalle": se vuelve a pedir sin ella (el catálogo funciona igual). */
-async function pedirProductos() {
+/** Pide los productos activos. Si todavía no se ejecutó alguna migración, falta esa columna: se vuelve a pedir
+ *  sin ella (el catálogo funciona igual, solo sin esa función). */
+export async function pedirProductos() {
   const consulta = cols => sb.from('productos').select(cols).eq('activo', true).order('categoria').order('nombre');
-  let r = await consulta(`${COLUMNAS},imagen,detalle`);
-  if (r.error && /detalle/i.test(r.error.message || '')) {
-    r = await consulta(`${COLUMNAS},imagen`);
-    if (r.error && /imagen/i.test(r.error.message || '')) r = await consulta(COLUMNAS);
-  } else if (r.error && /imagen/i.test(r.error.message || '')) {
-    r = await consulta(COLUMNAS);
+  let opcionales = [...OPCIONALES];
+  for (;;) {
+    const r = await consulta([COLUMNAS, ...opcionales].join(','));
+    const faltante = r.error && opcionales.find(c => new RegExp(c, 'i').test(r.error.message || ''));
+    if (!faltante) return r;
+    opcionales = opcionales.filter(c => c !== faltante);
   }
-  return r;
 }
 
 export async function cargarDatos() {
