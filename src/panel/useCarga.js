@@ -1,3 +1,8 @@
+/*
+ * HOOK PARA CARGAR DATOS. Evita repetir en cada vista el "cargando / listo / error".
+ * Un "hook" es una función que empieza con "use" y puede usar las herramientas de React
+ * (useState, useEffect…).
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
@@ -8,10 +13,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  */
 export function useCarga(cargar, deps = []) {
   const [s, setS] = useState({ estado: 'cargando', data: null, error: null });
+  // Número del último pedido: si llega una respuesta de un pedido anterior, se ignora.
   const n = useRef(0);
+  // Guarda siempre la versión más nueva de "cargar" sin volver a ejecutar el efecto.
   const fn = useRef(cargar);
   fn.current = cargar;
 
+  // Pide los datos otra vez (se usa después de guardar o borrar algo).
   const recargar = useCallback(async () => {
     const mio = ++n.current;
     try {
@@ -22,6 +30,13 @@ export function useCarga(cargar, deps = []) {
     }
   }, []);
 
-  useEffect(() => { recargar(); return () => { n.current++; }; }, deps);   // eslint-disable-line react-hooks/exhaustive-deps
+  // Carga al abrir la vista y cada vez que cambia una dependencia (ej.: un filtro). Al salir,
+  // el n.current++ hace que se descarte cualquier respuesta que todavía esté en camino.
+  useEffect(() => {
+    recargar();
+    return () => {
+      n.current++;
+    };
+  }, deps); // eslint-disable-line react-hooks/exhaustive-deps
   return { ...s, recargar };
 }

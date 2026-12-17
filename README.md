@@ -31,7 +31,7 @@ En Windows, en lugar de `cp` usa `copy .env.example .env`.
 ## Puesta en marcha de Supabase (una sola vez)
 1. Crea el proyecto en <https://supabase.com> (región más cercana: São Paulo).
 2. *SQL Editor* → pega y ejecuta **`supabase/schema.sql`** (instalación completa). Si tu base ya existía, ejecuta solo las migraciones
-   que te falten, **en orden**: `02` … `15` (la 15 es la de seguridad: topes anti-spam). Las del club, vendedor, clientes y fotos son necesarias para que el panel muestre todas sus secciones;
+   que te falten, **en orden**: `02` … `17` (la 15 es la de seguridad: topes anti-spam; la 16 agrega marca y presentación, y la 17, los logos de las marcas). Las del club, vendedor, clientes y fotos son necesarias para que el panel muestre todas sus secciones;
    si falta alguna, la pantalla lo avisa y dice cuál ejecutar.
 3. Copia la **Project URL** y la clave **anon / publishable** (*Project Settings → API Keys*) en `.env`.
    ⚠️ Nunca uses la clave `service_role` ni la *secret* en el sitio.
@@ -84,6 +84,44 @@ src/
 supabase/       esquema, migraciones SQL y Edge Function
 .github/workflows/pages.yml   publicación automática
 ```
+
+## Cómo leer el código (para quien recién empieza)
+Cada archivo empieza con un comentario que dice qué hace y cómo funciona, y cada función tiene su explicación.
+
+**Por dónde empezar, en este orden:**
+1. `src/main.jsx` → `src/sitio/App.jsx`: cómo arranca el sitio y en qué orden se arma la página.
+2. `src/sitio/TarjetaProducto.jsx`: un componente corto, para ver cómo se muestran datos y se responde a un clic.
+3. `src/contextos/Carrito.jsx`: cómo se comparten datos entre pantallas.
+4. `src/hooks/useFormulario.js`, `src/componentes/Campo.jsx` y `src/sitio/DialogoNuevaClave.jsx`: cómo funcionan todos los formularios.
+5. `src/lib/club.js` y `club.test.js`: lógica sin pantalla, con sus pruebas (las pruebas son ejemplos de uso).
+6. `src/panel/PanelApp.jsx` → `src/panel/VistaPedidos.jsx`: cómo está hecha cada sección del panel.
+
+**Recorrido de un dato** (ejemplo, finalizar un pedido): el botón de `CarritoPanel.jsx` llama a `sb.rpc('crear_pedido')` → la función
+`crear_pedido` de `supabase/schema.sql` revisa los datos, pone los precios y guarda → la pantalla muestra el número o, si algo falló,
+el texto de `traducirError()`.
+
+**Nombres cortos que se repiten:**
+
+| Nombre | Significado |
+|---|---|
+| `sb` | cliente de Supabase (la conexión con la base de datos) |
+| `f`, `f.v` | formulario (`useFormulario`) y sus valores |
+| `F` | filtros elegidos en una lista |
+| `p`, `c`, `v`, `u`, `m` | un producto o pedido, cliente o consumo, voucher o vehículo, usuario, familiar (el elemento de la lista que se recorre) |
+| `e` | evento de la página (un clic, una tecla) o un error dentro de `catch` |
+| `carga`, `d` | resultado de `useCarga` en el panel y sus datos |
+| `confirmar`, `toast` | ventana "¿Estás seguro?" y aviso breve |
+
+**Ideas de React que conviene conocer:**
+- `useState`: un dato que, al cambiar, vuelve a dibujar la pantalla.
+- `useEffect(función, [lista])`: código que corre después de dibujar, y otra vez solo si cambia algo de la lista.
+- `useRef`: guarda un valor (o un elemento de la página) sin volver a dibujar.
+- `useMemo` / `useCallback`: recuerdan un resultado o una función para no rehacerlos en cada dibujo.
+- `{condición && <Algo />}`: muestra `<Algo />` solo si la condición se cumple.
+- `a ?? b`: usa `b` solo si `a` no existe. `a?.b`: lee `b` sin fallar si `a` no existe.
+
+**Indentación:** 2 espacios y renglones de hasta 100 caracteres. Las reglas están en `.prettierrc.json`; con la extensión *Prettier* de
+VS Code, `Alt + Shift + F` ordena el archivo abierto.
 
 ## Pruebas
 - `npm test`: pruebas unitarias y de componentes (vitest + Testing Library).

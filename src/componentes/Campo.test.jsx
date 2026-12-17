@@ -8,10 +8,29 @@ function Prueba({ campo }) {
   const f = useFormulario({ e: '', t: '', p: '' });
   return (
     <form>
-      <Campo f={f} nombre="e" etiqueta="Correo" validar={emailOk} mensaje="Ingresa un correo válido." {...campo} />
-      <Campo f={f} nombre="t" etiqueta="Celular" validar={celOk} mensaje="Celular inválido." formatear={t => verCel(normalizarCel(t))} />
+      <Campo
+        f={f}
+        nombre="e"
+        etiqueta="Correo"
+        validar={emailOk}
+        mensaje="Ingresa un correo válido."
+        {...campo}
+      />
+      <Campo
+        f={f}
+        nombre="t"
+        etiqueta="Celular"
+        validar={celOk}
+        mensaje="Celular inválido."
+        formatear={t => verCel(normalizarCel(t))}
+      />
       <Campo f={f} nombre="p" etiqueta="Clave" clave />
-      <button type="button" onClick={() => f.validar([['e', emailOk(f.v.e), 'Ingresa tu correo.']])}>Enviar</button>
+      <button
+        type="button"
+        onClick={() => f.validar([['e', emailOk(f.v.e), 'Ingresa tu correo.']])}
+      >
+        Enviar
+      </button>
     </form>
   );
 }

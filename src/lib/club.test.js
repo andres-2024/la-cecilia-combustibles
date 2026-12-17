@@ -1,15 +1,26 @@
 import { describe, it, expect } from 'vitest';
 import {
-  diaAR, verDia, sumarDias, vigente, saldoClub, porVencer, estadoVoucher, enRango, rangoInvertido,
-  movimientos, gruposCombustible, pesosParaPuntos, puntosDeTicket
+  diaAR,
+  verDia,
+  sumarDias,
+  vigente,
+  saldoClub,
+  porVencer,
+  estadoVoucher,
+  enRango,
+  rangoInvertido,
+  movimientos,
+  gruposCombustible,
+  pesosParaPuntos,
+  puntosDeTicket
 } from './club.js';
 
-const AHORA = new Date('2026-12-07T15:00:00Z').getTime();       // 12:00 en Argentina
+const AHORA = new Date('2026-12-07T15:00:00Z').getTime(); // 12:00 en Argentina
 
 describe('fechas (hora argentina)', () => {
   it('diaAR usa el día de Argentina, no el de UTC', () => {
-    expect(diaAR('2026-12-08T01:30:00Z')).toBe('2026-12-07');   // 22:30 del 7 en Argentina
-    expect(diaAR('2026-12-08T03:00:00Z')).toBe('2026-12-08');   // 00:00 del 8
+    expect(diaAR('2026-12-08T01:30:00Z')).toBe('2026-12-07'); // 22:30 del 7 en Argentina
+    expect(diaAR('2026-12-08T03:00:00Z')).toBe('2026-12-08'); // 00:00 del 8
   });
   it('verDia pasa AAAA-MM-DD a DD/MM/AAAA y tolera horas', () => {
     expect(verDia('2026-01-05')).toBe('05/01/2026');
@@ -18,7 +29,7 @@ describe('fechas (hora argentina)', () => {
   it.each([
     ['2026-12-07', 30, '2027-01-06'],
     ['2026-12-31', 1, '2027-01-01'],
-    ['2028-02-28', 1, '2028-02-29'],      // año bisiesto
+    ['2028-02-28', 1, '2028-02-29'], // año bisiesto
     ['2027-03-01', -1, '2027-02-28'],
     ['2026-12-07', 0, '2026-12-07']
   ])('sumarDias(%s, %i) = %s', (d, n, esperado) => expect(sumarDias(d, n)).toBe(esperado));
@@ -27,7 +38,7 @@ describe('fechas (hora argentina)', () => {
 describe('vigencia y saldo', () => {
   const lotes = [
     { restantes: 100, vence_at: '2026-12-20T03:00:00Z' },
-    { restantes: 50, vence_at: '2026-12-07T14:59:59Z' },        // venció un segundo antes de AHORA
+    { restantes: 50, vence_at: '2026-12-07T14:59:59Z' }, // venció un segundo antes de AHORA
     { restantes: 200, vence_at: '2027-05-01T03:00:00Z' }
   ];
   it('un lote vencido ya no cuenta', () => {
@@ -50,17 +61,29 @@ describe('vigencia y saldo', () => {
 describe('estadoVoucher', () => {
   it('vigente: válido hasta el día anterior al instante de vencimiento', () => {
     const [c, t] = estadoVoucher({ estado: 'vigente', vence_at: '2026-12-22T03:00:00Z' }, AHORA);
-    expect(c).toBe('vigente'); expect(t).toBe('Válido hasta el 21/12/2026');
+    expect(c).toBe('vigente');
+    expect(t).toBe('Válido hasta el 21/12/2026');
   });
-  it('vencido por fecha', () => expect(estadoVoucher({ estado: 'vigente', vence_at: '2026-12-01T03:00:00Z' }, AHORA)[0]).toBe('vencido'));
+  it('vencido por fecha', () =>
+    expect(estadoVoucher({ estado: 'vigente', vence_at: '2026-12-01T03:00:00Z' }, AHORA)[0]).toBe(
+      'vencido'
+    ));
   it('usado y anulado tienen prioridad sobre la fecha', () => {
-    expect(estadoVoucher({ estado: 'usado', usado_at: '2026-12-05T20:00:00Z', vence_at: '2027-01-01T00:00:00Z' }, AHORA)).toEqual(['usado', 'Usado el 05/12/2026']);
-    expect(estadoVoucher({ estado: 'anulado', vence_at: '2027-01-01T00:00:00Z' }, AHORA)[0]).toBe('anulado');
+    expect(
+      estadoVoucher(
+        { estado: 'usado', usado_at: '2026-12-05T20:00:00Z', vence_at: '2027-01-01T00:00:00Z' },
+        AHORA
+      )
+    ).toEqual(['usado', 'Usado el 05/12/2026']);
+    expect(estadoVoucher({ estado: 'anulado', vence_at: '2027-01-01T00:00:00Z' }, AHORA)[0]).toBe(
+      'anulado'
+    );
   });
 });
 
 describe('filtros por fecha', () => {
-  it('sin filtros incluye todo', () => expect(enRango('2026-05-05', { desde: '', hasta: '' })).toBe(true));
+  it('sin filtros incluye todo', () =>
+    expect(enRango('2026-05-05', { desde: '', hasta: '' })).toBe(true));
   it('respeta desde y hasta (inclusive)', () => {
     const F = { desde: '2026-05-01', hasta: '2026-05-31' };
     expect(enRango('2026-05-01', F)).toBe(true);
@@ -81,13 +104,49 @@ describe('movimientos (historial)', () => {
     productos,
     consumos: [{ id: 1, producto: 'super', ticket: 'T-1', fecha: '2026-11-20', nota: null }],
     lotes: [
-      { id: 1, origen: 'bienvenida', puntos: 10, restantes: 10, vence_at: '2027-06-01T03:00:00Z', created_at: '2026-11-01T15:00:00Z' },
-      { id: 2, origen: 'consumo', consumo_id: 1, puntos: 600, restantes: 100, anulados: 0, vence_at: '2027-05-20T03:00:00Z', created_at: '2026-11-20T15:00:00Z' },
-      { id: 3, origen: 'consumo', puntos: 40, restantes: 40, anulados: 0, vence_at: '2026-12-01T03:00:00Z', created_at: '2026-06-01T15:00:00Z' }   // ya venció
+      {
+        id: 1,
+        origen: 'bienvenida',
+        puntos: 10,
+        restantes: 10,
+        vence_at: '2027-06-01T03:00:00Z',
+        created_at: '2026-11-01T15:00:00Z'
+      },
+      {
+        id: 2,
+        origen: 'consumo',
+        consumo_id: 1,
+        puntos: 600,
+        restantes: 100,
+        anulados: 0,
+        vence_at: '2027-05-20T03:00:00Z',
+        created_at: '2026-11-20T15:00:00Z'
+      },
+      {
+        id: 3,
+        origen: 'consumo',
+        puntos: 40,
+        restantes: 40,
+        anulados: 0,
+        vence_at: '2026-12-01T03:00:00Z',
+        created_at: '2026-06-01T15:00:00Z'
+      } // ya venció
     ],
     vouchers: [
-      { codigo: 'LCV-1', nombre: 'Voucher 5%', tipo: 'canje', puntos: 500, created_at: '2026-12-01T15:00:00Z' },
-      { codigo: 'LCV-2', nombre: 'Voucher 20%', tipo: 'bienvenida', puntos: 0, created_at: '2026-11-01T15:00:00Z' }
+      {
+        codigo: 'LCV-1',
+        nombre: 'Voucher 5%',
+        tipo: 'canje',
+        puntos: 500,
+        created_at: '2026-12-01T15:00:00Z'
+      },
+      {
+        codigo: 'LCV-2',
+        nombre: 'Voucher 20%',
+        tipo: 'bienvenida',
+        puntos: 0,
+        created_at: '2026-11-01T15:00:00Z'
+      }
     ]
   };
   const m = movimientos(base, AHORA);
@@ -96,22 +155,46 @@ describe('movimientos (historial)', () => {
   });
   it('el consumo se nombra con producto y ticket, y usa la fecha del ticket', () => {
     const x = m.find(y => y.texto.includes('ticket T-1'));
-    expect(x.texto).toBe('Nafta Súper · ticket T-1'); expect(x.dia).toBe('2026-11-20'); expect(x.pts).toBe(600);
+    expect(x.texto).toBe('Nafta Súper · ticket T-1');
+    expect(x.dia).toBe('2026-11-20');
+    expect(x.pts).toBe(600);
   });
   it('el canje resta los puntos y el regalo no mueve puntos', () => {
     expect(m.find(x => x.tipo === 'canje').pts).toBe(-500);
     expect(m.find(x => x.tipo === 'regalo').pts).toBe(0);
   });
-  it('lo vencido aparece restando lo que quedaba', () => expect(m.find(x => x.tipo === 'vence').pts).toBe(-40));
+  it('lo vencido aparece restando lo que quedaba', () =>
+    expect(m.find(x => x.tipo === 'vence').pts).toBe(-40));
   it('va del más nuevo al más viejo', () => {
     const dias = m.map(x => x.dia);
     expect(dias).toEqual([...dias].sort().reverse());
   });
   it('un consumo anulado aparece con su nota', () => {
-    const r = movimientos({ ...base, lotes: [{ id: 9, origen: 'consumo', consumo_id: 1, puntos: 600, restantes: 0, anulados: 600, vence_at: '2027-05-20T03:00:00Z', created_at: '2026-11-20T15:00:00Z' }],
-      consumos: [{ ...base.consumos[0], nota: 'Ticket duplicado', revisado_at: '2026-11-22T15:00:00Z' }], vouchers: [] }, AHORA);
+    const r = movimientos(
+      {
+        ...base,
+        lotes: [
+          {
+            id: 9,
+            origen: 'consumo',
+            consumo_id: 1,
+            puntos: 600,
+            restantes: 0,
+            anulados: 600,
+            vence_at: '2027-05-20T03:00:00Z',
+            created_at: '2026-11-20T15:00:00Z'
+          }
+        ],
+        consumos: [
+          { ...base.consumos[0], nota: 'Ticket duplicado', revisado_at: '2026-11-22T15:00:00Z' }
+        ],
+        vouchers: []
+      },
+      AHORA
+    );
     const a = r.find(x => x.tipo === 'anula');
-    expect(a.pts).toBe(-600); expect(a.texto).toContain('Ticket duplicado');
+    expect(a.pts).toBe(-600);
+    expect(a.texto).toContain('Ticket duplicado');
   });
 });
 
@@ -128,7 +211,8 @@ describe('objetivos', () => {
     expect(base).toEqual({ puntos_por_mil: 1, nombre: 'Nafta Súper o Gasoil 500' });
     expect(mejor).toEqual({ puntos_por_mil: 2, nombre: 'Nafta Premium o Euro Diesel' });
   });
-  it('sin combustibles no hay grupos', () => expect(gruposCombustible([productos[4]])).toEqual({ base: null, mejor: null }));
+  it('sin combustibles no hay grupos', () =>
+    expect(gruposCombustible([productos[4]])).toEqual({ base: null, mejor: null }));
   it('pesosParaPuntos redondea hacia arriba a miles', () => {
     expect(pesosParaPuntos(390, { puntos_por_mil: 1 })).toBe(390000);
     expect(pesosParaPuntos(391, { puntos_por_mil: 2 })).toBe(196000);

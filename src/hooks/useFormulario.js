@@ -6,15 +6,20 @@ import { useCallback, useState } from 'react';
  *   f.validar([['correo', emailOk(f.v.correo), 'Ingresa un correo válido.']])  → true/false
  */
 export function useFormulario(inicial) {
+  // v = valores escritos · errores = mensaje de cada campo · foco = campo que debe recibir el
+  // cursor
   const [v, setV] = useState(inicial);
   const [errores, setErrores] = useState({});
   const [foco, setFoco] = useState(null);
 
+  // Guarda lo que se escribe en un campo y borra su error (ya lo está corrigiendo).
   const cambiar = useCallback((nombre, valor) => {
     setV(p => ({ ...p, [nombre]: valor }));
     setErrores(p => (p[nombre] ? { ...p, [nombre]: '' } : p));
   }, []);
 
+  // Revisa todas las reglas, muestra los errores y lleva el cursor al primer campo con
+  // problemas.
   const validar = useCallback(reglas => {
     const e = {};
     let primero = null;
@@ -27,9 +32,20 @@ export function useFormulario(inicial) {
     return !primero;
   }, []);
 
+  // Pide el foco para un campo. "n" cambia siempre, para que funcione aunque sea el mismo
+  // campo.
   const enfocar = useCallback(nombre => setFoco({ nombre, n: Date.now() }), []);
 
-  const reiniciar = useCallback((nuevo = inicial) => { setV(nuevo); setErrores({}); setFoco(null); }, [inicial]);
+  // Vuelve a los valores iniciales (o a los que se le pasen).
+  const reiniciar = useCallback(
+    (nuevo = inicial) => {
+      setV(nuevo);
+      setErrores({});
+      setFoco(null);
+    },
+    [inicial]
+  );
+  // Borra todos los errores sin tocar lo escrito.
   const limpiarErrores = useCallback(() => setErrores({}), []);
 
   return { v, cambiar, errores, validar, foco, enfocar, reiniciar, limpiarErrores, setErrores };

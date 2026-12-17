@@ -1,3 +1,8 @@
+/*
+ * VENTANA EMERGENTE. Base de todas las ventanas del sitio y del panel.
+ * Usa la etiqueta <dialog> del navegador, que ya resuelve el fondo oscuro, la tecla Esc y
+ * que el foco no se escape. Este componente la conecta con React: "abierto" manda.
+ */
 import { useEffect, useRef } from 'react';
 
 /**
@@ -9,13 +14,24 @@ import { useEffect, useRef } from 'react';
  *    Si devuelve false, la ventana no se cierra (ej.: hay cambios sin guardar y se pregunta antes).
  * El contenido solo se monta mientras está abierto: cada vez que se abre arranca "limpio".
  */
-export default function Dialogo({ abierto, onCerrar, enfocar, intentarCerrar, children, ...props }) {
+export default function Dialogo({
+  abierto,
+  onCerrar,
+  enfocar,
+  intentarCerrar,
+  children,
+  ...props
+}) {
+  // ref apunta al <dialog> real, para poder llamar a showModal() y close().
   const ref = useRef(null);
+  // Las funciones se guardan en refs para usar siempre la última versión sin tener que volver a
+  // registrar los eventos en cada dibujo.
   const alCerrar = useRef(onCerrar);
   alCerrar.current = onCerrar;
   const alIntentar = useRef(intentarCerrar);
   alIntentar.current = intentarCerrar;
 
+  // Sincroniza la ventana del navegador con la propiedad "abierto".
   useEffect(() => {
     const d = ref.current;
     if (abierto && !d.open) {
@@ -24,14 +40,20 @@ export default function Dialogo({ abierto, onCerrar, enfocar, intentarCerrar, ch
     } else if (!abierto && d.open) d.close();
   }, [abierto, enfocar]);
 
+  // Escucha los eventos del navegador. La función que se devuelve los quita al desmontar.
   useEffect(() => {
     const d = ref.current;
     const f = () => alCerrar.current?.();
     // Esc: el navegador dispara "cancel" antes de cerrar; se puede frenar.
-    const c = e => { if (alIntentar.current?.() === false) e.preventDefault(); };
+    const c = e => {
+      if (alIntentar.current?.() === false) e.preventDefault();
+    };
     d.addEventListener('close', f);
     d.addEventListener('cancel', c);
-    return () => { d.removeEventListener('close', f); d.removeEventListener('cancel', c); };
+    return () => {
+      d.removeEventListener('close', f);
+      d.removeEventListener('cancel', c);
+    };
   }, []);
 
   // Cualquier botón con data-close cierra la ventana.
@@ -40,7 +62,11 @@ export default function Dialogo({ abierto, onCerrar, enfocar, intentarCerrar, ch
     if (alIntentar.current?.() === false) return;
     ref.current.close();
   };
-  return <dialog ref={ref} onClick={click} {...props}>{abierto ? children : null}</dialog>;
+  return (
+    <dialog ref={ref} onClick={click} {...props}>
+      {abierto ? children : null}
+    </dialog>
+  );
 }
 
 /** Cabecera estándar de una ventana: título + botón ✕. */
@@ -48,7 +74,9 @@ export function CabeceraDialogo({ id, children }) {
   return (
     <div className="dlg-h">
       <h3 id={id}>{children}</h3>
-      <button type="button" className="x" data-close aria-label="Cerrar">✕</button>
+      <button type="button" className="x" data-close aria-label="Cerrar">
+        ✕
+      </button>
     </div>
   );
 }

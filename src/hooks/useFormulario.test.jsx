@@ -12,7 +12,12 @@ describe('useFormulario', () => {
   it('validar marca los errores y apunta el foco al primero', () => {
     const { result } = renderHook(() => useFormulario({ a: '', b: '' }));
     let ok;
-    act(() => { ok = result.current.validar([['a', false, 'Falta A'], ['b', false, 'Falta B']]); });
+    act(() => {
+      ok = result.current.validar([
+        ['a', false, 'Falta A'],
+        ['b', false, 'Falta B']
+      ]);
+    });
     expect(ok).toBe(false);
     expect(result.current.errores).toEqual({ a: 'Falta A', b: 'Falta B' });
     expect(result.current.foco.nombre).toBe('a');
@@ -21,7 +26,9 @@ describe('useFormulario', () => {
   it('validar devuelve true y no deja errores cuando todo está bien', () => {
     const { result } = renderHook(() => useFormulario({ a: 'x' }));
     let ok;
-    act(() => { ok = result.current.validar([['a', true, 'Falta A']]); });
+    act(() => {
+      ok = result.current.validar([['a', true, 'Falta A']]);
+    });
     expect(ok).toBe(true);
     expect(result.current.errores.a).toBe('');
     expect(result.current.foco).toBeNull();
@@ -29,14 +36,22 @@ describe('useFormulario', () => {
 
   it('al escribir en un campo se borra solo el error de ese campo', () => {
     const { result } = renderHook(() => useFormulario({ a: '', b: '' }));
-    act(() => { result.current.validar([['a', false, 'Falta A'], ['b', false, 'Falta B']]); });
+    act(() => {
+      result.current.validar([
+        ['a', false, 'Falta A'],
+        ['b', false, 'Falta B']
+      ]);
+    });
     act(() => result.current.cambiar('a', 'x'));
     expect(result.current.errores).toEqual({ a: '', b: 'Falta B' });
   });
 
   it('reiniciar vuelve a los valores iniciales y limpia errores y foco', () => {
     const { result } = renderHook(() => useFormulario({ a: '' }));
-    act(() => { result.current.cambiar('a', 'x'); result.current.validar([['a', false, 'Mal']]); });
+    act(() => {
+      result.current.cambiar('a', 'x');
+      result.current.validar([['a', false, 'Mal']]);
+    });
     act(() => result.current.reiniciar());
     expect(result.current.v).toEqual({ a: '' });
     expect(result.current.errores).toEqual({});

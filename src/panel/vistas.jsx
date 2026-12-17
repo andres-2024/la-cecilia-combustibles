@@ -1,3 +1,7 @@
+/*
+ * MAPA DE VISTAS: une el id de cada pestaña con el componente que la dibuja.
+ * Para agregar una sección al panel: crear la vista, sumarla acá y en SECCIONES (lib/panel.js).
+ */
 import VistaCatalogo from './VistaCatalogo.jsx';
 import VistaCampanas from './VistaCampanas.jsx';
 import VistaClientes from './VistaClientes.jsx';
@@ -11,9 +15,18 @@ import VistaUsuarios from './VistaUsuarios.jsx';
 
 // Qué componente dibuja cada pestaña del panel.
 const VISTAS = {
-  productos: () => <VistaCatalogo tabla="productos" />, marcas: () => <VistaCatalogo tabla="marcas" />, promociones: () => <VistaCatalogo tabla="promociones" />, vouchers: () => <VistaCatalogo tabla="vouchers" />,
-  pedidos: VistaPedidos, comprobantes: VistaComprobantes, clientes: VistaClientes,
-  club: VistaClub, precios: VistaPrecios, reclamos: VistaReclamos,
-  campanas: VistaCampanas, suscriptores: VistaSuscriptores, usuarios: VistaUsuarios
+  productos: () => <VistaCatalogo tabla="productos" />,
+  marcas: () => <VistaCatalogo tabla="marcas" />,
+  promociones: () => <VistaCatalogo tabla="promociones" />,
+  vouchers: () => <VistaCatalogo tabla="vouchers" />,
+  pedidos: VistaPedidos,
+  comprobantes: VistaComprobantes,
+  clientes: VistaClientes,
+  club: VistaClub,
+  precios: VistaPrecios,
+  reclamos: VistaReclamos,
+  campanas: VistaCampanas,
+  suscriptores: VistaSuscriptores,
+  usuarios: VistaUsuarios
 };
 export default VISTAS;

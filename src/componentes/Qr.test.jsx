@@ -10,7 +10,12 @@ describe('Qr', () => {
     expect(svg.querySelector('path').getAttribute('d').length).toBeGreaterThan(100);
   });
   it('el mismo texto da siempre el mismo dibujo, y otro texto da otro', () => {
-    const d = t => { const { container, unmount } = render(<Qr texto={t} />); const v = container.querySelector('path').getAttribute('d'); unmount(); return v; };
+    const d = t => {
+      const { container, unmount } = render(<Qr texto={t} />);
+      const v = container.querySelector('path').getAttribute('d');
+      unmount();
+      return v;
+    };
     expect(d('LCC-1')).toBe(d('LCC-1'));
     expect(d('LCC-1')).not.toBe(d('LCC-2'));
   });

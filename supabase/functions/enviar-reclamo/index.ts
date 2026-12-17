@@ -25,38 +25,59 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS'
 };
 const responder = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS, 'Content-Type': 'application/json' }
+  });
 
 // Clave con permisos de servidor (nunca sale de Supabase).
 function claveServidor(): string {
   try {
     const k = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
     if (k?.default) return k.default;
-  } catch { /* formato inesperado: se usa la clave anterior */ }
+  } catch {
+    /* formato inesperado: se usa la clave anterior */
+  }
   return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 }
 
 type Reclamo = {
-  id: number; numero: string; nombre: string; apellido: string;
-  telefono: string | null; email: string | null; tipo: string; sector: string;
-  detalle: string; estado: string; created_at: string;
+  id: number;
+  numero: string;
+  nombre: string;
+  apellido: string;
+  telefono: string | null;
+  email: string | null;
+  tipo: string;
+  sector: string;
+  detalle: string;
+  estado: string;
+  created_at: string;
 };
 
-const fechaAR = (d: string) => new Date(d).toLocaleString('es-AR', {
-  timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', year: 'numeric',
-  hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-}).replace(',', ' a las') + ' hs';
+const fechaAR = (d: string) =>
+  new Date(d)
+    .toLocaleString('es-AR', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    })
+    .replace(',', ' a las') + ' hs';
 
 /* ---------------------------------------------------------------------
    PDF
 --------------------------------------------------------------------- */
-const VERDE = rgb(0.024, 0.373, 0.275);   // #065f46
-const GRIS = rgb(0.38, 0.42, 0.40);
+const VERDE = rgb(0.024, 0.373, 0.275); // #065f46
+const GRIS = rgb(0.38, 0.42, 0.4);
 const LINEA = rgb(0.85, 0.88, 0.86);
 const COLOR_TIPO: Record<string, ReturnType<typeof rgb>> = {
-  'Queja': rgb(0.73, 0.11, 0.11),
-  'Sugerencia': rgb(0.71, 0.45, 0.04),
-  'Felicitación': rgb(0.02, 0.47, 0.34)
+  Queja: rgb(0.73, 0.11, 0.11),
+  Sugerencia: rgb(0.71, 0.45, 0.04),
+  Felicitación: rgb(0.02, 0.47, 0.34)
 };
 
 async function generarPdf(r: Reclamo): Promise<string> {
@@ -70,29 +91,79 @@ async function generarPdf(r: Reclamo): Promise<string> {
   const fb = await pdf.embedFont(StandardFonts.HelveticaBold);
 
   // Las fuentes estándar no tienen emojis ni algunos símbolos: se reemplazan.
-  const limpiar = (s: unknown) => [...String(s ?? '').replace(/\p{Extended_Pictographic}|[\u200d\ufe0f]/gu, '').replace(/[\r\t]/g, ' ')]
-    .map(ch => { try { f.encodeText(ch); return ch; } catch { return '?'; } }).join('');
+  const limpiar = (s: unknown) =>
+    [
+      ...String(s ?? '')
+        .replace(/\p{Extended_Pictographic}|[\u200d\ufe0f]/gu, '')
+        .replace(/[\r\t]/g, ' ')
+    ]
+      .map(ch => {
+        try {
+          f.encodeText(ch);
+          return ch;
+        } catch {
+          return '?';
+        }
+      })
+      .join('');
 
-  const W = 595.28, H = 841.89, M = 50, ANCHO = W - 2 * M;
+  const W = 595.28,
+    H = 841.89,
+    M = 50,
+    ANCHO = W - 2 * M;
   const paginas: PDFPage[] = [];
-  let page!: PDFPage, y = 0;
+  let page!: PDFPage,
+    y = 0;
 
   const nuevaPagina = (primera: boolean) => {
-    page = pdf.addPage([W, H]); paginas.push(page);
+    page = pdf.addPage([W, H]);
+    paginas.push(page);
     if (primera) {
       page.drawRectangle({ x: 0, y: H - 100, width: W, height: 100, color: VERDE });
-      page.drawText('La Cecilia Combustibles', { x: M, y: H - 50, size: 20, font: fb, color: rgb(1, 1, 1) });
-      page.drawText('Libro de quejas y sugerencias', { x: M, y: H - 72, size: 12, font: f, color: rgb(0.82, 0.95, 0.89) });
+      page.drawText('La Cecilia Combustibles', {
+        x: M,
+        y: H - 50,
+        size: 20,
+        font: fb,
+        color: rgb(1, 1, 1)
+      });
+      page.drawText('Libro de quejas y sugerencias', {
+        x: M,
+        y: H - 72,
+        size: 12,
+        font: f,
+        color: rgb(0.82, 0.95, 0.89)
+      });
       const n = limpiar(r.numero);
-      page.drawText('N° de seguimiento', { x: W - M - f.widthOfTextAtSize('N° de seguimiento', 9), y: H - 46, size: 9, font: f, color: rgb(0.82, 0.95, 0.89) });
-      page.drawText(n, { x: W - M - fb.widthOfTextAtSize(n, 14), y: H - 64, size: 14, font: fb, color: rgb(1, 1, 1) });
+      page.drawText('N° de seguimiento', {
+        x: W - M - f.widthOfTextAtSize('N° de seguimiento', 9),
+        y: H - 46,
+        size: 9,
+        font: f,
+        color: rgb(0.82, 0.95, 0.89)
+      });
+      page.drawText(n, {
+        x: W - M - fb.widthOfTextAtSize(n, 14),
+        y: H - 64,
+        size: 14,
+        font: fb,
+        color: rgb(1, 1, 1)
+      });
       y = H - 130;
     } else {
-      page.drawText(`La Cecilia Combustibles · ${limpiar(r.numero)} (continuación)`, { x: M, y: H - 40, size: 9, font: f, color: GRIS });
+      page.drawText(`La Cecilia Combustibles · ${limpiar(r.numero)} (continuación)`, {
+        x: M,
+        y: H - 40,
+        size: 9,
+        font: f,
+        color: GRIS
+      });
       y = H - 70;
     }
   };
-  const espacio = (alto: number) => { if (y - alto < 70) nuevaPagina(false); };
+  const espacio = (alto: number) => {
+    if (y - alto < 70) nuevaPagina(false);
+  };
 
   // Corta un texto en líneas que entran en el ancho indicado.
   const envolver = (texto: string, font: PDFFont, size: number, ancho: number) => {
@@ -100,15 +171,22 @@ async function generarPdf(r: Reclamo): Promise<string> {
     for (const parrafo of limpiar(texto).split('\n')) {
       let linea = '';
       for (let palabra of parrafo.split(/ +/)) {
-        while (font.widthOfTextAtSize(palabra, size) > ancho) {          // palabra larguísima
+        while (font.widthOfTextAtSize(palabra, size) > ancho) {
+          // palabra larguísima
           let i = palabra.length;
           while (i > 1 && font.widthOfTextAtSize(palabra.slice(0, i), size) > ancho) i--;
-          if (linea) { lineas.push(linea); linea = ''; }
-          lineas.push(palabra.slice(0, i)); palabra = palabra.slice(i);
+          if (linea) {
+            lineas.push(linea);
+            linea = '';
+          }
+          lineas.push(palabra.slice(0, i));
+          palabra = palabra.slice(i);
         }
         const prueba = linea ? linea + ' ' + palabra : palabra;
-        if (font.widthOfTextAtSize(prueba, size) > ancho) { lineas.push(linea); linea = palabra; }
-        else linea = prueba;
+        if (font.widthOfTextAtSize(prueba, size) > ancho) {
+          lineas.push(linea);
+          linea = palabra;
+        } else linea = prueba;
       }
       lineas.push(linea);
     }
@@ -135,9 +213,21 @@ async function generarPdf(r: Reclamo): Promise<string> {
   // Etiqueta de tipo + fecha
   const tipo = limpiar(r.tipo).toUpperCase();
   const anchoTipo = fb.widthOfTextAtSize(tipo, 10) + 20;
-  page.drawRectangle({ x: M, y: y - 6, width: anchoTipo, height: 22, color: COLOR_TIPO[r.tipo] ?? VERDE });
+  page.drawRectangle({
+    x: M,
+    y: y - 6,
+    width: anchoTipo,
+    height: 22,
+    color: COLOR_TIPO[r.tipo] ?? VERDE
+  });
   page.drawText(tipo, { x: M + 10, y: y + 1, size: 10, font: fb, color: rgb(1, 1, 1) });
-  page.drawText(`Recibido el ${fechaAR(r.created_at)}`, { x: M + anchoTipo + 12, y: y + 1, size: 10, font: f, color: GRIS });
+  page.drawText(`Recibido el ${fechaAR(r.created_at)}`, {
+    x: M + anchoTipo + 12,
+    y: y + 1,
+    size: 10,
+    font: f,
+    color: GRIS
+  });
   y -= 44;
 
   titulo('Datos de contacto');
@@ -163,9 +253,21 @@ async function generarPdf(r: Reclamo): Promise<string> {
   // Pie de página en todas las hojas
   paginas.forEach((p, i) => {
     p.drawLine({ start: { x: M, y: 50 }, end: { x: W - M, y: 50 }, thickness: 0.5, color: LINEA });
-    p.drawText('Documento generado automáticamente por el sitio web de La Cecilia Combustibles.', { x: M, y: 35, size: 8, font: f, color: GRIS });
+    p.drawText('Documento generado automáticamente por el sitio web de La Cecilia Combustibles.', {
+      x: M,
+      y: 35,
+      size: 8,
+      font: f,
+      color: GRIS
+    });
     const pag = `Página ${i + 1} de ${paginas.length}`;
-    p.drawText(pag, { x: W - M - f.widthOfTextAtSize(pag, 8), y: 35, size: 8, font: f, color: GRIS });
+    p.drawText(pag, {
+      x: W - M - f.widthOfTextAtSize(pag, 8),
+      y: 35,
+      size: 8,
+      font: f,
+      color: GRIS
+    });
   });
 
   return await pdf.saveAsBase64();
@@ -174,8 +276,11 @@ async function generarPdf(r: Reclamo): Promise<string> {
 /* ---------------------------------------------------------------------
    Correo
 --------------------------------------------------------------------- */
-const escHtml = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c =>
-  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const escHtml = (s: unknown) =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!
+  );
 
 function cuerpoHtml(r: Reclamo) {
   const filaH = (k: string, v: string | null) =>
@@ -196,16 +301,21 @@ function cuerpoHtml(r: Reclamo) {
 /* ---------------------------------------------------------------------
    Servidor
 --------------------------------------------------------------------- */
-Deno.serve(async (req) => {
+Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return responder({ error: 'Método no permitido' }, 405);
 
   let body: { numero?: unknown; reenviar?: unknown; descargar?: unknown };
-  try { body = await req.json(); } catch { return responder({ error: 'Solicitud inválida' }, 400); }
+  try {
+    body = await req.json();
+  } catch {
+    return responder({ error: 'Solicitud inválida' }, 400);
+  }
   const numero = String(body?.numero ?? '').trim();
   const reenviar = body?.reenviar === true;
   const descargar = body?.descargar === true;
-  if (!/^LC-\d{4}-\d{6}$/.test(numero)) return responder({ error: 'Número de seguimiento inválido' }, 400);
+  if (!/^LC-\d{4}-\d{6}$/.test(numero))
+    return responder({ error: 'Número de seguimiento inválido' }, 400);
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, claveServidor(), {
     auth: { persistSession: false, autoRefreshToken: false }
@@ -226,8 +336,15 @@ Deno.serve(async (req) => {
 
   // Descargar: devuelve el mismo PDF que se envía por correo (no envía nada).
   if (descargar) {
-    const { data: rd, error: ed } = await db.from('reclamos').select('*').eq('numero', numero).maybeSingle<Reclamo>();
-    if (ed) { console.error(ed); return responder({ error: 'Error al leer el mensaje' }, 500); }
+    const { data: rd, error: ed } = await db
+      .from('reclamos')
+      .select('*')
+      .eq('numero', numero)
+      .maybeSingle<Reclamo>();
+    if (ed) {
+      console.error(ed);
+      return responder({ error: 'Error al leer el mensaje' }, 500);
+    }
     if (!rd) return responder({ error: 'El mensaje no existe' }, 404);
     try {
       return responder({ ok: true, nombre: `${rd.numero}.pdf`, pdf: await generarPdf(rd) });
@@ -239,7 +356,8 @@ Deno.serve(async (req) => {
 
   const RESEND = Deno.env.get('RESEND_API_KEY');
   const DESTINO = Deno.env.get('MAIL_DESTINO');
-  const REMITENTE = Deno.env.get('MAIL_REMITENTE') || 'La Cecilia Combustibles <onboarding@resend.dev>';
+  const REMITENTE =
+    Deno.env.get('MAIL_REMITENTE') || 'La Cecilia Combustibles <onboarding@resend.dev>';
   if (!RESEND || !DESTINO) {
     console.error('Faltan los secrets RESEND_API_KEY o MAIL_DESTINO');
     return responder({ error: 'El envío por correo no está configurado' }, 500);
@@ -248,19 +366,28 @@ Deno.serve(async (req) => {
   // "Reserva" el mensaje para que dos llamadas simultáneas no envíen dos correos.
   // Desde el sitio solo se envían mensajes nuevos (última hora) y no enviados.
   const ahora = new Date();
-  let q = db.from('reclamos')
+  let q = db
+    .from('reclamos')
     .update({ pdf_intento_at: ahora.toISOString() })
     .eq('numero', numero)
-    .or(`pdf_intento_at.is.null,pdf_intento_at.lt.${new Date(ahora.getTime() - 120_000).toISOString()}`);
+    .or(
+      `pdf_intento_at.is.null,pdf_intento_at.lt.${new Date(ahora.getTime() - 120_000).toISOString()}`
+    );
   if (!reenviar) {
-    q = q.eq('pdf_enviado', false).gte('created_at', new Date(ahora.getTime() - 3_600_000).toISOString());
+    q = q
+      .eq('pdf_enviado', false)
+      .gte('created_at', new Date(ahora.getTime() - 3_600_000).toISOString());
   }
   const { data: r, error } = await q.select('*').maybeSingle<Reclamo>();
   if (error) {
     console.error(error);
     return responder({ error: 'Error al leer el mensaje' }, 500);
   }
-  if (!r) return responder({ ok: false, error: 'El mensaje no existe, ya fue enviado o se está enviando' }, 409);
+  if (!r)
+    return responder(
+      { ok: false, error: 'El mensaje no existe, ya fue enviado o se está enviando' },
+      409
+    );
 
   try {
     const pdfBase64 = await generarPdf(r);
@@ -269,7 +396,9 @@ Deno.serve(async (req) => {
       headers: { Authorization: `Bearer ${RESEND}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: REMITENTE,
-        to: DESTINO.split(',').map(s => s.trim()).filter(Boolean),
+        to: DESTINO.split(',')
+          .map(s => s.trim())
+          .filter(Boolean),
         ...(r.email ? { reply_to: r.email } : {}),
         subject: `[${r.tipo}] ${r.numero} · ${r.nombre} ${r.apellido}`.trim(),
         html: cuerpoHtml(r),
@@ -279,14 +408,18 @@ Deno.serve(async (req) => {
     const out = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(out?.message || `Resend respondió ${res.status}`);
 
-    await db.from('reclamos')
+    await db
+      .from('reclamos')
       .update({ pdf_enviado: true, pdf_enviado_at: new Date().toISOString(), pdf_error: null })
       .eq('id', r.id);
     return responder({ ok: true, enviado: true, id_correo: out?.id ?? null });
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error('Envío fallido', r.numero, msg);
-    await db.from('reclamos').update({ pdf_error: msg.slice(0, 300), pdf_intento_at: null }).eq('id', r.id);
+    await db
+      .from('reclamos')
+      .update({ pdf_error: msg.slice(0, 300), pdf_intento_at: null })
+      .eq('id', r.id);
     return responder({ ok: false, error: 'No se pudo enviar el correo' }, 502);
   }
 });

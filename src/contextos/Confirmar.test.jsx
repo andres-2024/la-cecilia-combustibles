@@ -5,13 +5,32 @@ import { ConfirmarProvider, useConfirmar } from './Confirmar.jsx';
 let resultado;
 function Disparador({ opciones }) {
   const confirmar = useConfirmar();
-  return <button onClick={async () => { resultado = 'pendiente'; resultado = await confirmar(opciones); }}>abrir</button>;
+  return (
+    <button
+      onClick={async () => {
+        resultado = 'pendiente';
+        resultado = await confirmar(opciones);
+      }}
+    >
+      abrir
+    </button>
+  );
 }
-const montar = opciones => render(<ConfirmarProvider><Disparador opciones={opciones} /></ConfirmarProvider>);
+const montar = opciones =>
+  render(
+    <ConfirmarProvider>
+      <Disparador opciones={opciones} />
+    </ConfirmarProvider>
+  );
 
 describe('useConfirmar', () => {
   it('Aceptar resuelve true', async () => {
-    montar({ titulo: '¿Borrar?', texto: 'No se puede deshacer', aceptar: 'Sí, borrar', tono: 'peligro' });
+    montar({
+      titulo: '¿Borrar?',
+      texto: 'No se puede deshacer',
+      aceptar: 'Sí, borrar',
+      tono: 'peligro'
+    });
     fireEvent.click(screen.getByText('abrir'));
     expect(await screen.findByText('¿Borrar?')).toBeInTheDocument();
     fireEvent.click(screen.getByText('Sí, borrar'));

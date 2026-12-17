@@ -50,7 +50,8 @@ describe('Dialogo', () => {
       </Dialogo>
     );
     it('si devuelve false, el ✕ no cierra', () => {
-      const permitir = vi.fn(() => false), onCerrar = vi.fn();
+      const permitir = vi.fn(() => false);
+      const onCerrar = vi.fn();
       render(<Guardado permitir={permitir} onCerrar={onCerrar} />);
       fireEvent.click(screen.getByLabelText('Cerrar'));
       expect(permitir).toHaveBeenCalledTimes(1);

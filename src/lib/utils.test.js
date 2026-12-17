@@ -1,5 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { mensajeConsulta, money, norm, emailOk, slug, digitos, telOk, normalizarCel, verCel, celOk, parsearTexto, ROLES } from './utils.js';
+import {
+  mensajeConsulta,
+  money,
+  norm,
+  emailOk,
+  slug,
+  digitos,
+  telOk,
+  normalizarCel,
+  verCel,
+  celOk,
+  parsearTexto,
+  ROLES
+} from './utils.js';
 
 describe('money', () => {
   it('da formato argentino con signo $', () => {
@@ -25,11 +38,14 @@ describe('norm / slug', () => {
 
 describe('emailOk', () => {
   it.each(['ana@x.com', 'a.b+c@dominio.com.ar'])('acepta %s', v => expect(emailOk(v)).toBe(true));
-  it.each(['', 'ana', 'ana@x', 'ana@x.c', 'a na@x.com', '@x.com'])('rechaza "%s"', v => expect(emailOk(v)).toBe(false));
+  it.each(['', 'ana', 'ana@x', 'ana@x.c', 'a na@x.com', '@x.com'])('rechaza "%s"', v =>
+    expect(emailOk(v)).toBe(false)
+  );
 });
 
 describe('teléfonos', () => {
-  it('digitos quita todo lo que no es número', () => expect(digitos('+54 (9) 11-2345')).toBe('549112345'));
+  it('digitos quita todo lo que no es número', () =>
+    expect(digitos('+54 (9) 11-2345')).toBe('549112345'));
   it('telOk exige entre 8 y 15 dígitos y solo símbolos de teléfono', () => {
     expect(telOk('3772 40-6053')).toBe(true);
     expect(telOk('1234567')).toBe(false);
@@ -58,6 +74,11 @@ describe('normalizarCel (celulares argentinos a 10 dígitos)', () => {
     expect(verCel('1144445555')).toBe('11 4444-5555');
     expect(verCel('')).toBe('');
   });
+  it('verCel respeta los códigos de área de 4 cifras (3772: Paso de los Libres)', () => {
+    expect(verCel('3772406053')).toBe('3772 40-6053');
+    expect(normalizarCel(verCel('3772406053'))).toBe('3772406053');
+    expect(verCel('3794123456')).toBe('379 412-3456');
+  });
 });
 
 describe('parsearTexto ("Más información" de un producto)', () => {
@@ -69,24 +90,31 @@ describe('parsearTexto ("Más información" de un producto)', () => {
     ]);
   });
   it('ignora renglones vacíos y acepta saltos de Windows', () => {
-    expect(parsearTexto('a\r\n\r\n- b')).toEqual([{ tipo: 'p', texto: 'a' }, { tipo: 'ul', items: ['b'] }]);
+    expect(parsearTexto('a\r\n\r\n- b')).toEqual([
+      { tipo: 'p', texto: 'a' },
+      { tipo: 'ul', items: ['b'] }
+    ]);
   });
   it('vacío o nulo da lista vacía', () => {
     expect(parsearTexto('')).toEqual([]);
     expect(parsearTexto(null)).toEqual([]);
   });
   it('no interpreta HTML: lo devuelve como texto (React lo escapa)', () => {
-    expect(parsearTexto('<script>alert(1)</script>')).toEqual([{ tipo: 'p', texto: '<script>alert(1)</script>' }]);
+    expect(parsearTexto('<script>alert(1)</script>')).toEqual([
+      { tipo: 'p', texto: '<script>alert(1)</script>' }
+    ]);
   });
 });
 
 describe('ROLES', () => {
-  it('tiene los cuatro roles del sistema', () => expect(Object.keys(ROLES)).toEqual(['cliente', 'vendedor', 'encargado', 'superadmin']));
+  it('tiene los cuatro roles del sistema', () =>
+    expect(Object.keys(ROLES)).toEqual(['cliente', 'vendedor', 'encargado', 'superadmin']));
 });
 
 describe('mensajeConsulta', () => {
   it('nombre, precio y enlace con la frase "Lo vi acá"', () => {
-    expect(mensajeConsulta('Aceite 10W-40 1 L', 12000, 'https://x.com/#producto-7'))
-      .toBe('Hola, quisiera consultar por: Aceite 10W-40 1 L ($12.000). Lo vi acá: https://x.com/#producto-7');
+    expect(mensajeConsulta('Aceite 10W-40 1 L', 12000, 'https://x.com/#producto-7')).toBe(
+      'Hola, quisiera consultar por: Aceite 10W-40 1 L ($12.000). Lo vi acá: https://x.com/#producto-7'
+    );
   });
 });
