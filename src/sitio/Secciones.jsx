@@ -5,7 +5,7 @@
 import logo from '../assets/logo.webp';
 import logoGrande from '../assets/logo-grande.webp';
 import { useEffect, useMemo, useState } from 'react';
-import { IconoWhatsApp } from '../componentes/Iconos.jsx';
+import { IconoLibro, IconoWhatsApp } from '../componentes/Iconos.jsx';
 import { useCatalogo } from '../contextos/Catalogo.jsx';
 import { useClub } from '../contextos/Club.jsx';
 import { useUI } from '../contextos/UI.jsx';
@@ -16,29 +16,35 @@ import { traducirError } from '../lib/errores.js';
 import { TODO, facetas, filtrarProductos, filtroVacio, hayFiltros } from '../lib/filtros.js';
 import FiltrosCatalogo from './FiltrosCatalogo.jsx';
 import TarjetaProducto from './TarjetaProducto.jsx';
+import { seccionesDelSitio } from './navegacion.jsx';
 
 // Recuadro para "no hay nada que mostrar".
 const Vacio = ({ children }) => <div className="empty">{children}</div>;
 
-/** Barra lateral de accesos rápidos (escritorio). */
+/** Accesos rápidos de la portada: las secciones principales y el libro de quejas. */
 export function Lateral() {
   const { disponible } = useClub();
+  const { abrirLibro } = useUI();
   return (
     <aside className="side" aria-label="Secciones">
-      <a href="#mercado">
-        Mini-Mercado<small>Hielo, bebidas y más</small>
-      </a>
-      <a href="#playa">
-        Playa de combustibles<small>Carga y lubricantes</small>
-      </a>
-      <a href="#promos">
-        Promociones y vouchers<small>Ahorra en cada carga</small>
-      </a>
-      {disponible !== false && (
-        <a href="#club" className="side-club">
-          La Cecilia Club<small>Suma puntos y canjéalos</small>
-        </a>
-      )}
+      {seccionesDelSitio(disponible)
+        .filter(s => s.portada)
+        .map(({ id, nombre, detalle, Icono }) => (
+          <a key={id} href={`#${id}`} className={id === 'club' ? 'side-club' : undefined}>
+            <Icono />
+            <span>
+              {nombre}
+              <small>{detalle}</small>
+            </span>
+          </a>
+        ))}
+      <button type="button" data-libro onClick={abrirLibro}>
+        <IconoLibro />
+        <span>
+          Libro de quejas
+          <small>Reclamos y sugerencias</small>
+        </span>
+      </button>
     </aside>
   );
 }

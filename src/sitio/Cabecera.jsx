@@ -1,17 +1,26 @@
 /*
- * ENCABEZADO DEL SITIO (marca, buscador, carrito, cuenta) y MENÚ LATERAL ☰ del celular.
+ * ENCABEZADO DEL SITIO (marca, buscador, carrito, cuenta) y MENÚ LATERAL ☰.
  */
 import logo from '../assets/logo-cabecera.webp';
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '../componentes/Avatar.jsx';
 import { BotonTema, OpcionTemaMenu } from '../componentes/BotonTema.jsx';
-import { IconoCarrito, IconoUsuario } from '../componentes/Iconos.jsx';
+import {
+  IconoCamaraFotos,
+  IconoCarrito,
+  IconoEquis,
+  IconoLibro,
+  IconoMenu,
+  IconoUsuario,
+  IconoWhatsApp
+} from '../componentes/Iconos.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
 import { useClub } from '../contextos/Club.jsx';
 import { usePerfil } from '../contextos/Perfil.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { WA_ESTACION } from '../lib/config.js';
+import { seccionesDelSitio } from './navegacion.jsx';
 
 /** Puntito en "Mi cuenta" (encabezado y menú) cuando faltan datos en "Mis datos". */
 function useAvisoDatos(texto) {
@@ -26,13 +35,25 @@ function useAvisoDatos(texto) {
   };
 }
 
-/** Menú lateral (☰) en pantallas chicas. "inert" impide usarlo mientras está cerrado. */
+/**
+ * Menú lateral (☰), en todos los tamaños de pantalla. "inert" impide usarlo mientras está cerrado.
+ * Se cierra con ✕, con Esc, tocando afuera o al elegir una opción.
+ */
 export function Menu() {
   const { panel, abrirLibro, cerrarPanel, abrirCuenta } = useUI();
   const { user } = useAuth();
   const { disponible } = useClub();
   const abierto = panel === 'menu';
   const { className: avisoCls, ...avisoAttrs } = useAvisoDatos('Mi cuenta');
+
+  // Al cerrarlo, el foco vuelve al botón ☰ (para quien navega con teclado o lector de pantalla).
+  const estabaAbierto = useRef(false);
+  useEffect(() => {
+    if (estabaAbierto.current && !panel)
+      document.getElementById('burger')?.focus({ preventScroll: true });
+    estabaAbierto.current = abierto;
+  }, [abierto, panel]);
+
   return (
     <nav
       id="menu"
@@ -43,6 +64,15 @@ export function Menu() {
         if (e.target.closest('a')) cerrarPanel();
       }}
     >
+      <button
+        type="button"
+        className="btn menu-x"
+        id="menuCerrar"
+        aria-label="Cerrar menú"
+        onClick={cerrarPanel}
+      >
+        <IconoEquis />
+      </button>
       <div className="menu-marca" aria-hidden="true">
         <img src={logo} alt="" width="88" height="88" />
         <span>La Cecilia Combustibles</span>
@@ -59,21 +89,26 @@ export function Menu() {
       >
         {user ? 'Mi cuenta' : 'Ingresar'}
       </button>
-      <a href="#mercado">Mini-Mercado</a>
-      <a href="#playa">Playa de combustibles</a>
-      <a href="#promos">Promociones y vouchers</a>
-      {disponible !== false && <a href="#club">La Cecilia Club</a>}
-      <a href="#nosotros">Nosotros</a>
-      <OpcionTemaMenu />
+      {seccionesDelSitio(disponible).map(({ id, nombre, Icono }) => (
+        <a key={id} href={`#${id}`}>
+          <Icono />
+          {nombre}
+        </a>
+      ))}
+      <span className="menu-tit">Ayuda y contacto</span>
       <button type="button" className="menu-btn" data-libro onClick={abrirLibro}>
+        <IconoLibro />
         Libro de quejas y sugerencias
       </button>
       <a href={`https://wa.me/${WA_ESTACION}`} target="_blank" rel="noopener">
+        <IconoWhatsApp />
         WhatsApp
       </a>
       <a href="https://instagram.com/" target="_blank" rel="noopener">
+        <IconoCamaraFotos />
         Instagram
       </a>
+      <OpcionTemaMenu />
     </nav>
   );
 }
@@ -84,7 +119,7 @@ export function Cabecera({ onBuscar, busqueda }) {
   const { user } = useAuth();
   const { foto } = usePerfil();
   const { cantidad } = useCarrito();
-  const { abrirPanel, abrirCuenta, setMsgCarrito } = useUI();
+  const { panel, abrirPanel, abrirCuenta, setMsgCarrito } = useUI();
   const [texto, setTexto] = useState('');
   const { className: cuentaCls, ...cuentaAttrs } = useAvisoDatos('Mi cuenta');
   const { className: menuCls, ...menuAttrs } = useAvisoDatos('Abrir menú');
@@ -118,11 +153,14 @@ export function Cabecera({ onBuscar, busqueda }) {
             type="button"
             id="burger"
             className={`btn${menuCls}`}
-            aria-label="Abrir menú"
+            aria-controls="menu"
+            aria-expanded={panel === 'menu'}
             {...menuAttrs}
+            aria-label={menuAttrs['aria-label'] || 'Abrir menú'}
             onClick={() => abrirPanel('menu')}
           >
-            ☰
+            <IconoMenu />
+            <span className="burger-txt">Menú</span>
           </button>
           <img className="logo" src={logo} alt="" width="48" height="48" />
           <div>

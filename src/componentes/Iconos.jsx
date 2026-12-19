@@ -185,6 +185,48 @@ export const IconoSumar = () => (
   </Icono>
 );
 
+// Menú ☰ y accesos de la portada
+export const IconoMenu = () => (
+  <Icono tam={20} grosor={2.4}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Icono>
+);
+export const IconoTienda = () => (
+  <Icono {...G}>
+    <path d="M4 10v10h16V10" />
+    <path d="M3 9l2-5h14l2 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Z" />
+    <path d="M10 20v-5h4v5" />
+  </Icono>
+);
+export const IconoSurtidor = () => (
+  <Icono {...G}>
+    <path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16" />
+    <path d="M3 21h12M7 7h4v4H7z" />
+    <path d="M14 13h2a2 2 0 0 1 2 2v2a1.5 1.5 0 0 0 3 0V9l-3-3" />
+  </Icono>
+);
+export const IconoPersonas = () => (
+  <Icono {...G}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0" />
+    <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14a6.5 6.5 0 0 1 3.5 6" />
+  </Icono>
+);
+export const IconoLibro = () => (
+  <Icono {...G}>
+    <path d="M5 4a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2Z" />
+    <path d="M5 20a2 2 0 0 0 2 2h12v-4" />
+    <path d="M12 6v4M12 13.5h.01" />
+  </Icono>
+);
+export const IconoCamaraFotos = () => (
+  <Icono {...G}>
+    <rect x="3" y="3" width="18" height="18" rx="5" />
+    <circle cx="12" cy="12" r="4" />
+    <path d="M17 7h.01" />
+  </Icono>
+);
+
 // Botones de la cabecera del panel
 export const IconoCasa = () => (
   <Icono tam={22}>

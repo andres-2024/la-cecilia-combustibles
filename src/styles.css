@@ -203,34 +203,46 @@ header {
   margin-left: 6px;
 }
 #burger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.burger-txt {
   display: none;
 }
 .layout {
   display: grid;
   grid-template-columns: 230px 1fr 230px;
   gap: 16px;
-  margin: 20px 0;
-}
+  margin-top: 20px;
+  margin-bottom: 20px;
+} /* el centrado lo pone .wrap */
 .side {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.side a {
-  display: block;
-  padding: 18px 16px;
+.side :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  padding: 10px 14px;
   border-radius: var(--r);
   background: var(--bg2);
   border: 1px solid var(--line);
   text-decoration: none;
+  text-align: left;
+  line-height: 1.3;
+  font-size: 15px;
   color: var(--tx);
   font-weight: 800;
   transition: 0.2s;
 }
-.side a:hover {
+.side :is(a, button):hover {
   background: var(--bg3);
 }
-.side a small {
+.side :is(a, button) small {
   display: block;
   font-weight: 400;
   color: var(--mut);
@@ -796,11 +808,8 @@ table.tbl {
     flex-direction: row;
     overflow-x: auto;
   }
-  .side a {
+  .side :is(a, button) {
     min-width: 190px;
-  }
-  #burger {
-    display: inline-block;
   }
   .search {
     grid-column: 1/-1;
@@ -1004,7 +1013,7 @@ dialog.ancho {
 .tabs button,
 .q button,
 .nav button,
-.side a,
+.side :is(a, button),
 #menu a,
 #menu .menu-btn,
 .wa,
@@ -1030,8 +1039,8 @@ dialog.ancho {
 .q button:focus-visible,
 .nav button:hover:not(:disabled),
 .nav button:focus-visible,
-.side a:hover:not(:disabled),
-.side a:focus-visible,
+.side :is(a, button):hover:not(:disabled),
+.side :is(a, button):focus-visible,
 #menu a:hover:not(:disabled),
 #menu a:focus-visible,
 #menu .menu-btn:hover:not(:disabled),
@@ -1050,7 +1059,7 @@ dialog.ancho {
 .tabs button:active:not(:disabled),
 .q button:active:not(:disabled),
 .nav button:active:not(:disabled),
-.side a:active:not(:disabled),
+.side :is(a, button):active:not(:disabled),
 #menu a:active:not(:disabled),
 #menu .menu-btn:active:not(:disabled),
 .wa:active:not(:disabled) {
@@ -1148,7 +1157,7 @@ dialog.auth {
   .tabs button,
   .q button,
   .nav button,
-  .side a,
+  .side :is(a, button),
   #menu a,
   #menu .menu-btn,
   .wa {
@@ -4094,13 +4103,30 @@ span.con-foto {
 }
 /* Esquinas con verde flúor en reposo (en oscuro solo al pasar el cursor) */
 :root[data-tema='claro']
-  :is(.btn, .chip, .card, .side a, .acc-card, .tabs button, .opts .opt span, .cli-fila, .socio-op) {
+  :is(
+    .btn,
+    .chip,
+    .card,
+    .side :is(a, button),
+    .acc-card,
+    .tabs button,
+    .opts .opt span,
+    .cli-fila,
+    .socio-op
+  ) {
   box-shadow: 2px 2px 0 var(--neon);
 }
 :root[data-tema='claro']
-  :is(.btn, .chip, .card, .side a, .acc-card, .tabs button, .opts .opt span, .socio-op):hover:not(
-    :disabled
-  ) {
+  :is(
+    .btn,
+    .chip,
+    .card,
+    .side :is(a, button),
+    .acc-card,
+    .tabs button,
+    .opts .opt span,
+    .socio-op
+  ):hover:not(:disabled) {
   box-shadow: 4px 4px 0 var(--neon);
 }
 :root[data-tema='claro'] .btn.p {
@@ -4112,7 +4138,7 @@ span.con-foto {
     .btn,
     .chip,
     .tabs button,
-    .side a,
+    .side :is(a, button),
     .acc-card,
     #menu a,
     #menu .menu-btn,
@@ -4126,7 +4152,7 @@ span.con-foto {
 :root[data-tema='claro'] .acc-card:active * {
   color: #fff !important;
 }
-:root[data-tema='claro'] .side a:active small {
+:root[data-tema='claro'] .side :is(a, button):active small {
   color: #d1fae5;
 }
 /* Seleccionado (filtros, pestañas, opciones): queda verde oscuro */
@@ -4313,14 +4339,29 @@ dialog.datos-d .pf-pie {
 }
 /* Pantallas táctiles: el efecto «hover» no debe quedarse pegado después de tocar */
 @media (hover: none) {
-  :is(.btn, .chip, .card, .side a, .acc-card, .tabs button, .opts .opt span, .ico):hover:not(
-      :active
-    ) {
+  :is(
+      .btn,
+      .chip,
+      .card,
+      .side :is(a, button),
+      .acc-card,
+      .tabs button,
+      .opts .opt span,
+      .ico
+    ):hover:not(:active) {
     box-shadow: none !important;
     transform: none !important;
   }
   :root[data-tema='claro']
-    :is(.btn, .chip, .card, .side a, .acc-card, .tabs button, .opts .opt span):hover:not(:active) {
+    :is(
+      .btn,
+      .chip,
+      .card,
+      .side :is(a, button),
+      .acc-card,
+      .tabs button,
+      .opts .opt span
+    ):hover:not(:active) {
     box-shadow: 2px 2px 0 var(--neon) !important;
   }
 }
@@ -4391,7 +4432,7 @@ dialog.datos-d .pf-pie {
   text-align: center;
 }
 .chip[aria-pressed='true'] .chip-n {
-  background: #03201555;
+  background: #ffffff55;
   color: inherit;
 }
 .filtros-cat .chip {
@@ -4994,4 +5035,69 @@ mark {
 }
 #res-pagina h2 {
   margin-bottom: 14px;
+}
+
+/* ---------- Menú ☰ y accesos de la portada ---------- */
+.side svg {
+  flex: none;
+  color: var(--acc);
+}
+.side :is(a, button):active svg,
+#menu :is(a, .menu-btn):active svg {
+  color: inherit;
+}
+#menu :is(a, .menu-btn) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#menu :is(a, .menu-btn) svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--acc);
+}
+#menu .menu-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+}
+.menu-x svg {
+  width: 18px;
+  height: 18px;
+}
+.menu-tit {
+  margin-top: 8px;
+  padding: 14px 13px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--mut);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+@media (min-width: 901px) {
+  #menu {
+    width: 340px;
+  }
+  .hd #burger {
+    align-self: center;
+  }
+}
+@media (min-width: 1101px) {
+  .burger-txt {
+    display: inline;
+  }
+}
+/* Desde 561 px el tema se cambia con el botón de la cabecera: no se repite en el menú. */
+@media (min-width: 561px) {
+  #menu .tema-menu {
+    display: none;
+  }
 }
