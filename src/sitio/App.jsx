@@ -15,7 +15,8 @@ import { PerfilProvider } from '../contextos/Perfil.jsx';
 import { ToastProvider } from '../contextos/Toast.jsx';
 import { UIProvider, useUI } from '../contextos/UI.jsx';
 import { buscar, elementosPagina, indicePagina, indiceProductos } from '../lib/buscador.js';
-import { Cabecera, Menu } from './Cabecera.jsx';
+import { Cabecera } from './Cabecera.jsx';
+import MenuModulo from './MenuModulo.jsx';
 import Carrusel from './Carrusel.jsx';
 import CarritoPanel from './CarritoPanel.jsx';
 import DialogoClub, { DialogoVoucher } from './DialogoClub.jsx';
@@ -28,16 +29,7 @@ import DialogoLogin from './DialogoLogin.jsx';
 import DialogoNuevaClave from './DialogoNuevaClave.jsx';
 import DialogoProducto from './DialogoProducto.jsx';
 import { ResultadosPagina, ResumenBusqueda } from './Resultados.jsx';
-import {
-  BandaLibro,
-  Catalogo,
-  Cinta,
-  Lateral,
-  Nosotros,
-  Pie,
-  SeccionClub,
-  Vouchers
-} from './Secciones.jsx';
+import { BandaLibro, Catalogo, Cinta, Nosotros, Pie, SeccionClub, Vouchers } from './Secciones.jsx';
 
 /** Todos los proveedores de datos del sitio, en el orden en que dependen unos de otros. */
 export function Proveedores({ children }) {
@@ -143,10 +135,10 @@ function Sitio() {
     return () => document.removeEventListener('keydown', tecla);
   }, [cerrarPanel]);
 
-  // Al abrir el menú o el carrito, el foco pasa a su primer botón.
+  // Al abrir el carrito, el foco pasa a su primer botón.
   useEffect(() => {
-    if (!panel) return;
-    const el = document.getElementById(panel === 'menu' ? 'menu' : 'drawer');
+    if (panel !== 'carrito') return;
+    const el = document.getElementById('drawer');
     setTimeout(() => (el?.querySelector('button,a') || el)?.focus(), 0);
   }, [panel]);
 
@@ -182,15 +174,18 @@ function Sitio() {
       <a className="skip" href={buscando ? '#resultados' : '#mercado'}>
         Saltar al contenido
       </a>
-      <div id="ov" className={panel ? 'on' : ''} onClick={cerrarPanel} />
-      <Menu />
+      <div
+        id="ov"
+        className={panel ? `on${panel === 'menu' ? ' ov-menu' : ''}` : ''}
+        onClick={cerrarPanel}
+      />
       <Cabecera onBuscar={setBusqueda} busqueda={busqueda} />
       <main>
+        <MenuModulo oculto={buscando} />
         {buscando && (
           <ResumenBusqueda texto={busqueda} resultados={resultados} onSalir={salirDeBusqueda} />
         )}
         <div className="wrap layout" hidden={buscando}>
-          <Lateral />
           <Carrusel />
           <Cinta />
         </div>

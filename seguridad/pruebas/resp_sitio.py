@@ -23,7 +23,7 @@ with sync_playwright() as p:
             # 1) sin desborde horizontal
             sc=pg.evaluate("[document.documentElement.scrollWidth, innerWidth]")
             ok(f'{w}px: sin barra horizontal', sc[0]<=sc[1], sc)
-            # 2) acceso a la cuenta visible (botón del encabezado o ☰ + menú)
+            # 2) acceso a la cuenta visible y menú del sitio (desplegado arriba, botón ☰ al bajar)
             ing=pg.evaluate(JS_CAJA,'#loginBtn'); bur=pg.evaluate(JS_CAJA,'#burger'); car=pg.evaluate(JS_CAJA,'#cartBtn')
             dentro=lambda c: c and c['vis'] and c['x']>=0 and c['r']<=w+0.5 and c['w']>0
             ok(f'{w}px: el acceso a la cuenta está SIEMPRE visible en el encabezado', dentro(ing), f'login={ing}')
@@ -31,12 +31,12 @@ with sync_playwright() as p:
             cab=pg.evaluate("(()=>{const r=document.querySelector('header .hd').getBoundingClientRect(); return [r.x,r.right]})()")
             ok(f'{w}px: el encabezado tiene margen lateral (el contenido no toca el borde)', (ing and ing['r']<=w-8) and (car and car['r']<=w-8) and (bur is None or not bur['vis'] or bur['x']>=8), f'login={ing} cart={car} burger={bur}')
             ok(f'{w}px: carrito visible y dentro de la pantalla', dentro(car), car)
-            if w<=900 and dentro(bur):
-                pg.click('#burger'); pg.wait_for_timeout(500)
-                ml=pg.evaluate(JS_CAJA,'#menuLogin')
-                txt=pg.inner_text('#menuLogin')
-                ok(f'{w}px: el menú ☰ trae el botón «{txt}»', dentro(ml) and txt in ('Ingresar','Mi cuenta'), ml)
-                pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            ok(f'{w}px: el menú se ve desplegado al entrar', dentro(pg.evaluate(JS_CAJA,'#menuLista')) and not pg.evaluate("document.querySelector('#menu').classList.contains('mini')"))
+            pg.evaluate("window.scrollTo({top:700,behavior:'instant'})"); pg.wait_for_timeout(700)
+            ok(f'{w}px: al bajar queda el botón ☰', dentro(pg.evaluate(JS_CAJA,'#burger')) and pg.evaluate("document.querySelector('#menu').classList.contains('mini')"))
+            pg.click('#burger'); pg.wait_for_timeout(700)
+            ok(f'{w}px: el botón ☰ despliega el menú con el libro de quejas', dentro(pg.evaluate(JS_CAJA,'#menu [data-libro]')))
+            pg.keyboard.press('Escape'); pg.evaluate("window.scrollTo({top:0,behavior:'instant'})"); pg.wait_for_timeout(500)
             # 3) WhatsApp flotante: dentro de pantalla y sin tapar botones/campos
             wa=pg.evaluate(JS_CAJA,'a.wa')
             ok(f'{w}px: botón de WhatsApp dentro de la pantalla', wa and wa['x']>=0 and wa['r']<=w and wa['y']>=0 and wa['b']<=760, wa)

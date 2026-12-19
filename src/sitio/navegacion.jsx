@@ -1,6 +1,6 @@
 /*
- * SECCIONES DEL SITIO a las que se puede ir. Las usan el menú ☰ (Cabecera.jsx) y los accesos
- * de la portada (Secciones.jsx): al agregar o renombrar una acá, cambia en los dos lugares.
+ * SECCIONES DEL SITIO que aparecen en el menú (MenuModulo.jsx), en el orden de la página.
+ * Para agregar una, alcanza con sumarla acá: id (el de la sección), nombre e ícono.
  */
 import {
   IconoEstrella,
@@ -10,36 +10,11 @@ import {
   IconoTienda
 } from '../componentes/Iconos.jsx';
 
-/** id = sección de la página · portada = aparece también en los accesos de la portada. */
 const SECCIONES = [
-  {
-    id: 'mercado',
-    nombre: 'Mini-Mercado',
-    detalle: 'Hielo, bebidas y más',
-    Icono: IconoTienda,
-    portada: true
-  },
-  {
-    id: 'playa',
-    nombre: 'Playa de combustibles',
-    detalle: 'Carga y lubricantes',
-    Icono: IconoSurtidor,
-    portada: true
-  },
-  {
-    id: 'promos',
-    nombre: 'Promociones y vouchers',
-    detalle: 'Ahorra en cada carga',
-    Icono: IconoTicket,
-    portada: true
-  },
-  {
-    id: 'club',
-    nombre: 'La Cecilia Club',
-    detalle: 'Suma puntos y canjéalos',
-    Icono: IconoEstrella,
-    portada: true
-  },
+  { id: 'mercado', nombre: 'Mini-Mercado', Icono: IconoTienda },
+  { id: 'playa', nombre: 'Playa de combustibles', Icono: IconoSurtidor },
+  { id: 'promos', nombre: 'Promociones', Icono: IconoTicket },
+  { id: 'club', nombre: 'La Cecilia Club', Icono: IconoEstrella },
   { id: 'nosotros', nombre: 'Nosotros', Icono: IconoPersonas }
 ];
 

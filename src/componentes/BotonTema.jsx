@@ -38,16 +38,3 @@ export function BotonTema({ siempre = false }) {
     </button>
   );
 }
-
-/** Opción dentro del menú ☰ (pantallas chicas, donde el botón del encabezado no entra). */
-export function OpcionTemaMenu() {
-  const { tema, alternar } = useTema();
-  const aClaro = tema !== 'claro';
-  return (
-    <button type="button" className="menu-btn tema-menu" id="temaMenu" onClick={alternar}>
-      <Sol />
-      <Luna />
-      {aClaro ? 'Tema claro' : 'Tema oscuro'}
-    </button>
-  );
-}

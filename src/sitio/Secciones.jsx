@@ -1,11 +1,11 @@
 /*
- * SECCIONES DE LA PORTADA: accesos laterales, cinta del club, catálogo, vouchers, club,
+ * SECCIONES DE LA PORTADA: cinta del club, catálogo, vouchers, club,
  * nosotros, libro de quejas y pie de página. Se usan en orden desde App.jsx.
  */
 import logo from '../assets/logo.webp';
 import logoGrande from '../assets/logo-grande.webp';
 import { useEffect, useMemo, useState } from 'react';
-import { IconoLibro, IconoWhatsApp } from '../componentes/Iconos.jsx';
+import { IconoWhatsApp } from '../componentes/Iconos.jsx';
 import { useCatalogo } from '../contextos/Catalogo.jsx';
 import { useClub } from '../contextos/Club.jsx';
 import { useUI } from '../contextos/UI.jsx';
@@ -16,38 +16,9 @@ import { traducirError } from '../lib/errores.js';
 import { TODO, facetas, filtrarProductos, filtroVacio, hayFiltros } from '../lib/filtros.js';
 import FiltrosCatalogo from './FiltrosCatalogo.jsx';
 import TarjetaProducto from './TarjetaProducto.jsx';
-import { seccionesDelSitio } from './navegacion.jsx';
 
 // Recuadro para "no hay nada que mostrar".
 const Vacio = ({ children }) => <div className="empty">{children}</div>;
-
-/** Accesos rápidos de la portada: las secciones principales y el libro de quejas. */
-export function Lateral() {
-  const { disponible } = useClub();
-  const { abrirLibro } = useUI();
-  return (
-    <aside className="side" aria-label="Secciones">
-      {seccionesDelSitio(disponible)
-        .filter(s => s.portada)
-        .map(({ id, nombre, detalle, Icono }) => (
-          <a key={id} href={`#${id}`} className={id === 'club' ? 'side-club' : undefined}>
-            <Icono />
-            <span>
-              {nombre}
-              <small>{detalle}</small>
-            </span>
-          </a>
-        ))}
-      <button type="button" data-libro onClick={abrirLibro}>
-        <IconoLibro />
-        <span>
-          Libro de quejas
-          <small>Reclamos y sugerencias</small>
-        </span>
-      </button>
-    </aside>
-  );
-}
 
 /** Cinta "Súmate al Club" junto al carrusel. */
 export function Cinta() {

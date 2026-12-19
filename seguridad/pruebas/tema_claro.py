@@ -34,16 +34,14 @@ with sync_playwright() as p:
     # teclado
     pg.focus('#temaBtn'); pg.keyboard.press('Enter'); pg.wait_for_timeout(200); ok('Funciona con el teclado (Enter)', attr()=='claro')
     pg.keyboard.press('Space'); pg.wait_for_timeout(200); ok('Funciona con el teclado (Espacio)', attr()=='oscuro')
-    # ---- móvil: el botón está en el menú ☰
+    # ---- móvil: el botón está en el encabezado, como en la computadora
     print('=== MÓVIL (390)')
     ctx=contexto(b,viewport={'width':390,'height':800},is_mobile=True,has_touch=True); pm=ctx.new_page()
     pm.goto('http://localhost:8765/'); pm.wait_for_timeout(1000)
-    ok('En el celular el botón del encabezado se oculta', pm.locator('#temaBtn').is_hidden())
-    pm.click('#burger'); pm.wait_for_timeout(400)
-    ok('…y aparece dentro del menú ☰', pm.locator('#temaMenu').is_visible())
-    pm.click('#temaMenu'); pm.wait_for_timeout(300)
-    ok('El menú cambia el tema', pm.evaluate("document.documentElement.dataset.tema")=='claro')
-    ok('Texto del menú se actualiza', 'oscuro' in pm.inner_text('#temaMenu').lower())
+    ok('En el celular el botón de tema está en el encabezado', pm.locator('#temaBtn').is_visible())
+    pm.click('#temaBtn'); pm.wait_for_timeout(300)
+    ok('El botón cambia el tema', pm.evaluate("document.documentElement.dataset.tema")=='claro')
+    ok('El texto del botón se actualiza', 'oscuro' in (pm.get_attribute('#temaBtn','aria-label') or '').lower())
     pm.screenshot(path='/tmp/resp/tema_movil_menu.png')
     # ---- contraste por pantalla, en cada tema
     for tema in ('oscuro','claro'):
@@ -61,7 +59,7 @@ with sync_playwright() as p:
             pg.locator('#mg .card-info').first.click(); pg.wait_for_timeout(500); contraste(pg,f'{tema}/{nom} · ficha','"#prodD"'); pg.screenshot(path=f'/tmp/resp/tema_{tema}_{nom}_ficha.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
             pg.locator('#mg [data-add]').first.click(); pg.click('#cartBtn'); pg.wait_for_timeout(400); contraste(pg,f'{tema}/{nom} · carrito','"#drawer"'); pg.screenshot(path=f'/tmp/resp/tema_{tema}_{nom}_carrito.png')
             pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
-            abrir=(lambda:(pg.click('#burger'),pg.wait_for_timeout(300),pg.click('#menuLogin'))) if movil else (lambda: pg.click('#loginBtn'))
+            abrir=lambda: pg.click('#loginBtn')
             abrir(); pg.wait_for_timeout(400); contraste(pg,f'{tema}/{nom} · ingresar','"#ld"'); pg.screenshot(path=f'/tmp/resp/tema_{tema}_{nom}_ingreso.png')
             pg.fill('#lg [name=e]','ana@x.com'); pg.fill('#lg [name=p]','Clave1234'); pg.click('#lgSubmit'); pg.wait_for_timeout(2500)
             abrir(); pg.wait_for_timeout(900); contraste(pg,f'{tema}/{nom} · mi cuenta','"#acc"'); pg.screenshot(path=f'/tmp/resp/tema_{tema}_{nom}_cuenta.png')

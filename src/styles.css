@@ -202,52 +202,13 @@ header {
   font-size: 12px;
   margin-left: 6px;
 }
-#burger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.burger-txt {
-  display: none;
-}
 .layout {
   display: grid;
-  grid-template-columns: 230px 1fr 230px;
+  grid-template-columns: minmax(0, 1fr) 260px;
   gap: 16px;
   margin-top: 20px;
   margin-bottom: 20px;
 } /* el centrado lo pone .wrap */
-.side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.side :is(a, button) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex: 1;
-  padding: 10px 14px;
-  border-radius: var(--r);
-  background: var(--bg2);
-  border: 1px solid var(--line);
-  text-decoration: none;
-  text-align: left;
-  line-height: 1.3;
-  font-size: 15px;
-  color: var(--tx);
-  font-weight: 800;
-  transition: 0.2s;
-}
-.side :is(a, button):hover {
-  background: var(--bg3);
-}
-.side :is(a, button) small {
-  display: block;
-  font-weight: 400;
-  color: var(--mut);
-  font-size: 12px;
-}
 .car {
   position: relative;
   border-radius: var(--r);
@@ -686,39 +647,6 @@ dialog::backdrop {
   border: 1px solid var(--line);
   background: var(--bg3);
 }
-#menu {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: min(300px, 86%);
-  background: var(--bg2);
-  z-index: 30;
-  transform: translateX(-100%);
-  transition: transform 0.3s;
-  padding: 22px 18px 28px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border-right: 1px solid var(--line);
-  overflow: auto;
-}
-#menu.open {
-  transform: none;
-}
-#menu a {
-  padding: 13px;
-  border-radius: 10px;
-  color: var(--tx);
-  text-decoration: none;
-  font-weight: 600;
-}
-#menu a:hover {
-  background: var(--bg3);
-}
-#menuLogin {
-  margin-bottom: 8px;
-}
 #ov {
   position: fixed;
   inset: 0;
@@ -804,13 +732,6 @@ table.tbl {
   .layout {
     grid-template-columns: 1fr;
   }
-  .side {
-    flex-direction: row;
-    overflow-x: auto;
-  }
-  .side :is(a, button) {
-    min-width: 190px;
-  }
   .search {
     grid-column: 1/-1;
     order: 5;
@@ -848,18 +769,6 @@ table.tbl {
 .btn.lg {
   padding: 13px 22px;
   font-size: 16px;
-}
-#menu .menu-btn {
-  padding: 13px;
-  border-radius: 10px;
-  color: var(--tx);
-  font-weight: 600;
-  background: none;
-  border: 0;
-  text-align: left;
-}
-#menu .menu-btn:hover {
-  background: var(--bg3);
 }
 footer .link {
   background: none;
@@ -1013,9 +922,6 @@ dialog.ancho {
 .tabs button,
 .q button,
 .nav button,
-.side :is(a, button),
-#menu a,
-#menu .menu-btn,
 .wa,
 .ojo {
   transition:
@@ -1039,12 +945,6 @@ dialog.ancho {
 .q button:focus-visible,
 .nav button:hover:not(:disabled),
 .nav button:focus-visible,
-.side :is(a, button):hover:not(:disabled),
-.side :is(a, button):focus-visible,
-#menu a:hover:not(:disabled),
-#menu a:focus-visible,
-#menu .menu-btn:hover:not(:disabled),
-#menu .menu-btn:focus-visible,
 .wa:hover:not(:disabled),
 .wa:focus-visible {
   border-right-color: var(--neon-tx);
@@ -1059,9 +959,6 @@ dialog.ancho {
 .tabs button:active:not(:disabled),
 .q button:active:not(:disabled),
 .nav button:active:not(:disabled),
-.side :is(a, button):active:not(:disabled),
-#menu a:active:not(:disabled),
-#menu .menu-btn:active:not(:disabled),
 .wa:active:not(:disabled) {
   box-shadow: 1px 1px 0 var(--neon);
   transform: translate(1px, 1px);
@@ -1157,9 +1054,6 @@ dialog.auth {
   .tabs button,
   .q button,
   .nav button,
-  .side :is(a, button),
-  #menu a,
-  #menu .menu-btn,
   .wa {
     transform: none !important;
   }
@@ -1239,10 +1133,6 @@ dialog.auth {
   font-weight: 700;
   letter-spacing: 0.4px;
   text-transform: uppercase;
-}
-.side a.side-club {
-  border-color: #14532d;
-  background: linear-gradient(135deg, #0f2a1d, var(--bg2));
 }
 .club-hero {
   display: grid;
@@ -2225,7 +2115,7 @@ dialog.datos-d .dlg-h {
 .acc-prog.lleno span {
   background: var(--g2);
 }
-/* Puntito en "Mi cuenta" del encabezado y del menú */
+/* Puntito en "Mi cuenta" del encabezado */
 .con-aviso {
   position: relative;
 }
@@ -2240,10 +2130,6 @@ dialog.datos-d .dlg-h {
   background: #fbbf24;
   border: 2px solid var(--bg);
   pointer-events: none;
-}
-#menuLogin.con-aviso::after {
-  top: 8px;
-  right: 10px;
 }
 .pf-prog {
   display: grid;
@@ -3865,9 +3751,6 @@ dialog.prod-d {
   .brand {
     gap: 6px;
   }
-  #burger {
-    padding: 9px 11px;
-  }
 }
 /* En 360 px o menos se oculta el círculo «LC» para que se lea el nombre completo. */
 /* ≤360 px: el logo ya trae el nombre; el texto queda solo para lectores de pantalla */
@@ -4103,30 +3986,13 @@ span.con-foto {
 }
 /* Esquinas con verde flúor en reposo (en oscuro solo al pasar el cursor) */
 :root[data-tema='claro']
-  :is(
-    .btn,
-    .chip,
-    .card,
-    .side :is(a, button),
-    .acc-card,
-    .tabs button,
-    .opts .opt span,
-    .cli-fila,
-    .socio-op
-  ) {
+  :is(.btn, .chip, .card, .acc-card, .tabs button, .opts .opt span, .cli-fila, .socio-op) {
   box-shadow: 2px 2px 0 var(--neon);
 }
 :root[data-tema='claro']
-  :is(
-    .btn,
-    .chip,
-    .card,
-    .side :is(a, button),
-    .acc-card,
-    .tabs button,
-    .opts .opt span,
-    .socio-op
-  ):hover:not(:disabled) {
+  :is(.btn, .chip, .card, .acc-card, .tabs button, .opts .opt span, .socio-op):hover:not(
+    :disabled
+  ) {
   box-shadow: 4px 4px 0 var(--neon);
 }
 :root[data-tema='claro'] .btn.p {
@@ -4134,16 +4000,7 @@ span.con-foto {
 }
 /* Al hacer clic: verde oscuro / fuerte */
 :root[data-tema='claro']
-  :is(
-    .btn,
-    .chip,
-    .tabs button,
-    .side :is(a, button),
-    .acc-card,
-    #menu a,
-    #menu .menu-btn,
-    .opts .opt span
-  ):active:not(:disabled) {
+  :is(.btn, .chip, .tabs button, .acc-card, .opts .opt span):active:not(:disabled) {
   background: #065f46;
   border-color: #065f46;
   color: #fff;
@@ -4151,9 +4008,6 @@ span.con-foto {
 }
 :root[data-tema='claro'] .acc-card:active * {
   color: #fff !important;
-}
-:root[data-tema='claro'] .side :is(a, button):active small {
-  color: #d1fae5;
 }
 /* Seleccionado (filtros, pestañas, opciones): queda verde oscuro */
 :root[data-tema='claro']
@@ -4192,7 +4046,6 @@ span.con-foto {
   color: #fff !important;
 }
 /* Fondos que eran oscuros → verdes muy suaves */
-:root[data-tema='claro'] .side a.side-club,
 :root[data-tema='claro'] .objetivo.listo,
 :root[data-tema='claro'] .socio-card {
   background: linear-gradient(135deg, #d1fae5, #ffffff);
@@ -4236,21 +4089,6 @@ span.con-foto {
 :root[data-tema='claro'] .tema-btn .luna {
   display: block;
 }
-#menu .tema-menu {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-@media (max-width: 560px) {
-  header .tema-btn:not(.siempre) {
-    display: none;
-  }
-}
-@media (min-width: 561px) {
-  #menu .tema-menu {
-    display: none;
-  }
-}
 
 dialog.datos-d .pf-pie {
   margin: 16px calc(-1 * clamp(18px, 2.2vw, 32px)) 0;
@@ -4281,9 +4119,6 @@ dialog.datos-d .pf-pie {
   }
   .hd .brand > div:last-child {
     padding-top: 14px;
-  }
-  .layout {
-    margin-top: 34px;
   }
 }
 /* Nosotros con el logo grande */
@@ -4324,85 +4159,16 @@ dialog.datos-d .pf-pie {
   }
 }
 
-/* Opción de tema dentro del menú ☰: un solo ícono (sol en oscuro, luna en claro) */
-#menu .tema-menu .sol {
-  display: block;
-}
-#menu .tema-menu .luna {
-  display: none;
-}
-:root[data-tema='claro'] #menu .tema-menu .sol {
-  display: none;
-}
-:root[data-tema='claro'] #menu .tema-menu .luna {
-  display: block;
-}
 /* Pantallas táctiles: el efecto «hover» no debe quedarse pegado después de tocar */
 @media (hover: none) {
-  :is(
-      .btn,
-      .chip,
-      .card,
-      .side :is(a, button),
-      .acc-card,
-      .tabs button,
-      .opts .opt span,
-      .ico
-    ):hover:not(:active) {
+  :is(.btn, .chip, .card, .acc-card, .tabs button, .opts .opt span, .ico):hover:not(:active) {
     box-shadow: none !important;
     transform: none !important;
   }
   :root[data-tema='claro']
-    :is(
-      .btn,
-      .chip,
-      .card,
-      .side :is(a, button),
-      .acc-card,
-      .tabs button,
-      .opts .opt span
-    ):hover:not(:active) {
+    :is(.btn, .chip, .card, .acc-card, .tabs button, .opts .opt span):hover:not(:active) {
     box-shadow: 2px 2px 0 var(--neon) !important;
   }
-}
-
-/* Marca en el menú ☰ */
-.menu-marca {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0 16px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid var(--line);
-  flex: none;
-}
-.menu-marca img {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #fff;
-  box-shadow: 0 0 0 3px var(--line);
-}
-.menu-marca span {
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: 0.2px;
-}
-@media (max-height: 620px) {
-  .menu-marca {
-    flex-direction: row;
-    gap: 12px;
-    padding-bottom: 12px;
-  }
-  .menu-marca img {
-    width: 56px;
-    height: 56px;
-  }
-}
-#menu > * {
-  flex: none;
 }
 
 /* ---------- Filtros del catálogo (Mini-Mercado y Playa) ---------- */
@@ -5037,67 +4803,333 @@ mark {
   margin-bottom: 14px;
 }
 
-/* ---------- Menú ☰ y accesos de la portada ---------- */
-.side svg {
-  flex: none;
-  color: var(--acc);
+/* ---------- Menú del sitio (MenuModulo.jsx) ----------
+   .nav-mod   reserva el lugar en la página: su alto no cambia nunca, así nada salta.
+   .nav-barra la barra de vidrio con las opciones · .nav-boton el botón ☰
+   .mini = se bajó la página · .abierto = además se tocó el botón ☰ */
+.nav-mod {
+  --nav-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-vidrio: rgba(19, 29, 23, 0.78);
+  --nav-borde: rgba(167, 243, 208, 0.16);
+  --nav-brillo: rgba(255, 255, 255, 0.08);
+  --nav-sombra: 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+  --nav-luz: rgba(52, 211, 153, 0.16);
 }
-.side :is(a, button):active svg,
-#menu :is(a, .menu-btn):active svg {
-  color: inherit;
+:root[data-tema='claro'] .nav-mod {
+  --nav-vidrio: rgba(255, 255, 255, 0.86);
+  --nav-borde: rgba(4, 120, 87, 0.2);
+  --nav-brillo: #fff;
+  --nav-sombra: 0 16px 36px -14px rgba(6, 60, 40, 0.35);
+  --nav-luz: rgba(16, 185, 129, 0.16);
 }
-#menu :is(a, .menu-btn) {
+/* Abierto sobre el contenido, el vidrio es casi opaco para que se lea bien */
+.nav-mod.mini {
+  --nav-vidrio: rgba(19, 29, 23, 0.95);
+}
+:root[data-tema='claro'] .nav-mod.mini {
+  --nav-vidrio: rgba(255, 255, 255, 0.97);
+}
+.nav-barra,
+.nav-boton {
+  background: var(--nav-vidrio);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--nav-borde);
+  box-shadow:
+    inset 0 1px 0 var(--nav-brillo),
+    var(--nav-sombra);
+}
+.nav-lista {
+  position: relative;
+  display: grid;
+}
+.nav-op {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--tx);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.2;
 }
-#menu :is(a, .menu-btn) svg {
+.nav-op svg {
   flex: none;
   width: 22px;
   height: 22px;
   color: var(--acc);
+  transition: transform 0.35s var(--nav-curva);
 }
-#menu .menu-x {
+.nav-op:hover svg {
+  transform: translateY(-2px);
+}
+.nav-op.actual {
+  color: var(--acc);
+}
+.nav-op:focus-visible {
+  outline-offset: -2px;
+}
+.nav-luz {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  border-radius: 14px;
+  background: var(--nav-luz);
+  box-shadow: inset 0 0 0 1px var(--nav-borde);
+  transition:
+    left 0.4s var(--nav-curva),
+    top 0.4s var(--nav-curva),
+    width 0.4s var(--nav-curva),
+    height 0.4s var(--nav-curva);
+}
+
+/* Botón ☰: las tres rayas se transforman en ✕ al abrir */
+.nav-boton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  color: var(--tx);
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+.mini .nav-boton {
+  opacity: 1;
+  pointer-events: auto;
+}
+.nav-rayas {
+  flex: none;
   display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border-radius: 50%;
+  gap: 5px;
+  width: 20px;
 }
-.menu-x svg {
-  width: 18px;
-  height: 18px;
+.nav-rayas i {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--acc);
+  transition:
+    transform 0.35s var(--nav-curva),
+    opacity 0.2s;
 }
-.menu-tit {
-  margin-top: 8px;
-  padding: 14px 13px 4px;
-  border-top: 1px solid var(--line);
-  color: var(--mut);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+.nav-rayas i:nth-child(2) {
+  width: 70%;
 }
+.abierto .nav-rayas i:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.abierto .nav-rayas i:nth-child(2) {
+  opacity: 0;
+}
+.abierto .nav-rayas i:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+/* Computadora: la barra acompaña al bajar y se encoge hacia el centro hasta ser el botón */
 @media (min-width: 901px) {
-  #menu {
-    width: 340px;
+  .nav-mod {
+    position: sticky;
+    top: 109px; /* encabezado (75) + lugar para el logo que cuelga (34) */
+    z-index: 19;
+    height: 62px;
+    margin-top: 34px;
+    pointer-events: none;
   }
-  .hd #burger {
-    align-self: center;
+  .nav-mod.abierto {
+    z-index: 26;
   }
-}
-@media (min-width: 1101px) {
-  .burger-txt {
-    display: inline;
+  .nav-barra {
+    position: relative;
+    width: 100%;
+    height: 62px;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    pointer-events: auto;
+    transition:
+      width 0.55s var(--nav-curva),
+      height 0.55s var(--nav-curva),
+      transform 0.55s var(--nav-curva),
+      border-radius 0.55s;
   }
-}
-/* Desde 561 px el tema se cambia con el botón de la cabecera: no se repite en el menú. */
-@media (min-width: 561px) {
-  #menu .tema-menu {
+  .mini:not(.abierto) .nav-barra {
+    width: 232px;
+    height: 46px;
+    border-radius: 23px;
+    transform: translateY(-24px);
+  }
+  /* La lista no se achica con la barra: queda centrada, se recorta y se desvanece */
+  .nav-lista {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: min(1166px, calc(100vw - 34px));
+    height: 60px;
+    padding: 6px;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: space-between;
+    transition: opacity 0.35s 0.12s;
+  }
+  .mini:not(.abierto) .nav-lista {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .abierto .nav-lista {
+    padding-right: 62px;
+  }
+  .nav-op {
+    gap: 9px;
+    padding: 0 18px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .nav-boton {
+    position: absolute;
+    z-index: 1;
+    top: -24px;
+    left: 50%;
+    width: 232px;
+    height: 46px;
+    margin-left: -116px;
+    border-radius: 23px;
+    /* el vidrio lo pone la barra, que queda justo detrás */
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transition:
+      opacity 0.25s,
+      background 0.2s;
+  }
+  .mini:not(.abierto) .nav-boton {
+    transition:
+      opacity 0.3s 0.2s,
+      background 0.2s;
+  }
+  .nav-boton:hover {
+    background: var(--nav-luz);
+  }
+  .nav-donde {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .abierto .nav-boton {
+    top: 8px;
+    left: auto;
+    right: 24px;
+    width: 46px;
+    margin: 0;
+    /* aparece cuando la barra ya llegó hasta acá */
+    animation: nav-aparecer 0.3s 0.22s both;
+  }
+  .abierto .nav-donde {
     display: none;
+  }
+  #ov.ov-menu {
+    background: transparent;
+  }
+}
+@media (min-width: 901px) and (max-width: 1140px) {
+  .nav-op {
+    gap: 7px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .nav-op svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* Celular y tableta: opciones con el ícono arriba. Al bajar queda un botón redondo, al alcance
+   del pulgar, que despliega el menú justo encima */
+@media (max-width: 900px) {
+  .nav-mod {
+    --nav-filas: 1;
+    height: calc(var(--nav-filas) * 80px + (var(--nav-filas) - 1) * 6px + 14px);
+    margin-top: 16px;
+  }
+  .nav-barra {
+    border-radius: 22px;
+    padding: 6px;
+  }
+  .nav-lista {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-rows: 80px;
+    gap: 6px;
+  }
+  .nav-op {
+    flex-direction: column;
+    gap: 7px;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+  .nav-op svg {
+    width: 25px;
+    height: 25px;
+  }
+  .nav-boton {
+    position: fixed;
+    left: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 15;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    transform: scale(0.5);
+    transition:
+      opacity 0.25s,
+      transform 0.45s var(--nav-curva);
+  }
+  .mini .nav-boton {
+    transform: none;
+  }
+  .abierto .nav-boton {
+    z-index: 27;
+  }
+  .nav-donde {
+    display: none;
+  }
+  .abierto .nav-barra {
+    position: fixed;
+    z-index: 27;
+    left: 12px;
+    right: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    max-width: 560px;
+    transform-origin: 32px 100%;
+    animation: nav-desplegar 0.4s var(--nav-curva);
+  }
+}
+@media (max-width: 560px) {
+  .nav-mod {
+    --nav-filas: 2;
+  }
+  .nav-lista {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@keyframes nav-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nav-desplegar {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-mod * {
+    animation: none !important;
   }
 }
