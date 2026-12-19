@@ -92,7 +92,7 @@ function CirculosMarca({ opciones, onAlternar, marcas }) {
  *   id: prefijo para los identificadores (mercado | playa)   fac: resultado de facetas()   f / setF: estado de los filtros
  *   cuantos: productos que se están mostrando
  */
-export default function FiltrosCatalogo({ id, fac, f, setF, cuantos, buscando, prods = [] }) {
+export default function FiltrosCatalogo({ id, fac, f, setF, cuantos, prods = [] }) {
   const { marcas } = useCatalogo();
   // Al cambiar de categoría se quitan la marca y la presentación elegidas (pueden no existir
   // ahí).
@@ -111,7 +111,7 @@ export default function FiltrosCatalogo({ id, fac, f, setF, cuantos, buscando, p
             type="button"
             className="chip cat-tile"
             data-cat={TODO}
-            aria-pressed={f.cat === TODO || buscando}
+            aria-pressed={f.cat === TODO}
             onClick={() => cambiarCat(TODO)}
           >
             <span className="cat-ico" aria-hidden="true">
@@ -128,7 +128,7 @@ export default function FiltrosCatalogo({ id, fac, f, setF, cuantos, buscando, p
               type="button"
               className="chip cat-tile"
               data-cat={c.valor}
-              aria-pressed={!buscando && c.elegida}
+              aria-pressed={c.elegida}
               onClick={() => cambiarCat(c.valor)}
             >
               <span className="cat-ico" aria-hidden="true">

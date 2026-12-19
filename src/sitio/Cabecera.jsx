@@ -78,8 +78,9 @@ export function Menu() {
   );
 }
 
-/** Encabezado: marca, buscador, carrito e ingreso. onBuscar recibe el texto (con una pausa mientras se escribe). */
-export function Cabecera({ onBuscar }) {
+/** Encabezado: marca, buscador, carrito e ingreso. onBuscar recibe el texto (con una pausa mientras se escribe).
+ *  busqueda: lo que se está buscando; cuando pasa a estar vacío, también se vacía el campo. */
+export function Cabecera({ onBuscar, busqueda }) {
   const { user } = useAuth();
   const { foto } = usePerfil();
   const { cantidad } = useCarrito();
@@ -95,6 +96,19 @@ export function Cabecera({ onBuscar }) {
     setTexto(v);
     clearTimeout(t.current);
     t.current = setTimeout(() => onBuscar(v.trim()), 250);
+  };
+  // La búsqueda se borró desde otro lado (un resultado, el menú…).
+  useEffect(() => {
+    if (busqueda) return;
+    clearTimeout(t.current);
+    setTexto('');
+  }, [busqueda]);
+  // Enter busca en el momento; en el celular, además, guarda el teclado para ver los resultados.
+  const alPresionar = e => {
+    if (e.key !== 'Enter') return;
+    clearTimeout(t.current);
+    onBuscar(texto.trim());
+    if (window.matchMedia?.('(hover: none)').matches) e.currentTarget.blur();
   };
   return (
     <header>
@@ -122,10 +136,12 @@ export function Cabecera({ onBuscar }) {
             id="q"
             type="search"
             placeholder="¿Qué buscas?"
-            aria-label="Buscar productos"
+            aria-label="Buscar en toda la página"
             autoComplete="off"
+            enterKeyHint="search"
             value={texto}
             onChange={e => escribir(e.target.value)}
+            onKeyDown={alPresionar}
           />
         </div>
         <div className="acts">

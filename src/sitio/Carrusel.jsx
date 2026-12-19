@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useCatalogo } from '../contextos/Catalogo.jsx';
+import { enlacePromo } from '../lib/contenido.js';
 import { urlImagen } from '../lib/supabase.js';
 
 // Colores de reserva, si una promoción no tiene uno válido.
@@ -12,7 +13,7 @@ const COLORES = ['#065f46', '#0f3d4a', '#14532d', '#1e3a2f'];
 
 // Botón de cada diapositiva: usa el enlace y el texto cargados en el panel (si los tiene).
 function BotonPromo({ s }) {
-  const enlace = /^(#[a-z0-9-]{1,40}|https:\/\/\S+)$/i.test(s.enlace || '') ? s.enlace : '#promos';
+  const enlace = enlacePromo(s);
   const externo = enlace.startsWith('https://');
   return (
     <a

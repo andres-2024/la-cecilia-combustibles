@@ -115,11 +115,6 @@ describe('filtrarProductos', () => {
       2, 3, 4
     ]);
   });
-  it('al buscar por texto no se limita a la categoría', () => {
-    expect(
-      filtrarProductos(P, { ...filtroVacio(), cat: 'Lubricantes' }, { ignorarCat: true })
-    ).toHaveLength(7);
-  });
   it('ordena por precio y nombre sin modificar la lista original', () => {
     const copia = P.map(p => p.id);
     expect(

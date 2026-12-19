@@ -10,7 +10,8 @@ import { useCatalogo } from '../contextos/Catalogo.jsx';
 import { useClub } from '../contextos/Club.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { WA_ESTACION } from '../lib/config.js';
-import { nf, norm } from '../lib/utils.js';
+import { NOSOTROS } from '../lib/contenido.js';
+import { SECC, nf } from '../lib/utils.js';
 import { traducirError } from '../lib/errores.js';
 import { TODO, facetas, filtrarProductos, filtroVacio, hayFiltros } from '../lib/filtros.js';
 import FiltrosCatalogo from './FiltrosCatalogo.jsx';
@@ -84,157 +85,142 @@ export function Cinta() {
   );
 }
 
-/** Mini-Mercado y Playa de combustibles: buscador + categoría, marca, presentación y orden + grilla de productos. */
-export function Catalogo({ busqueda }) {
+// Textos propios de cada sección del catálogo. "grilla" es el id de la grilla de productos.
+const SECCIONES_CATALOGO = {
+  mercado: {
+    grilla: 'mg',
+    lead: 'Todo lo que necesitas para el camino, listo para retirar.',
+    emoji: '🧊🥤',
+    destacado: 'Hielo y bebidas siempre frías',
+    detalle: 'Retiro rápido en el local, sin esperas.',
+    vacio: 'No hay productos en esta categoría.'
+  },
+  playa: {
+    grilla: 'pg',
+    lead: 'Aceites, refrigerantes, lubricantes y vouchers de carga. Elige por marca y por litros.',
+    emoji: '⛽',
+    destacado: 'Carga con descuento',
+    detalle: 'Vouchers prepagos para clientes registrados.',
+    vacio: 'Pronto agregaremos productos.'
+  }
+};
+
+/**
+ * Una sección del catálogo: filtros (categoría, marca, presentación y orden) + grilla de productos.
+ *   sec: 'mercado' | 'playa'
+ *   resultados: lo que encontró el buscador (ver lib/buscador.js) o null si no se está buscando.
+ *   Al buscar, la sección muestra solo lo encontrado; si no encontró nada, no aparece.
+ */
+function SeccionCatalogo({ sec, resultados }) {
   const { productos, estado, error, recargar } = useCatalogo();
-  const [fM, setFM] = useState(filtroVacio);
-  const [fP, setFP] = useState(filtroVacio);
-  const t = norm(busqueda);
+  const [filtro, setF] = useState(filtroVacio);
+  const txt = SECCIONES_CATALOGO[sec];
+  const buscando = !!resultados && estado === 'ok';
 
-  // Prepara una sección del catálogo. Devuelve: f = filtros válidos · fac = opciones de cada
-  // filtro con su cantidad · lista = productos que se muestran.
-  const seccion = (sec, f) => {
-    // ¿El producto contiene el texto buscado? (en el nombre, la descripción, la categoría, la
-    // marca…)
-    const coincide = p =>
-      norm(
-        `${p.nombre} ${p.descripcion} ${p.categoria} ${p.marca || ''} ${p.detalle || ''}`
-      ).includes(t);
-    const base = productos.filter(p => p.seccion === sec && coincide(p));
-    // Una categoría que ya no existe (o una búsqueda nueva) no deja el catálogo vacío: se vuelve a «Todo».
-    const existe =
-      f.cat === TODO || productos.some(p => p.seccion === sec && p.categoria === f.cat);
-    const ef = existe ? f : { ...f, cat: TODO };
-    const opc = { ignorarCat: !!t };
-    return { f: ef, fac: facetas(base, ef, opc), lista: filtrarProductos(base, ef, opc) };
-  };
-  // M = Mini-Mercado y P = Playa. useMemo evita recalcular si no cambió nada de la lista [ ].
-  const M = useMemo(() => seccion('mercado', fM), [productos, fM, t]); // eslint-disable-line react-hooks/exhaustive-deps
-  const P = useMemo(() => seccion('playa', fP), [productos, fP, t]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Cada búsqueda empieza sin filtros: así los que estaban puestos no esconden resultados.
+  const clave = buscando ? resultados.terminos.join(' ') : '';
+  const [claveAnterior, setClaveAnterior] = useState(clave);
+  if (clave !== claveAnterior) {
+    setClaveAnterior(clave);
+    setF(filtroVacio());
+  }
 
-  const cargando = <Vacio>Cargando productos…</Vacio>;
-  // Solo se arma cuando hay un error real (traducirError registra en consola lo que no reconoce).
-  const falla = () => (
-    <Vacio>
-      {traducirError(error)}{' '}
-      <button type="button" className="btn" data-retry onClick={recargar}>
-        Reintentar
-      </button>
-    </Vacio>
+  // Productos de la sección: todos o, al buscar, los encontrados (los que mejor coinciden, primero).
+  const base = useMemo(
+    () => (buscando ? resultados.productos : productos).filter(p => p.seccion === sec),
+    [buscando, resultados, productos, sec]
   );
-  // Mensaje cuando no hay productos, según si se estaba buscando, filtrando o ninguna de las
-  // dos.
-  const sinResultados = (sec, F, setF, textoBusqueda, textoVacio) => (
-    <Vacio>
-      {busqueda
-        ? textoBusqueda
-        : hayFiltros(F)
-          ? 'Ningún producto cumple con estos filtros.'
-          : textoVacio}
-      {!busqueda && hayFiltros(F) && (
-        <>
-          {' '}
-          <button type="button" className="btn" data-limpiar onClick={() => setF(filtroVacio())}>
-            Quitar filtros
-          </button>
-        </>
-      )}
-    </Vacio>
+  // Una categoría que ya no existe no deja el catálogo vacío: se vuelve a «Todo».
+  const f =
+    filtro.cat === TODO || base.some(p => p.categoria === filtro.cat)
+      ? filtro
+      : { ...filtro, cat: TODO };
+  const lista = filtrarProductos(base, f);
+
+  const filtros = estado === 'ok' && (
+    <FiltrosCatalogo
+      id={sec}
+      prods={base}
+      fac={facetas(base, f)}
+      f={f}
+      setF={setF}
+      cuantos={lista.length}
+    />
   );
 
   return (
-    <>
-      <section className="s" id="mercado">
-        <div className="wrap">
-          <h2>Mini-Mercado</h2>
-          <p className="lead">Todo lo que necesitas para el camino, listo para retirar.</p>
-          <div className="hero-img">
-            <div className="em" aria-hidden="true">
-              🧊🥤
+    <section className="s" id={sec} hidden={buscando && !base.length}>
+      <div className="wrap">
+        <h2>
+          {SECC[sec]}
+          {buscando && <span className="res-n">{base.length}</span>}
+        </h2>
+        {!buscando && (
+          <>
+            <p className="lead">{txt.lead}</p>
+            <div className="hero-img">
+              <div className="em" aria-hidden="true">
+                {txt.emoji}
+              </div>
+              <div>
+                <b>{txt.destacado}</b>
+                <br />
+                <span style={{ color: 'var(--mut)' }}>{txt.detalle}</span>
+              </div>
             </div>
-            <div>
-              <b>Hielo y bebidas siempre frías</b>
-              <br />
-              <span style={{ color: 'var(--mut)' }}>Retiro rápido en el local, sin esperas.</span>
-            </div>
-          </div>
-          {estado === 'ok' && (
-            <FiltrosCatalogo
-              id="mercado"
-              prods={productos.filter(p => p.seccion === 'mercado')}
-              fac={M.fac}
-              f={M.f}
-              setF={setFM}
-              cuantos={M.lista.length}
-              buscando={!!t}
-            />
+          </>
+        )}
+        {/* Al buscar, los filtros quedan plegados para que se vean primero los productos. */}
+        {buscando
+          ? base.length > 1 && (
+              <details className="res-filtros">
+                <summary>Filtrar y ordenar estos resultados</summary>
+                {filtros}
+              </details>
+            )
+          : filtros}
+        <div className="grid" id={txt.grilla} aria-live={buscando ? 'off' : 'polite'}>
+          {estado === 'cargando' ? (
+            <Vacio>Cargando productos…</Vacio>
+          ) : estado === 'error' ? (
+            // El error se muestra una sola vez, en la primera sección.
+            sec === 'mercado' && (
+              <Vacio>
+                {traducirError(error)}{' '}
+                <button type="button" className="btn" data-retry onClick={recargar}>
+                  Reintentar
+                </button>
+              </Vacio>
+            )
+          ) : lista.length ? (
+            lista.map(p => (
+              <TarjetaProducto key={p.id} p={p} terminos={buscando ? resultados.terminos : null} />
+            ))
+          ) : hayFiltros(f) ? (
+            <Vacio>
+              Ningún producto cumple con estos filtros.{' '}
+              <button
+                type="button"
+                className="btn"
+                data-limpiar
+                onClick={() => setF(filtroVacio())}
+              >
+                Quitar filtros
+              </button>
+            </Vacio>
+          ) : (
+            <Vacio>{txt.vacio}</Vacio>
           )}
-          <div className="grid" id="mg" aria-live="polite">
-            {estado === 'cargando'
-              ? cargando
-              : estado === 'error'
-                ? falla()
-                : M.lista.length
-                  ? M.lista.map(p => <TarjetaProducto key={p.id} p={p} />)
-                  : sinResultados(
-                      'mercado',
-                      M.f,
-                      setFM,
-                      `Sin resultados para “${busqueda}”. Prueba con otra palabra.`,
-                      'No hay productos en esta categoría.'
-                    )}
-          </div>
         </div>
-      </section>
-
-      <section className="s" id="playa">
-        <div className="wrap">
-          <h2>Playa de combustibles</h2>
-          <p className="lead">
-            Aceites, refrigerantes, lubricantes y vouchers de carga. Elige por marca y por litros.
-          </p>
-          <div className="hero-img">
-            <div className="em" aria-hidden="true">
-              ⛽
-            </div>
-            <div>
-              <b>Carga con descuento</b>
-              <br />
-              <span style={{ color: 'var(--mut)' }}>
-                Vouchers prepagos para clientes registrados.
-              </span>
-            </div>
-          </div>
-          {estado === 'ok' && (
-            <FiltrosCatalogo
-              id="playa"
-              prods={productos.filter(p => p.seccion === 'playa')}
-              fac={P.fac}
-              f={P.f}
-              setF={setFP}
-              cuantos={P.lista.length}
-              buscando={!!t}
-            />
-          )}
-          <div className="grid" id="pg" aria-live="polite">
-            {estado === 'cargando'
-              ? cargando
-              : estado === 'error'
-                ? null
-                : P.lista.length
-                  ? P.lista.map(p => <TarjetaProducto key={p.id} p={p} />)
-                  : sinResultados(
-                      'playa',
-                      P.f,
-                      setFP,
-                      `Sin resultados en la playa para “${busqueda}”.`,
-                      'Pronto agregaremos productos.'
-                    )}
-          </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
+}
+
+/** Mini-Mercado y Playa de combustibles. Al buscar va primero la sección que mejor coincide. */
+export function Catalogo({ resultados }) {
+  const orden = resultados?.secciones || ['mercado', 'playa'];
+  return orden.map(sec => <SeccionCatalogo key={sec} sec={sec} resultados={resultados} />);
 }
 
 /** Vouchers de descuento vigentes. "Obtener" lleva al club. */
@@ -424,23 +410,13 @@ export function Nosotros() {
           </div>
         </div>
         <div className="tl">
-          <div>
-            <b>Nuestra historia</b>
-            <br />
-            Empezamos como una estación de barrio y crecimos junto a nuestros clientes. (Reemplaza
-            este texto con la biografía real de la empresa.)
-          </div>
-          <div>
-            <b>Visión</b>
-            <br />
-            Ser la estación de confianza de la zona, con atención rápida y tecnología al servicio
-            del cliente.
-          </div>
-          <div>
-            <b>Valores</b>
-            <br />
-            Confianza, rapidez y trato cercano.
-          </div>
+          {NOSOTROS.map(n => (
+            <div key={n.titulo}>
+              <b>{n.titulo}</b>
+              <br />
+              {n.texto}
+            </div>
+          ))}
         </div>
       </div>
     </section>

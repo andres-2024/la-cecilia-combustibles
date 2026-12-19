@@ -4872,3 +4872,126 @@ main.panel-acceso {
   color: var(--acc) !important;
   font-weight: 700;
 }
+
+/* ---------- Resultados del buscador (toda la página) ---------- */
+.res-cab {
+  padding: 40px 0 22px;
+}
+.res-tit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.res-tit h2 {
+  margin: 0;
+  font-size: 26px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.res-total {
+  margin: 8px 0 14px;
+  color: var(--mut);
+}
+.res-cab .chips {
+  margin-bottom: 0;
+}
+.res-n {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--bg3);
+  color: var(--acc);
+  font-size: 15px;
+  vertical-align: middle;
+}
+.res-filtros {
+  margin: 0 0 18px;
+}
+.res-filtros summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 8px 0;
+  color: var(--acc);
+  font-weight: 600;
+  font-size: 14px;
+}
+.res-filtros[open] summary {
+  margin-bottom: 10px;
+}
+.res-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+}
+.res-item {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  text-align: left;
+  text-decoration: none;
+  color: var(--tx);
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.res-item:hover,
+.res-item:focus-visible {
+  border-color: var(--acc);
+}
+.res-ico {
+  flex: none;
+  font-size: 30px;
+  line-height: 1;
+}
+.res-txt {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.res-txt small {
+  color: var(--acc);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+.res-txt > span {
+  color: var(--mut);
+  font-size: 13px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+mark {
+  background: #fde047;
+  color: #1a1a00;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+@media (max-width: 560px) {
+  .res-cab {
+    padding: 22px 0 16px;
+  }
+  .res-tit h2 {
+    font-size: 21px;
+  }
+}
+.res-cab a {
+  color: var(--acc);
+}
+.res-cab ~ .s {
+  padding: 28px 0;
+}
+#res-pagina h2 {
+  margin-bottom: 14px;
+}

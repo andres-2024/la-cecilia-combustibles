@@ -185,10 +185,10 @@ function pasa(x, f, { sinCat, sinMarca, sinPres }) {
   return true;
 }
 
-/** Productos que cumplen los filtros, ya ordenados. "ignorarCat": al buscar por texto no se limita a una categoría. */
-export function filtrarProductos(prods, f, { ignorarCat = false } = {}) {
+/** Productos que cumplen los filtros, ya ordenados. */
+export function filtrarProductos(prods, f) {
   const lista = enriquecer(prods)
-    .filter(x => pasa(x, f, { sinCat: ignorarCat }))
+    .filter(x => pasa(x, f, {}))
     .map(x => x.p);
   // Función de comparación según el orden elegido ("relevancia" no tiene: se deja como viene).
   const por = {
@@ -203,11 +203,11 @@ export function filtrarProductos(prods, f, { ignorarCat = false } = {}) {
  * Opciones de cada filtro con su cantidad de productos, teniendo en cuenta los OTROS filtros activos
  * (así nunca se ofrece una combinación sin resultados). Una opción elegida siempre se mantiene visible.
  */
-export function facetas(prods, f, { ignorarCat = false } = {}) {
+export function facetas(prods, f) {
   const todos = enriquecer(prods);
   // Agrega a cada opción la cantidad de productos (n) que se verían al elegirla.
   const contar = (opciones, valorDe, exclusion) => {
-    const filas = todos.filter(x => pasa(x, f, { sinCat: ignorarCat, ...exclusion }));
+    const filas = todos.filter(x => pasa(x, f, exclusion));
     return opciones.map(o => ({ ...o, n: filas.filter(x => valorDe(x, o)).length }));
   };
   const cats = [...new Set(todos.map(x => x.p.categoria))]
@@ -216,7 +216,7 @@ export function facetas(prods, f, { ignorarCat = false } = {}) {
   const categorias = contar(cats, (x, o) => x.p.categoria === o.valor, { sinCat: true });
   const totalCat = todos.filter(x => pasa(x, f, { sinCat: true })).length;
 
-  const enCat = todos.filter(x => ignorarCat || f.cat === TODO || x.p.categoria === f.cat);
+  const enCat = todos.filter(x => f.cat === TODO || x.p.categoria === f.cat);
   const marcasMap = new Map();
   for (const x of enCat)
     if (x.marca && !marcasMap.has(clave(x.marca))) marcasMap.set(clave(x.marca), x.marca);

@@ -2,6 +2,7 @@
  * TARJETA DE UN PRODUCTO en la grilla del catálogo.
  * Si el producto ya está en el carrito muestra − cantidad +; si no, el botón "Agregar".
  */
+import Resaltado from '../componentes/Resaltado.jsx';
 import { IconoInfo } from '../componentes/Iconos.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
 import { useUI } from '../contextos/UI.jsx';
@@ -9,8 +10,9 @@ import { detalleVenta } from '../lib/filtros.js';
 import { urlImagen } from '../lib/supabase.js';
 import { money } from '../lib/utils.js';
 
-/** Tarjeta de un producto en el catálogo: foto o ícono, nombre, descripción corta y precio. */
-export default function TarjetaProducto({ p }) {
+/** Tarjeta de un producto en el catálogo: foto o ícono, nombre, descripción corta y precio.
+ *  terminos: palabras buscadas, para resaltarlas (solo en los resultados del buscador). */
+export default function TarjetaProducto({ p, terminos }) {
   const { agregar, quitarUno, items } = useCarrito();
   const { abrirProducto } = useUI();
   const q = items.find(i => String(i.id) === String(p.id))?.q || 0;
@@ -43,15 +45,17 @@ export default function TarjetaProducto({ p }) {
       <div className="b">
         {linea && (
           <span className="card-marca" data-marca-linea>
-            {linea}
+            <Resaltado texto={linea} terminos={terminos} />
           </span>
         )}
         <h4>
           <button type="button" className="card-nom" data-prod={p.id} tabIndex={-1} onClick={abrir}>
-            {p.nombre}
+            <Resaltado texto={p.nombre} terminos={terminos} />
           </button>
         </h4>
-        <p>{p.descripcion}</p>
+        <p>
+          <Resaltado texto={p.descripcion} terminos={terminos} />
+        </p>
         {mas && (
           <button
             type="button"

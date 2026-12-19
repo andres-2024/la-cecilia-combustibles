@@ -4,16 +4,17 @@
  *   2. Sitio: coloca en orden el encabezado, las secciones, el pie y las ventanas.
  * Las ventanas (Dialogo…) están siempre colocadas, pero solo dibujan su contenido al abrirse.
  */
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Tooltip from '../componentes/Tooltip.jsx';
 import { AuthProvider, useAuth } from '../contextos/Auth.jsx';
 import { CarritoProvider } from '../contextos/Carrito.jsx';
 import { CatalogoProvider, useCatalogo } from '../contextos/Catalogo.jsx';
-import { ClubProvider } from '../contextos/Club.jsx';
+import { ClubProvider, useClub } from '../contextos/Club.jsx';
 import { ConfirmarProvider } from '../contextos/Confirmar.jsx';
 import { PerfilProvider } from '../contextos/Perfil.jsx';
 import { ToastProvider } from '../contextos/Toast.jsx';
 import { UIProvider, useUI } from '../contextos/UI.jsx';
+import { buscar, elementosPagina, indicePagina, indiceProductos } from '../lib/buscador.js';
 import { Cabecera, Menu } from './Cabecera.jsx';
 import Carrusel from './Carrusel.jsx';
 import CarritoPanel from './CarritoPanel.jsx';
@@ -26,6 +27,7 @@ import DialogoLibro from './DialogoLibro.jsx';
 import DialogoLogin from './DialogoLogin.jsx';
 import DialogoNuevaClave from './DialogoNuevaClave.jsx';
 import DialogoProducto from './DialogoProducto.jsx';
+import { ResultadosPagina, ResumenBusqueda } from './Resultados.jsx';
 import {
   BandaLibro,
   Catalogo,
@@ -71,8 +73,66 @@ export default function App() {
 function Sitio() {
   const { panel, cerrarPanel, abrirProducto, productoId } = useUI();
   const { abrirLogin } = useAuth();
-  const { estado, producto } = useCatalogo();
+  const { estado, producto, productos, promos, vouchers } = useCatalogo();
+  const club = useClub();
   const [busqueda, setBusqueda] = useState('');
+
+  // BUSCADOR: los índices se arman una sola vez y se vuelven a armar solo si cambian los datos.
+  const idxProductos = useMemo(() => indiceProductos(productos), [productos]);
+  const idxPagina = useMemo(
+    () =>
+      indicePagina(
+        elementosPagina({
+          promos,
+          vouchers,
+          club:
+            club.disponible === false ? null : { productos: club.productos, canjes: club.canjes }
+        })
+      ),
+    [promos, vouchers, club.disponible, club.productos, club.canjes]
+  );
+  // null = no se está buscando (campo vacío o con una sola letra): se ve la página completa.
+  const resultados = useMemo(
+    () => buscar(busqueda, { productos: idxProductos, pagina: idxPagina }),
+    [busqueda, idxProductos, idxPagina]
+  );
+  const buscando = !!resultados;
+
+  // Termina la búsqueda y va a una sección ("club", "playa"…) o, sin sección, al comienzo.
+  const destino = useRef('');
+  const salirDeBusqueda = useCallback((seccion = '') => {
+    destino.current = seccion;
+    setBusqueda('');
+  }, []);
+  // Los resultados están al comienzo de la página. Al salir, se va a la sección elegida, que
+  // recién ahora vuelve a estar visible.
+  const palabras = resultados?.terminos.join(' ') || '';
+  const primeraVez = useRef(true);
+  useEffect(() => {
+    if (primeraVez.current) {
+      primeraVez.current = false;
+      return;
+    }
+    const el = destino.current && document.getElementById(destino.current);
+    destino.current = '';
+    if (el) el.scrollIntoView();
+    else window.scrollTo({ top: 0 });
+  }, [palabras]);
+
+  // Mientras se busca, el resto de la página está oculto: un enlace a una sección (menú,
+  // resultados…) primero termina la búsqueda.
+  useEffect(() => {
+    if (!buscando) return;
+    const tocar = e => {
+      const id = e.target.closest?.('a[href^="#"]')?.getAttribute('href').slice(1);
+      if (!id || id === 'resultados' || id.startsWith('producto-')) return;
+      e.preventDefault();
+      history.pushState(null, '', '#' + id);
+      salirDeBusqueda(id);
+    };
+    document.addEventListener('click', tocar);
+    return () => document.removeEventListener('click', tocar);
+  }, [buscando, salirDeBusqueda]);
 
   // Esc cierra el menú y el carrito.
   useEffect(() => {
@@ -117,31 +177,31 @@ function Sitio() {
       history.replaceState(null, '', '#producto-' + productoId);
   }, [productoId]);
 
-  // Recibe el texto del buscador y lleva la página hasta los resultados.
-  const buscar = texto => {
-    setBusqueda(texto);
-    if (texto) document.getElementById('mercado')?.scrollIntoView();
-  };
-
   return (
     <>
-      <a className="skip" href="#mercado">
+      <a className="skip" href={buscando ? '#resultados' : '#mercado'}>
         Saltar al contenido
       </a>
       <div id="ov" className={panel ? 'on' : ''} onClick={cerrarPanel} />
       <Menu />
-      <Cabecera onBuscar={buscar} />
+      <Cabecera onBuscar={setBusqueda} busqueda={busqueda} />
       <main>
-        <div className="wrap layout">
+        {buscando && (
+          <ResumenBusqueda texto={busqueda} resultados={resultados} onSalir={salirDeBusqueda} />
+        )}
+        <div className="wrap layout" hidden={buscando}>
           <Lateral />
           <Carrusel />
           <Cinta />
         </div>
-        <Catalogo busqueda={busqueda} />
-        <Vouchers />
-        <SeccionClub />
-        <Nosotros />
-        <BandaLibro />
+        <Catalogo resultados={resultados} />
+        {buscando && <ResultadosPagina resultados={resultados} />}
+        <div hidden={buscando}>
+          <Vouchers />
+          <SeccionClub />
+          <Nosotros />
+          <BandaLibro />
+        </div>
       </main>
       <Pie />
       <CarritoPanel />
