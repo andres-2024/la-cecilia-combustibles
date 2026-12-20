@@ -11,7 +11,8 @@ export const SINGULAR = {
   productos: 'producto',
   marcas: 'marca',
   promociones: 'promoción',
-  vouchers: 'voucher'
+  vouchers: 'voucher',
+  fondos: 'fondo'
 };
 
 // Íconos para elegir con un toque (además se puede escribir otro emoji).
@@ -84,13 +85,25 @@ export const nombreEnlace = v =>
   !v ? 'Promociones y vouchers' : ENLACES.find(x => x[0] === v)?.[1] || v;
 
 // Imágenes: cada sección guarda sus archivos en su propio bucket público de Supabase Storage.
-export const BUCKET = { promociones: 'promos', productos: 'productos', marcas: 'marcas' };
+export const BUCKET = {
+  promociones: 'promos',
+  productos: 'productos',
+  marcas: 'marcas',
+  fondos: 'fondos'
+};
 /** Archivo SQL que habilita las imágenes de cada tabla (para avisar si no se ejecutó). */
 export const MIGRACION_IMG = {
   promociones: '11_promos_imagen.sql',
   productos: '12_productos_imagen.sql',
-  marcas: '17_marcas.sql'
+  marcas: '17_marcas.sql',
+  fondos: '19_fondos.sql'
 };
+/** Qué tanto se nota la foto de fondo de una sección. */
+export const INTENSIDADES = [
+  ['suave', 'Suave (recomendada)'],
+  ['media', 'Media'],
+  ['fuerte', 'Fuerte']
+];
 
 /**
  * DEFINICIÓN DE LOS FORMULARIOS. EditorCatalogo.jsx recorre "campos" y dibuja cada uno: para
@@ -102,6 +115,7 @@ export const MIGRACION_IMG = {
  * ops = opciones · ph = texto de ejemplo · ayuda = aclaración debajo del campo
  * lista / sug = sugerencias al escribir · reqMsg = mensaje de error propio
  * exige = formato obligatorio · exento = no se exige en CATEGORIAS_SIN_MARCA
+ * fijo (de la tabla) = las filas ya existen: no se agregan ni se borran, solo se editan
  * nulo = vacío se guarda como null · privado = va en otra tabla · columna = SQL que la crea
  */
 export const CATALOGO = {
@@ -264,6 +278,26 @@ export const CATALOGO = {
       },
       { k: 'enlace', l: '¿A dónde lleva el botón?', tipo: 'enlace', nulo: true },
       { k: 'orden', l: 'Orden', tipo: 'number', entero: true, def: 0 },
+      { k: 'activo', l: 'Visible en el sitio', tipo: 'checkbox', def: true }
+    ]
+  },
+  fondos: {
+    titulo: 'Fondos de las secciones',
+    orden: 'id',
+    fijo: true,
+    campos: [
+      {
+        k: 'imagen',
+        l: 'Foto de fondo',
+        tipo: 'imagen',
+        ancho: 1920,
+        alto: 1280,
+        minimo: 1200,
+        sin: 'Sin foto: la sección se ve como siempre, con fondo liso.',
+        ayuda:
+          'JPG, PNG o WEBP. Ideal: una foto horizontal y bien iluminada del local, sin textos ni caras en primer plano. La achicamos sola para que cargue rápido.'
+      },
+      { k: 'intensidad', l: '¿Cuánto se nota la foto?', tipo: 'select', ops: INTENSIDADES },
       { k: 'activo', l: 'Visible en el sitio', tipo: 'checkbox', def: true }
     ]
   },

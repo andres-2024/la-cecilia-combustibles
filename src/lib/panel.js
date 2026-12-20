@@ -22,6 +22,7 @@ export const SECCIONES = [
   ['marcas', 'Marcas', 'staff'],
   ['promociones', 'Promociones', 'staff'],
   ['vouchers', 'Vouchers', 'staff'],
+  ['fondos', 'Fondos', 'admin'],
   ['pedidos', 'Pedidos', 'personal'],
   ['comprobantes', 'Comprobantes', 'personal'],
   ['clientes', 'Clientes', 'staff'],

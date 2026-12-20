@@ -5,6 +5,7 @@
 import logo from '../assets/logo.webp';
 import logoGrande from '../assets/logo-grande.webp';
 import { useEffect, useMemo, useState } from 'react';
+import FondoSeccion from '../componentes/FondoSeccion.jsx';
 import { IconoWhatsApp } from '../componentes/Iconos.jsx';
 import { useCatalogo } from '../contextos/Catalogo.jsx';
 import { useClub } from '../contextos/Club.jsx';
@@ -12,6 +13,7 @@ import { useUI } from '../contextos/UI.jsx';
 import { WA_ESTACION } from '../lib/config.js';
 import { NOSOTROS } from '../lib/contenido.js';
 import { SECC, nf } from '../lib/utils.js';
+import { urlImagen } from '../lib/supabase.js';
 import { traducirError } from '../lib/errores.js';
 import { TODO, facetas, filtrarProductos, filtroVacio, hayFiltros } from '../lib/filtros.js';
 import FiltrosCatalogo from './FiltrosCatalogo.jsx';
@@ -89,10 +91,13 @@ const SECCIONES_CATALOGO = {
  *   Al buscar, la sección muestra solo lo encontrado; si no encontró nada, no aparece.
  */
 function SeccionCatalogo({ sec, resultados }) {
-  const { productos, estado, error, recargar } = useCatalogo();
+  const { productos, fondos, estado, error, recargar } = useCatalogo();
   const [filtro, setF] = useState(filtroVacio);
   const txt = SECCIONES_CATALOGO[sec];
   const buscando = !!resultados && estado === 'ok';
+  // Foto de fondo que se elige en el panel (Fondos). Al buscar no se muestra.
+  const fondo = fondos.find(x => x.seccion === sec);
+  const foto = buscando ? '' : urlImagen('fondos', fondo?.imagen);
 
   // Cada búsqueda empieza sin filtros: así los que estaban puestos no esconden resultados.
   const clave = buscando ? resultados.terminos.join(' ') : '';
@@ -126,7 +131,8 @@ function SeccionCatalogo({ sec, resultados }) {
   );
 
   return (
-    <section className="s" id={sec} hidden={buscando && !base.length}>
+    <section className={`s${foto ? ' con-foto' : ''}`} id={sec} hidden={buscando && !base.length}>
+      {foto && <FondoSeccion url={foto} intensidad={fondo.intensidad} />}
       <div className="wrap">
         <h2>
           {SECC[sec]}

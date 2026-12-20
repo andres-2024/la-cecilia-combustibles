@@ -51,9 +51,10 @@ describe('secciones por rol', () => {
   const ids = rol => seccionesDe(rol).map(s => s[0]);
   it('vendedor: solo lo operativo', () =>
     expect(ids('vendedor')).toEqual(['pedidos', 'comprobantes', 'club', 'precios']));
-  it('encargado: todo menos usuarios', () => {
-    expect(ids('encargado')).toHaveLength(SECCIONES.length - 1);
+  it('encargado: todo menos usuarios y fondos', () => {
+    expect(ids('encargado')).toHaveLength(SECCIONES.length - 2);
     expect(ids('encargado')).not.toContain('usuarios');
+    expect(ids('encargado')).not.toContain('fondos');
   });
   it('super admin ve todo', () => expect(ids('superadmin')).toHaveLength(SECCIONES.length));
   it('cliente no ve nada', () => expect(ids('cliente')).toEqual([]));

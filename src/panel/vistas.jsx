@@ -19,6 +19,7 @@ const VISTAS = {
   marcas: () => <VistaCatalogo tabla="marcas" />,
   promociones: () => <VistaCatalogo tabla="promociones" />,
   vouchers: () => <VistaCatalogo tabla="vouchers" />,
+  fondos: () => <VistaCatalogo tabla="fondos" />,
   pedidos: VistaPedidos,
   comprobantes: VistaComprobantes,
   clientes: VistaClientes,

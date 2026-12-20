@@ -1,5 +1,5 @@
 /*
- * CONTEXTO DEL CATÁLOGO: productos, promociones, vouchers y marcas del sitio público.
+ * CONTEXTO DEL CATÁLOGO: productos, promociones, vouchers, marcas y fondos del sitio público.
  * Se piden una sola vez al abrir la página. Sin Supabase configurado usa los datos de ejemplo.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -38,9 +38,10 @@ export async function cargarDatos() {
       productos: DEMO.productos,
       promos: DEMO.promociones,
       vouchers: DEMO.vouchers,
-      marcas: DEMO.marcas || []
+      marcas: DEMO.marcas || [],
+      fondos: DEMO.fondos || []
     };
-  const [a, b, c, m] = await Promise.all([
+  const [a, b, c, m, f] = await Promise.all([
     pedirProductos(),
     sb.from('promociones').select('*').eq('activo', true).order('orden'),
     sb
@@ -49,16 +50,30 @@ export async function cargarDatos() {
       .eq('activo', true)
       .order('orden'),
     // Los logos de marca son opcionales: si todavía no se ejecutó la migración 17, el sitio sigue igual (círculos con iniciales).
-    sb.from('marcas').select('nombre,imagen').eq('activo', true).order('orden')
+    sb.from('marcas').select('nombre,imagen').eq('activo', true).order('orden'),
+    // También las fotos de fondo de las secciones (migración 19): sin ellas, el fondo es liso.
+    sb.from('fondos').select('seccion,imagen,intensidad').eq('activo', true)
   ]);
   const err = a.error || b.error || c.error;
   if (err) throw err;
-  return { productos: a.data, promos: b.data, vouchers: c.data, marcas: m.error ? [] : m.data };
+  return {
+    productos: a.data,
+    promos: b.data,
+    vouchers: c.data,
+    marcas: m.error ? [] : m.data,
+    fondos: f.error ? [] : f.data
+  };
 }
 
 /** Productos, promociones y vouchers del sitio. estado: 'cargando' | 'ok' | 'error'. */
 export function CatalogoProvider({ children }) {
-  const [datos, setDatos] = useState({ productos: [], promos: [], vouchers: [], marcas: [] });
+  const [datos, setDatos] = useState({
+    productos: [],
+    promos: [],
+    vouchers: [],
+    marcas: [],
+    fondos: []
+  });
   const [estado, setEstado] = useState('cargando');
   const [error, setError] = useState(null);
 

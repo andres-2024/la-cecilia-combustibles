@@ -1,6 +1,6 @@
 /*
- * CATÁLOGO DEL PANEL. Una sola vista para cuatro tablas: productos, marcas, promociones y
- * vouchers (la propiedad "tabla" dice cuál). Lo que cambia entre ellas está definido en
+ * CATÁLOGO DEL PANEL. Una sola vista para cinco tablas: productos, marcas, promociones,
+ * vouchers y fondos (la propiedad "tabla" dice cuál). Lo que cambia entre ellas está definido en
  * lib/catalogo.js (CATALOGO). Productos, además, tiene filtros y ficha propia.
  */
 import { useRef, useState } from 'react';
@@ -11,6 +11,7 @@ import { useToast } from '../contextos/Toast.jsx';
 import {
   BUCKET,
   CATALOGO,
+  INTENSIDADES,
   SECCION,
   requiereMarca,
   SI_NO,
@@ -55,14 +56,22 @@ async function cargarProductos() {
   };
 }
 
-/** Trae los registros de cualquiera de las cuatro tablas. */
+// Tablas que se agregaron después: si falta su migración, se avisa qué archivo ejecutar.
+const TABLAS_NUEVAS = {
+  marcas: 'Para cargar marcas, ejecuta supabase/17_marcas.sql en Supabase (ver README).',
+  fondos: 'Para poner fotos de fondo, ejecuta supabase/19_fondos.sql en Supabase (ver README).'
+};
+
+/** Trae los registros de cualquiera de las tablas. */
 async function cargar(tabla) {
   if (tabla === 'productos') return cargarProductos();
   const r = await sb.from(tabla).select('*').order(CATALOGO[tabla].orden);
-  if (r.error && tabla === 'marcas' && /marcas|schema cache|relation/i.test(r.error.message || ''))
-    throw errorParaUsuario(
-      'Para cargar marcas, ejecuta supabase/17_marcas.sql en Supabase (ver README).'
-    );
+  if (
+    r.error &&
+    TABLAS_NUEVAS[tabla] &&
+    new RegExp(`${tabla}|schema cache|relation`, 'i').test(r.error.message || '')
+  )
+    throw errorParaUsuario(TABLAS_NUEVAS[tabla]);
   if (r.error) throw r.error;
   return { sinTablaProveedores: false, filas: r.data };
 }
@@ -109,6 +118,12 @@ const COLUMNAS = {
     ['Descripción', r => r.descripcion],
     ['Lleva a', r => nombreEnlace(r.enlace)],
     ['Orden', r => r.orden],
+    ['Visible', r => SI_NO(r.activo)]
+  ],
+  fondos: [
+    ['', (r, t) => (r.imagen ? miniImg(t, r) : <span className="muted">Sin foto</span>)],
+    ['Sección', r => SECCION[r.seccion]],
+    ['Se nota', r => INTENSIDADES.find(x => x[0] === r.intensidad)?.[1].split(' ')[0]],
     ['Visible', r => SI_NO(r.activo)]
   ],
   vouchers: [
@@ -193,12 +208,14 @@ export default function VistaCatalogo({ tabla }) {
                   celdaAcc(
                     <div className="icos" style={{ margin: 0 }}>
                       {icoEditar(r)}
-                      <BotonBorrar
-                        data-borrar={tabla}
-                        data-id={r.id}
-                        leyenda={`Eliminar ${SINGULAR[tabla]}`}
-                        onClick={() => borrarFila(r)}
-                      />
+                      {!def.fijo && (
+                        <BotonBorrar
+                          data-borrar={tabla}
+                          data-id={r.id}
+                          leyenda={`Eliminar ${SINGULAR[tabla]}`}
+                          onClick={() => borrarFila(r)}
+                        />
+                      )}
                     </div>
                   )
                 ]
@@ -213,15 +230,23 @@ export default function VistaCatalogo({ tabla }) {
       {nota}
       <div className="toolbar">
         <h2 style={{ margin: 0 }}>{def.titulo}</h2>
-        <button
-          type="button"
-          className="btn p"
-          data-nuevo={tabla}
-          onClick={() => setEditor({ fila: null })}
-        >
-          + Nuevo
-        </button>
+        {!def.fijo && (
+          <button
+            type="button"
+            className="btn p"
+            data-nuevo={tabla}
+            onClick={() => setEditor({ fila: null })}
+          >
+            + Nuevo
+          </button>
+        )}
       </div>
+      {tabla === 'fondos' && (
+        <p className="muted" style={{ margin: '0 0 12px' }}>
+          La foto que elijas se ve suave detrás del título de la sección. Toca el lápiz para subirla
+          o cambiarla.
+        </p>
+      )}
       <EstadoVista {...carga} />
       {carga.estado === 'ok' && tabla === 'productos' && (
         <>

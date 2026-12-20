@@ -1,5 +1,5 @@
 /*
- * EDITOR DE PRODUCTOS, MARCAS, PROMOCIONES Y VOUCHERS.
+ * EDITOR DE PRODUCTOS, MARCAS, PROMOCIONES, VOUCHERS Y FONDOS.
  * No tiene los campos escritos a mano: recorre CATALOGO[tabla].campos (lib/catalogo.js) y
  * dibuja un control por cada uno según su "tipo".
  * Al guardar: valida → confirma si cambió el precio → sube la imagen → guarda el registro →
@@ -8,12 +8,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
+import FondoSeccion from '../componentes/FondoSeccion.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { useFormulario } from '../hooks/useFormulario.js';
 import {
   BUCKET,
   CATALOGO,
   MIGRACION_IMG,
+  SECCION,
   armarDatos,
   camposNoDisponibles,
   opcionesEnlace,
@@ -199,7 +201,8 @@ export default function EditorCatalogo({ tabla, fila, filas, sinTablaProveedores
   return (
     <>
       <h3 id="edT" style={{ marginTop: 0 }}>
-        {fila ? 'Editar' : 'Nuevo'} · {def.titulo}
+        {fila ? 'Editar' : 'Nuevo'} ·{' '}
+        {tabla === 'fondos' ? `Fondo de ${SECCION[fila.seccion]}` : def.titulo}
       </h3>
       <form
         className="f"
@@ -222,6 +225,16 @@ export default function EditorCatalogo({ tabla, fila, filas, sinTablaProveedores
             <span className="img-lbl">Así se verá en el sitio</span>
             <div id="prodPrev">
               <VistaProducto v={f.v} img={urlVista} />
+            </div>
+          </div>
+        )}
+        {tabla === 'fondos' && (
+          <div className="promo-prev">
+            <span className="img-lbl">Así se verá en el sitio</span>
+            <div className={`fondo-prev${urlVista ? ' con-foto' : ''}`} id="fondoPrev">
+              {urlVista && <FondoSeccion url={urlVista} intensidad={f.v.intensidad} />}
+              <b>{SECCION[fila.seccion]}</b>
+              <span>Así se lee el texto sobre la foto.</span>
             </div>
           </div>
         )}
