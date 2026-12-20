@@ -11,7 +11,7 @@ import { useCatalogo } from '../contextos/Catalogo.jsx';
 import { useClub } from '../contextos/Club.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { WA_ESTACION } from '../lib/config.js';
-import { NOSOTROS } from '../lib/contenido.js';
+import { NOSOTROS, NOSOTROS_FRASE } from '../lib/contenido.js';
 import { SECC, nf } from '../lib/utils.js';
 import { urlImagen } from '../lib/supabase.js';
 import { traducirError } from '../lib/errores.js';
@@ -387,9 +387,7 @@ export function Nosotros() {
           />
           <div>
             <h2>Nosotros</h2>
-            <p className="lead">
-              Una estación pensada para que cargues, compres y sigas tu camino.
-            </p>
+            <p className="lead">{NOSOTROS_FRASE}</p>
           </div>
         </div>
         <div className="tl">
