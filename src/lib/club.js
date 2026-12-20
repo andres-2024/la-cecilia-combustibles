@@ -74,6 +74,51 @@ export function enRango(dia, F) {
 /** ¿La fecha "Desde" quedó después de "Hasta"? */
 export const rangoInvertido = F => !!(F.desde && F.hasta && F.desde > F.hasta);
 
+/** Id del último lote de puntos (0 si no tiene): sirve para saber si hay puntos nuevos. */
+export const ultimoLote = lotes => Math.max(0, ...lotes.map(l => Number(l.id)));
+
+/**
+ * Puntos que el cliente todavía no vio, con todo lo necesario para que los pueda comprobar.
+ * "desde" es el último lote que ya se le mostró. Devuelve null si no hay nada para festejar.
+ *   puntos: cuántos ganó · antes / saldo: cuántos tenía y cuántos tiene ahora
+ *   detalle: de dónde salió cada uno [{ id, texto, dia, monto, pts }]
+ *   motivo: 'bienvenida' | 'perfil' | 'consumo'
+ *   objetivos: canjes que alcanzó con estos puntos · proximo: { canje, falta } o null
+ */
+export function puntosNuevos({ lotes, consumos, productos, canjes }, desde, ahora = Date.now()) {
+  // Las devoluciones ("ajuste") y lo que ya se anuló no son puntos ganados.
+  const nuevos = lotes
+    .filter(l => l.id > desde && l.origen !== 'ajuste' && !l.anulados && vigente(l, ahora))
+    .sort((a, b) => b.id - a.id);
+  if (!nuevos.length) return null;
+  const detalle = nuevos.map(l => {
+    const c = l.consumo_id && consumos.find(x => x.id === l.consumo_id);
+    return {
+      id: l.id,
+      texto: c
+        ? `${productos.find(p => p.codigo === c.producto)?.nombre || c.producto} · ticket ${c.ticket}`
+        : l.detalle || 'Puntos del club',
+      dia: c ? c.fecha : diaAR(l.created_at),
+      monto: c ? Number(c.monto) : null,
+      pts: l.puntos
+    };
+  });
+  const saldo = saldoClub(lotes, ahora);
+  const antes = saldo - nuevos.reduce((a, l) => a + l.restantes, 0);
+  const porPuntos = [...canjes].sort((a, b) => a.puntos - b.puntos);
+  const siguiente = porPuntos.find(k => k.puntos > saldo);
+  return {
+    desde,
+    puntos: nuevos.reduce((a, l) => a + l.puntos, 0),
+    antes,
+    saldo,
+    detalle,
+    motivo: ['bienvenida', 'perfil'].find(m => nuevos.every(l => l.origen === m)) || 'consumo',
+    objetivos: porPuntos.filter(k => k.puntos > antes && k.puntos <= saldo),
+    proximo: siguiente ? { canje: siguiente, falta: siguiente.puntos - saldo } : null
+  };
+}
+
 /** Todos los movimientos de puntos del socio, del más nuevo al más viejo. */
 export function movimientos({ lotes, consumos, vouchers, productos }, ahora = Date.now()) {
   // Nombre de un producto a partir de su código.
@@ -95,7 +140,8 @@ export function movimientos({ lotes, consumos, vouchers, productos }, ahora = Da
       orden: l.created_at,
       tipo: 'suma',
       texto,
-      pts: l.puntos
+      pts: l.puntos,
+      lote: l.id
     });
     if (!vigente(l, ahora) && l.restantes > 0) {
       movs.push({

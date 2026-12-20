@@ -57,7 +57,7 @@ const guardar = (clave, valor) => {
  */
 export function PerfilProvider({ children }) {
   const { user, perfil, abrirLogin } = useAuth();
-  const { socio, cfg, recargarSocio, verVoucher } = useClub();
+  const { socio, cfg, recargarSocio, verVoucher, celebrando } = useClub();
   const toast = useToast();
   const { fotos, recargar: recargarFoto } = useFotos([user?.id]);
   const foto = fotos[user?.id] || '';
@@ -73,18 +73,20 @@ export function PerfilProvider({ children }) {
   const userRef = useRef(user);
   userRef.current = user;
 
-  // Avisa que se ganaron los puntos por completar el perfil y actualiza el saldo.
+  // Se ganaron los puntos por completar el perfil: al actualizar el saldo aparece el festejo
+  // (FiestaPuntos.jsx). Si no se pudo mostrar, se avisa con un mensaje.
   const avisoPremio = useCallback(
-    pts => {
-      toast({
-        titulo: '¡Felicitaciones!',
-        texto: `Guardamos todo con éxito. Completaste tus datos y sumaste ${nf(pts)} puntos en La Cecilia Club 🎁`
-      });
-      recargarSocio().catch(() => {
+    async pts => {
+      await recargarSocio().catch(() => {
         /* se actualiza al abrir Mi Club */
       });
+      if (!celebrando())
+        toast({
+          titulo: '¡Felicitaciones!',
+          texto: `Guardamos todo con éxito. Completaste tus datos y sumaste ${nf(pts)} puntos en La Cecilia Club 🎁`
+        });
     },
-    [toast, recargarSocio]
+    [toast, recargarSocio, celebrando]
   );
 
   /** Pide el resumen del perfil. Devuelve los datos tal cual vienen de la base; si falla, lanza el error. */

@@ -75,17 +75,19 @@ export default function DialogoClub() {
       abierto={!!miClub}
       onCerrar={cerrarMiClub}
     >
-      {miClub && user && <ContenidoClub tabInicial={miClub.tab} />}
+      {miClub && user && <ContenidoClub pedido={miClub} />}
     </Dialogo>
   );
 }
 
 /** Contenido de la ventana. */
-function ContenidoClub({ tabInicial }) {
+function ContenidoClub({ pedido }) {
   const club = useClub();
   const { socio, recargarSocio, disponible, cfg } = club;
   const [estado, setEstado] = useState({ cargando: true, error: '' });
-  const [tab, setTab] = useState(tabInicial);
+  const [tab, setTab] = useState(pedido.tab);
+  // Si la ventana ya estaba abierta y se pide otra pestaña (ej.: «Ver mis puntos»), se cambia.
+  useEffect(() => setTab(pedido.tab), [pedido]);
   const [filtros, setFiltros] = useState(FILTROS_INICIALES);
 
   // Siempre se vuelve a pedir al abrir: el personal pudo haber sumado puntos desde la última vez.
@@ -137,7 +139,7 @@ function ContenidoClub({ tabInicial }) {
 
 /* ---------------------------------------------------------------- Unirse */
 function Unirse({ alUnirse }) {
-  const { cfg, productos, canjes, verVoucher } = useClub();
+  const { cfg, productos, canjes, verVoucher, celebrando, trasFiesta } = useClub();
   const confirmar = useConfirmar();
   const toast = useToast();
   const f = useFormulario({ dni: '' });
@@ -163,12 +165,10 @@ function Unirse({ alUnirse }) {
     setEnviando(false);
     if (error) return setMsg({ tipo: 'error', texto: traducirError(error) });
     await alUnirse(data);
+    // Primero el festejo por los puntos y, al cerrarlo, el voucher de regalo.
+    if (!celebrando()) toast(LISTO.unirse(data.puntos, data.voucher?.porcentaje));
     if (data.voucher)
-      verVoucher(
-        data.voucher,
-        `¡Bienvenido/a a La Cecilia Club! Sumaste ${nf(data.puntos)} puntos y este es tu regalo:`
-      );
-    toast(LISTO.unirse(data.puntos, data.voucher?.porcentaje));
+      trasFiesta(() => verVoucher(data.voucher, '¡Y hay más! Este voucher también es tu regalo:'));
   };
 
   const vb = cfg.voucher_bienvenida_pct;
@@ -694,7 +694,7 @@ function TabConsumos({ F, cambiar }) {
 const ICONO_MOV = { suma: '＋', canje: '🎟', vence: '⏳', anula: '✕', regalo: '🎁' };
 /** Todos los movimientos de puntos (los arma movimientos(), en lib/club.js). */
 function TabHistorial({ F, cambiar }) {
-  const { lotes, consumos, vouchers, productos } = useClub();
+  const { lotes, consumos, vouchers, productos, novedad } = useClub();
   const lista = movimientos({ lotes, consumos, vouchers, productos }).filter(m =>
     enRango(m.dia, F)
   );
@@ -723,7 +723,12 @@ function TabHistorial({ F, cambiar }) {
                 {ICONO_MOV[m.tipo]}
               </span>
               <div>
-                <b>{m.texto}</b>
+                <b>
+                  {m.texto}
+                  {novedad > 0 && m.tipo === 'suma' && m.lote > novedad && (
+                    <span className="mov-nuevo">Nuevo</span>
+                  )}
+                </b>
                 <small>{verDia(m.dia)}</small>
               </div>
               <span className={`mov-pts ${m.pts < 0 ? 'neg' : 'pos'}`}>

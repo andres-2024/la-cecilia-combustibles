@@ -12,7 +12,9 @@ import {
   movimientos,
   gruposCombustible,
   pesosParaPuntos,
-  puntosDeTicket
+  puntosDeTicket,
+  puntosNuevos,
+  ultimoLote
 } from './club.js';
 
 const AHORA = new Date('2026-12-07T15:00:00Z').getTime(); // 12:00 en Argentina
@@ -223,5 +225,60 @@ describe('objetivos', () => {
     expect(puntosDeTicket(1999.99, productos[0])).toBe(1);
     expect(puntosDeTicket(0, productos[0])).toBe(0);
     expect(puntosDeTicket(5000, undefined)).toBe(0);
+  });
+});
+
+describe('puntos nuevos (festejo)', () => {
+  const lote = (id, puntos, x = {}) => ({
+    id,
+    puntos,
+    restantes: puntos,
+    anulados: 0,
+    origen: 'consumo',
+    created_at: '2026-12-07T14:00:00Z',
+    vence_at: '2027-06-01T03:00:00Z',
+    ...x
+  });
+  const canjes = [
+    { id: 2, nombre: 'Voucher 10%', puntos: 1000 },
+    { id: 1, nombre: 'Voucher 5%', puntos: 500 }
+  ];
+  const productos = [{ codigo: 'super', nombre: 'Nafta Súper' }];
+  const consumos = [
+    { id: 70, producto: 'super', ticket: '0001-9', fecha: '2026-12-06', monto: '12500.00' }
+  ];
+  const ver = (lotes, desde) => puntosNuevos({ lotes, consumos, productos, canjes }, desde, AHORA);
+
+  it('ultimoLote sirve aunque no haya lotes o vengan desordenados', () => {
+    expect(ultimoLote([])).toBe(0);
+    expect(ultimoLote([lote(3, 1), lote(9, 1), lote(4, 1)])).toBe(9);
+  });
+  it('sin lotes nuevos no hay festejo', () => {
+    expect(ver([lote(1, 10)], 1)).toBeNull();
+  });
+  it('muestra el detalle para comprobarlo: producto, ticket, fecha, monto y saldos', () => {
+    const f = ver([lote(1, 480), lote(2, 12, { consumo_id: 70 })], 1);
+    expect(f).toMatchObject({ puntos: 12, antes: 480, saldo: 492, motivo: 'consumo' });
+    expect(f.detalle).toEqual([
+      { id: 2, texto: 'Nafta Súper · ticket 0001-9', dia: '2026-12-06', monto: 12500, pts: 12 }
+    ]);
+    expect(f.objetivos).toEqual([]);
+    expect(f.proximo).toMatchObject({ canje: { id: 1 }, falta: 8 });
+  });
+  it('avisa los objetivos alcanzados con estos puntos, no los anteriores', () => {
+    expect(ver([lote(1, 490), lote(2, 20)], 1).objetivos.map(k => k.id)).toEqual([1]);
+    expect(ver([lote(1, 600), lote(2, 20)], 1).objetivos).toEqual([]);
+    const todos = ver([lote(1, 490), lote(2, 600)], 1);
+    expect(todos.objetivos.map(k => k.id)).toEqual([1, 2]);
+    expect(todos.proximo).toBeNull();
+  });
+  it('reconoce el regalo de bienvenida y el de completar los datos', () => {
+    expect(ver([lote(1, 10, { origen: 'bienvenida' })], 0).motivo).toBe('bienvenida');
+    expect(ver([lote(2, 20, { origen: 'perfil', detalle: 'x' })], 1).motivo).toBe('perfil');
+    expect(ver([lote(1, 10, { origen: 'bienvenida' }), lote(2, 5)], 0).motivo).toBe('consumo');
+  });
+  it('no festeja devoluciones ni puntos ya anulados', () => {
+    expect(ver([lote(2, 500, { origen: 'ajuste' })], 1)).toBeNull();
+    expect(ver([lote(2, 12, { anulados: 12, restantes: 0 })], 1)).toBeNull();
   });
 });

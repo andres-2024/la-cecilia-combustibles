@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { sb } from '../lib/supabase.js';
 import { CLUB_DEMO } from '../lib/demo.js';
-import { saldoClub } from '../lib/club.js';
+import { puntosNuevos, saldoClub, ultimoLote } from '../lib/club.js';
 import { useAuth } from './Auth.jsx';
 import { useToast } from './Toast.jsx';
 
@@ -63,12 +63,39 @@ async function cargarSocio(userId) {
   return { socio: s.data, lotes: l.data, consumos: c.data, vouchers: v.data };
 }
 
+// Cada cuánto se consulta si hay puntos nuevos mientras el cliente mira la página (milisegundos).
+const CADA = 20000;
+// Último lote de puntos que ya se le mostró a cada cliente, guardado en su navegador. "memoria" es
+// el respaldo por si el navegador no deja guardar.
+const memoria = {};
+const visto = {
+  leer: uid => {
+    try {
+      const x = localStorage.getItem('lc_club_visto_' + uid);
+      if (x !== null) return Number(x);
+    } catch {
+      /* almacenamiento no disponible */
+    }
+    return memoria[uid] ?? null;
+  },
+  guardar: (uid, id) => {
+    memoria[uid] = id;
+    try {
+      localStorage.setItem('lc_club_visto_' + uid, String(id));
+    } catch {
+      /* almacenamiento no disponible */
+    }
+  }
+};
+
 /**
  * La Cecilia Club.
  *  · Reglas públicas (puntos por cada $1.000, canjes). disponible = null (cargando) | true | false (falta 04_club.sql).
  *  · Datos del socio: socio, lotes, consumos, vouchers, saldo; recargarSocio() los vuelve a pedir.
  *  · abrirClub(tab): abre "Mi Club"; si no hay sesión, pide ingresar y después lo abre.
  *  · verVoucher(v, titulo): abre la ventana con el código y el QR del voucher.
+ *  · fiesta: puntos nuevos para festejar (o null) · trasFiesta(f): ejecuta f cuando se cierre el
+ *    festejo, o ahora si no hay ninguno · celebrando(): ¿hay un festejo en pantalla?
  */
 export function ClubProvider({ children }) {
   const { user, abrirLogin } = useAuth();
@@ -78,6 +105,13 @@ export function ClubProvider({ children }) {
   const [datos, setDatos] = useState(SIN_SOCIO);
   const [miClub, setMiClub] = useState(null); // null | { tab }
   const [voucher, setVoucher] = useState(null); // null | { v, titulo }
+  const [fiesta, setFiesta] = useState(null); // puntos nuevos: ver puntosNuevos() en lib/club.js
+  // Copias para leer el valor actual fuera del dibujo.
+  const fiestaRef = useRef(null);
+  const despues = useRef([]); // qué hacer al cerrar el festejo
+  const reglasRef = useRef(null);
+  reglasRef.current = reglas;
+  const [novedad, setNovedad] = useState(0); // desde qué lote se marcan como «Nuevo» en Historial
   const pedido = useRef(0); // descarta respuestas viejas si cambia la sesión
 
   // Carga las reglas al abrir la página. "vivo" evita guardar datos si el componente ya no
@@ -100,6 +134,35 @@ export function ClubProvider({ children }) {
     };
   }, []);
 
+  /** ¿Llegaron puntos que el cliente no vio? Los festeja y los da por vistos. */
+  const revisarPuntos = useCallback((uid, d) => {
+    if (!reglasRef.current) return;
+    const ultimo = ultimoLote(d.lotes);
+    const antes = visto.leer(uid);
+    visto.guardar(uid, ultimo);
+    // La primera vez en este navegador no se festejan puntos viejos.
+    if (antes === null || ultimo <= antes) return;
+    // Si ya había un festejo abierto, se suman a ese.
+    const f = puntosNuevos({ ...reglasRef.current, ...d }, fiestaRef.current?.desde ?? antes);
+    if (!f) return;
+    fiestaRef.current = f;
+    setFiesta(f);
+    setNovedad(f.desde);
+  }, []);
+  const celebrando = useCallback(() => !!fiestaRef.current, []);
+  const trasFiesta = useCallback(f => {
+    if (fiestaRef.current) despues.current.push(f);
+    else f();
+  }, []);
+  const cerrarFiesta = useCallback(() => {
+    if (!fiestaRef.current) return;
+    fiestaRef.current = null;
+    setFiesta(null);
+    const lista = despues.current;
+    despues.current = [];
+    lista.forEach(f => f());
+  }, []);
+
   /** Vuelve a pedir los datos del socio. Devuelve true si salió bien; si falla, lanza el error. */
   const recargarSocio = useCallback(async () => {
     const n = ++pedido.current;
@@ -108,9 +171,11 @@ export function ClubProvider({ children }) {
       return false;
     }
     const d = await cargarSocio(user.id);
-    if (n === pedido.current) setDatos(d);
-    return n === pedido.current;
-  }, [user]);
+    if (n !== pedido.current) return false;
+    setDatos(d);
+    revisarPuntos(user.id, d);
+    return true;
+  }, [user, revisarPuntos]);
 
   // Al ingresar (o salir) se actualiza el estado del socio; sin sesión se cierran las ventanas del club.
   useEffect(() => {
@@ -119,10 +184,38 @@ export function ClubProvider({ children }) {
       setDatos(SIN_SOCIO);
       setMiClub(null);
       setVoucher(null);
+      despues.current = [];
+      cerrarFiesta();
       return;
     }
     if (disponible) recargarSocio().catch(e => console.warn('[Club]', e));
-  }, [user, disponible, recargarSocio]);
+  }, [user, disponible, recargarSocio, cerrarFiesta]);
+
+  // Mientras el socio mira la página (y cada vez que vuelve a ella) se consulta si le cargaron
+  // puntos. La consulta es mínima: solo el número del último lote. Si cambió, se pide el resto.
+  const esSocio = !!datos.socio;
+  const cargado = useRef(0); // último lote que ya está en pantalla
+  cargado.current = ultimoLote(datos.lotes);
+  useEffect(() => {
+    if (!sb || !user || !esSocio) return;
+    const consultar = async () => {
+      if (document.visibilityState !== 'visible') return;
+      const { data, error } = await sb
+        .from('club_lotes')
+        .select('id')
+        .eq('user_id', user.id)
+        .order('id', { ascending: false })
+        .limit(1);
+      if (!error && data?.[0]?.id > cargado.current)
+        recargarSocio().catch(e => console.warn('[Club]', e));
+    };
+    const t = setInterval(consultar, CADA);
+    document.addEventListener('visibilitychange', consultar);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', consultar);
+    };
+  }, [user, esSocio, recargarSocio]);
 
   // Abre "Mi Club" en la pestaña indicada; si no hay sesión, primero pide ingresar.
   const abrirClub = useCallback(
@@ -151,9 +244,27 @@ export function ClubProvider({ children }) {
       cerrarMiClub: () => setMiClub(null),
       voucher,
       verVoucher: (v, titulo = '') => setVoucher({ v, titulo }),
-      cerrarVoucher: () => setVoucher(null)
+      cerrarVoucher: () => setVoucher(null),
+      fiesta,
+      cerrarFiesta,
+      celebrando,
+      trasFiesta,
+      novedad
     }),
-    [reglas, disponible, datos, recargarSocio, abrirClub, miClub, voucher]
+    [
+      reglas,
+      disponible,
+      datos,
+      recargarSocio,
+      abrirClub,
+      miClub,
+      voucher,
+      fiesta,
+      cerrarFiesta,
+      celebrando,
+      trasFiesta,
+      novedad
+    ]
   );
   return <ClubCtx.Provider value={valor}>{children}</ClubCtx.Provider>;
 }

@@ -296,6 +296,28 @@ export const LISTO = {
   })
 };
 
+/** Festejo por puntos nuevos (sitio/FiestaPuntos.jsx). "f" es lo que devuelve puntosNuevos(). */
+export const FIESTA = {
+  titulo: (f, nombre) =>
+    f.motivo === 'bienvenida'
+      ? `¡${conNombre('Te damos la bienvenida', nombre)}!`
+      : `¡${conNombre('Felicitaciones', nombre)}!`,
+  texto: f =>
+    f.motivo === 'bienvenida'
+      ? 'Ya eres parte de La Cecilia Club y este es tu primer regalo.'
+      : f.motivo === 'perfil'
+        ? 'Completaste tus datos y te ganaste puntos para el club.'
+        : 'Te ganaste puntos para el club. ¡Gracias por elegirnos!',
+  objetivo: k => `¡Llegaste a un objetivo! Ya puedes canjear tu ${k.nombre}.`,
+  proximo: ({ canje, falta }) =>
+    `Te ${falta === 1 ? 'falta 1 punto' : `faltan ${nf(falta)} puntos`} para tu ${canje.nombre}.`,
+  /** Mensaje de WhatsApp para la estación si el cliente ve algo raro en el detalle. */
+  consulta: f =>
+    `Hola, quisiera revisar unos puntos del club: ${f.detalle
+      .map(d => `${d.texto} (+${nf(d.pts)})`)
+      .join(', ')}. Mi saldo es de ${nf(f.saldo)} puntos.`
+};
+
 /** Aviso de algo que no se pudo hacer. "motivo" es el texto de traducirError(). */
 export const FALLO = motivo => ({ tipo: 'error', titulo: 'No pudimos hacerlo', texto: motivo });
 /** El dato se guardó, pero falló volver a pedir la lista. */

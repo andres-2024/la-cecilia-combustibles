@@ -16,6 +16,7 @@ import { ToastProvider } from '../contextos/Toast.jsx';
 import { UIProvider, useUI } from '../contextos/UI.jsx';
 import { buscar, elementosPagina, indicePagina, indiceProductos } from '../lib/buscador.js';
 import { Cabecera } from './Cabecera.jsx';
+import FiestaPuntos from './FiestaPuntos.jsx';
 import MenuModulo from './MenuModulo.jsx';
 import Carrusel from './Carrusel.jsx';
 import CarritoPanel from './CarritoPanel.jsx';
@@ -207,6 +208,7 @@ function Sitio() {
       <DialogoDatos />
       <DialogoCelular />
       <DialogoVoucher />
+      <FiestaPuntos />
       <DialogoComprobante />
       <DialogoMisComprobantes />
       <DialogoProducto />
