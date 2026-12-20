@@ -36,6 +36,7 @@ import {
   vigente
 } from '../lib/club.js';
 import { traducirError } from '../lib/errores.js';
+import { FALLO, LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { sb } from '../lib/supabase.js';
 import { digitos, money, nf, slug, uuid } from '../lib/utils.js';
 
@@ -137,6 +138,7 @@ function ContenidoClub({ tabInicial }) {
 /* ---------------------------------------------------------------- Unirse */
 function Unirse({ alUnirse }) {
   const { cfg, productos, canjes, verVoucher } = useClub();
+  const confirmar = useConfirmar();
   const toast = useToast();
   const f = useFormulario({ dni: '' });
   const [acepto, setAcepto] = useState(false);
@@ -154,21 +156,19 @@ function Unirse({ alUnirse }) {
     ]);
     setErrAcepto(acepto ? '' : 'Debes aceptar las bases y condiciones.');
     if (!okDni || !acepto) return;
+    if (!(await confirmar(PREGUNTA.unirse(dni)))) return;
     setEnviando(true);
     setMsg(null);
     const { data, error } = await sb.rpc('club_unirme', { p_dni: dni });
     setEnviando(false);
     if (error) return setMsg({ tipo: 'error', texto: traducirError(error) });
     await alUnirse(data);
-    if (data.voucher) {
+    if (data.voucher)
       verVoucher(
         data.voucher,
         `¡Bienvenido/a a La Cecilia Club! Sumaste ${nf(data.puntos)} puntos y este es tu regalo:`
       );
-      toast(
-        `¡Bienvenido/a! Sumaste ${nf(data.puntos)} puntos y tu voucher del ${data.voucher.porcentaje}%.`
-      );
-    } else toast(`¡Bienvenido/a a La Cecilia Club! Sumaste ${nf(data.puntos)} puntos.`);
+    toast(LISTO.unirse(data.puntos, data.voucher?.porcentaje));
   };
 
   const vb = cfg.voucher_bienvenida_pct;
@@ -400,24 +400,12 @@ function TabObjetivos({ setTab }) {
 
   // Canjea puntos por un voucher: confirma, llama a la base y muestra el código.
   const canjear = async k => {
-    const ok = await confirmar({
-      titulo: `¿Canjear ${nf(k.puntos)} puntos?`,
-      aceptar: 'Sí, canjear',
-      detalle: (
-        <>
-          <b>{k.nombre}</b>
-          <span className="muted">
-            Válido por {cfg.dias_voucher} días. {k.condicion}
-          </span>
-        </>
-      )
-    });
-    if (!ok) return;
+    if (!(await confirmar(PREGUNTA.canje(k, cfg.dias_voucher)))) return;
     setCanjeando(k.id);
     const { data, error } = await sb.rpc('club_canjear', { p_canje_id: k.id });
     if (error) {
       setCanjeando(null);
-      return toast(traducirError(error));
+      return toast(FALLO(traducirError(error)));
     }
     try {
       await recargarSocio();
@@ -426,7 +414,7 @@ function TabObjetivos({ setTab }) {
     }
     setTab('vouchers');
     verVoucher(data);
-    toast(`¡Listo! Canjeaste ${nf(k.puntos)} puntos.`);
+    toast(LISTO.canje(k.puntos));
   };
 
   return (
@@ -855,6 +843,7 @@ function CuerpoVoucher({ v, titulo }) {
 function TabTicket({ alEnviar }) {
   const { cfg, productos, recargarSocio } = useClub();
   const { user } = useAuth();
+  const confirmar = useConfirmar();
   const toast = useToast();
   const dias = cfg.dias_ticket;
   const hoy = hoyAR();
@@ -900,6 +889,14 @@ function TabTicket({ alEnviar }) {
       return;
     }
 
+    const pregunta = PREGUNTA.ticket({
+      producto: productos.find(p => p.codigo === f.v.producto)?.nombre,
+      monto,
+      ticket: f.v.ticket.trim(),
+      fecha: verDia(fecha),
+      puntos: pts
+    });
+    if (!(await confirmar(pregunta))) return;
     setEnviando(true);
     setMsg(null);
     const path = `${user.id}/${uuid()}.${TIPOS[file.type]}`;
@@ -923,7 +920,7 @@ function TabTicket({ alEnviar }) {
       await sb.storage.from('club-tickets').remove([path]); // limpia el archivo si no se registró
       return setMsg({ tipo: 'error', texto: traducirError(error) });
     }
-    toast(`Ticket enviado. Si se aprueba, sumarás ${nf(data.puntos)} puntos.`);
+    toast(LISTO.ticket(data.puntos));
     alEnviar();
     try {
       await recargarSocio();

@@ -12,6 +12,7 @@ const ConfirmarCtx = createContext(async () => false);
  * Ventana de confirmación con el estilo del sitio (reemplaza confirm() y prompt() del navegador).
  *   const confirmar = useConfirmar();
  *   const ok = await confirmar({ titulo, texto, detalle (nodo React), aceptar, cancelar, tono: 'info' | 'peligro',
+ *                                resumen: [[dato, valor]], imagen (dirección), alerta (texto),
  *                                motivo: { etiqueta, requerido, min, placeholder } });
  *   → true/false; si pide motivo, el texto escrito ('' si es opcional y quedó vacío) o null si se canceló.
  */
@@ -99,6 +100,18 @@ function ContenidoConfirmar({ op, tono, terminar }) {
       ) : (
         <span id="cfX" hidden />
       )}
+      {op.imagen && <img className="cf-img" src={op.imagen} alt="Vista previa" />}
+      {op.resumen?.length > 0 && (
+        <dl className="cf-det cf-res">
+          {op.resumen.map(([dato, valor], i) => (
+            <div key={i}>
+              <dt>{dato}</dt>
+              <dd>{valor}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {op.alerta && <p className="cf-alerta">{op.alerta}</p>}
       {op.detalle && <div className="cf-det">{op.detalle}</div>}
       {m && (
         <label className="cf-mot">

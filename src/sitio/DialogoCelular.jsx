@@ -7,9 +7,11 @@ import Campo from '../componentes/Campo.jsx';
 import Dialogo from '../componentes/Dialogo.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { usePerfil } from '../contextos/Perfil.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { traducirError } from '../lib/errores.js';
+import { LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { primerNombre } from '../lib/perfil.js';
 import { sb } from '../lib/supabase.js';
 import { celOk, normalizarCel, verCel } from '../lib/utils.js';
@@ -40,6 +42,7 @@ export default function DialogoCelular() {
 function Formulario() {
   const { perfil } = useAuth();
   const { aplicar, cerrarPedirCel, posponerCelular } = usePerfil();
+  const confirmar = useConfirmar();
   const toast = useToast();
   const f = useFormulario({ tel: '' });
   const [msgError, setMsgError] = useState('');
@@ -63,13 +66,14 @@ function Formulario() {
       ])
     )
       return;
+    if (!(await confirmar(PREGUNTA.celular(tel)))) return;
     setGuardando(true);
     const { data, error } = await sb.rpc('perfil_guardar_celular', { p_telefono: tel });
     setGuardando(false);
     if (error) return setMsgError(traducirError(error));
     aplicar({ datos: data.perfil });
     cerrarPedirCel();
-    toast('¡Listo! Guardamos tu celular.');
+    toast(LISTO.celular());
   };
 
   return (

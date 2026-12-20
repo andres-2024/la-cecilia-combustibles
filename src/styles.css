@@ -657,24 +657,83 @@ dialog::backdrop {
 #ov.on {
   display: block;
 }
+/* Avisos (Toast.jsx). Son un "popover": el navegador los dibuja encima de las ventanas abiertas */
 #toast {
   position: fixed;
-  left: 50%;
-  bottom: 24px;
-  transform: translate(-50%, 20px);
-  background: var(--bg3);
+  inset: calc(14px + env(safe-area-inset-top, 0px)) auto auto 50%;
+  margin: 0;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 24px));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
   border: 1px solid var(--line);
-  padding: 12px 18px;
-  border-radius: 12px;
+  border-radius: 16px;
+  background: var(--bg2);
+  color: var(--tx);
+  font-size: 14px;
+  line-height: 1.4;
+  box-shadow: 0 18px 44px -10px #000a;
   z-index: 60;
   opacity: 0;
+  transform: translate(-50%, -24px);
   pointer-events: none;
-  transition: 0.25s;
-  max-width: 90vw;
+  transition:
+    opacity 0.25s,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #toast.on {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+#toast.t-ok {
+  border-color: var(--acc);
+}
+#toast.t-error {
+  border-color: #f87171;
+}
+.t-txt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.t-txt b {
+  display: block;
+  font-size: 15px;
+}
+.t-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--g1);
+  color: #032015;
+}
+.t-error .t-ico {
+  background: #dc2626;
+  color: #fff;
+}
+.t-ico path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 24;
+  animation: t-trazo 0.45s 0.15s ease-out both;
+}
+@keyframes t-trazo {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-ico path {
+    animation: none;
+  }
 }
 /* Panel de gestión */
 .tbl-wrap {
@@ -2727,6 +2786,36 @@ dialog.cf::backdrop {
   display: grid;
   gap: 6px;
 }
+/* Resumen de lo que se está por confirmar: dato a la izquierda, valor a la derecha */
+.cf-res {
+  margin: 0;
+  max-height: min(38vh, 280px);
+  overflow-y: auto;
+}
+.cf-res div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.cf-res dt {
+  color: var(--mut);
+}
+.cf-res dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.cf-img {
+  display: block;
+  width: 132px;
+  height: 132px;
+  margin: 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--acc);
+}
 .cf-prod {
   font-size: 15px;
 }
@@ -2794,7 +2883,7 @@ dialog.cf::backdrop {
   color: #fff;
 }
 .cf .btn.d.cf-si:hover {
-  background: #ef4444;
+  background: #b91c1c;
 }
 @media (max-width: 480px) {
   .cf-acc {
@@ -5221,4 +5310,29 @@ mark {
 }
 .fondo-prev .sec-foto {
   height: 100%;
+}
+
+/* Celular: en las tarjetas de vehículos y familia, el texto usa todo el ancho debajo del nombre */
+@media (max-width: 560px) {
+  .veh {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .veh .veh-txt {
+    display: contents;
+  }
+  .veh .veh-txt > b {
+    grid-column: 2;
+    align-self: center;
+    overflow-wrap: anywhere;
+  }
+  .veh .icos {
+    grid-column: 3;
+    grid-row: 1;
+    flex-wrap: nowrap;
+  }
+  .veh .veh-txt > :not(b) {
+    grid-column: 1 / -1;
+  }
 }

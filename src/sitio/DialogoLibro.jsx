@@ -4,14 +4,16 @@
  *   2. La función enviar-reclamo (en el servidor) arma un PDF y lo manda por correo.
  * Si falla el paso 2 el mensaje no se pierde: el personal lo reenvía desde el panel.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import Dialogo, { CabeceraDialogo } from '../componentes/Dialogo.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { traducirError } from '../lib/errores.js';
+import { LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { sb } from '../lib/supabase.js';
 import { emailOk, telOk } from '../lib/utils.js';
 
@@ -29,6 +31,16 @@ const VACIO = {
 /** Libro de quejas y sugerencias (ventana emergente). Al enviar, el cliente recibe un número de seguimiento. */
 export default function DialogoLibro() {
   const { libro, cerrarLibro } = useUI();
+  const confirmar = useConfirmar();
+  const sucio = useRef(false); // lo informa el formulario cuando hay algo escrito sin enviar
+  // ✕, Esc o Cancelar con un mensaje a medio escribir: se pregunta antes de perderlo.
+  const intentarCerrar = () => {
+    if (!sucio.current) return true;
+    confirmar(PREGUNTA.salirSinGuardar()).then(si => {
+      if (si) cerrarLibro();
+    });
+    return false;
+  };
   return (
     <Dialogo
       id="libroD"
@@ -37,22 +49,30 @@ export default function DialogoLibro() {
       abierto={libro}
       onCerrar={cerrarLibro}
       enfocar="[name=nombre]"
+      intentarCerrar={intentarCerrar}
     >
       <CabeceraDialogo id="libroT">Libro de quejas y sugerencias</CabeceraDialogo>
-      <Libro />
+      <Libro sucio={sucio} />
     </Dialogo>
   );
 }
 
 /** Formulario y pantalla de éxito. */
-function Libro() {
+function Libro({ sucio }) {
+  const confirmar = useConfirmar();
   const toast = useToast();
   const f = useFormulario(VACIO);
   const [msg, setMsg] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(null); // { tipo, nro } cuando se envió con éxito
-  const { cerrarLibro } = useUI();
   const { v } = f;
+  sucio.current = !ok && [v.nombre, v.apellido, v.telefono, v.email, v.detalle].some(x => x.trim());
+  useEffect(
+    () => () => {
+      sucio.current = false;
+    },
+    [sucio]
+  );
 
   // Al escribir un dato de contacto se borra el aviso "teléfono o correo" de ambos campos.
   useEffect(() => {
@@ -90,6 +110,7 @@ function Libro() {
       ['detalle', detalle.length >= 10, 'Escribe al menos 10 caracteres.']
     ]);
     if (!valido) return;
+    if (!(await confirmar(PREGUNTA.libro(v.tipo)))) return;
 
     setMsg(null);
     setEnviando(true);
@@ -132,7 +153,7 @@ function Libro() {
       setEnviando(false);
     }
     setOk({ tipo: v.tipo.toLowerCase(), nro });
-    toast('¡Mensaje enviado con éxito!');
+    toast(LISTO.libro(v.tipo));
   };
 
   if (ok) {
@@ -231,13 +252,7 @@ function Libro() {
         {msg && <Aviso tipo={msg.tipo}>{msg.texto}</Aviso>}
       </div>
       <div className="row acciones">
-        <button
-          type="button"
-          className="btn"
-          id="libroCancelar"
-          disabled={enviando}
-          onClick={cerrarLibro}
-        >
+        <button type="button" className="btn" id="libroCancelar" disabled={enviando} data-close>
           Cancelar
         </button>
         <button className="btn p" type="submit" disabled={enviando}>

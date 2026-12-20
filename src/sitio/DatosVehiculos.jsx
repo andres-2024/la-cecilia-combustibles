@@ -10,9 +10,11 @@ import { useClub } from '../contextos/Club.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { usePerfil } from '../contextos/Perfil.jsx';
 import { useToast } from '../contextos/Toast.jsx';
+import { useCancelar } from '../hooks/useCancelar.js';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { hoyAR } from '../lib/club.js';
 import { traducirError } from '../lib/errores.js';
+import { FALLO, GUARDADO_SIN_LISTA, LISTO, PREGUNTA } from '../lib/mensajes.js';
 import {
   COMBUSTIBLES,
   MARCAS,
@@ -31,7 +33,7 @@ import { nf } from '../lib/utils.js';
 const nombreVeh = v => [v.marca, v.modelo, v.anio].filter(Boolean).join(' ');
 
 /** Sección "Mis vehículos": lista con aviso de cambio de aceite y formulario para agregar o editar. */
-export default function SeccionVehiculos({ salirDeDatos }) {
+export default function SeccionVehiculos({ salirDeDatos, subSucio }) {
   const { vehiculos, cargar, avisoPremio, datos } = usePerfil();
   const { cfg } = useClub();
   const confirmar = useConfirmar();
@@ -41,7 +43,7 @@ export default function SeccionVehiculos({ salirDeDatos }) {
 
   // La llama el formulario al guardar: actualiza la lista, lo cierra y avisa. "antes" dice si
   // el premio por completar el perfil ya se había entregado (para no anunciarlo dos veces).
-  const guardado = async (id, antes) => {
+  const guardado = async (id, antes, nombre) => {
     let data;
     try {
       data = await cargar();
@@ -50,32 +52,28 @@ export default function SeccionVehiculos({ salirDeDatos }) {
       // igual: si quedara abierto, al tocar "Guardar" otra vez se cargaría repetido.
       console.warn('[Mis datos]', e);
       setEditando(null);
-      toast('Se guardó, pero no pudimos actualizar la lista. Cierra «Mis datos» y vuelve a abrir.');
+      toast(GUARDADO_SIN_LISTA);
       return;
     }
     setEditando(null);
     if (!antes && data.perfil?.premio_at && !(data.premio_nuevo > 0))
       avisoPremio(cfg?.puntos_perfil);
-    else if (!(data.premio_nuevo > 0)) toast(id ? 'Vehículo actualizado.' : '¡Vehículo agregado!');
+    else if (!(data.premio_nuevo > 0)) toast(LISTO.vehiculo(nombre, !id));
   };
 
   // Pregunta, borra en la base y vuelve a pedir la lista.
   const borrar = async v => {
-    const ok = await confirmar({
-      titulo: `¿Quitar ${[v.marca, v.modelo].filter(Boolean).join(' ')}?`,
-      texto: 'Se quita de tus vehículos.',
-      aceptar: 'Sí, quitar',
-      tono: 'peligro'
-    });
-    if (!ok) return;
+    const nombre = [v.marca, v.modelo].filter(Boolean).join(' ');
+    if (!(await confirmar(PREGUNTA.quitarVehiculo(nombre)))) return;
     const r = await sb.from('clientes_vehiculos').delete().eq('id', v.id).select('id');
-    if (r.error || !r.data?.length) return toast(traducirError(r.error || 'permission denied'));
+    if (r.error || !r.data?.length)
+      return toast(FALLO(traducirError(r.error || 'permission denied')));
     try {
       await cargar();
     } catch (e) {
       console.warn('[Mis datos]', e);
     }
-    toast('Vehículo quitado.');
+    toast(LISTO.quitarVehiculo(nombre));
   };
 
   return (
@@ -90,6 +88,7 @@ export default function SeccionVehiculos({ salirDeDatos }) {
                     v={v}
                     alGuardar={guardado}
                     alCancelar={() => setEditando(null)}
+                    subSucio={subSucio}
                     antes={!!datos?.premio_at}
                   />
                 </li>
@@ -167,6 +166,7 @@ export default function SeccionVehiculos({ salirDeDatos }) {
           v={{}}
           alGuardar={guardado}
           alCancelar={() => setEditando(null)}
+          subSucio={subSucio}
           antes={!!datos?.premio_at}
         />
       ) : (
@@ -212,7 +212,8 @@ function Opciones({ nombre, lista, valor, cambiar }) {
 }
 
 /** Formulario para agregar o editar un vehículo (v = vehículo; {} si es nuevo). */
-function FormVehiculo({ v, alGuardar, alCancelar, antes }) {
+function FormVehiculo({ v, alGuardar, alCancelar, subSucio, antes }) {
+  const confirmar = useConfirmar();
   const hoy = hoyAR();
   const anioHoy = Number(hoy.slice(0, 4));
   const [ua, um] = (v.ultimo_aceite || '-').split('-');
@@ -226,6 +227,7 @@ function FormVehiculo({ v, alGuardar, alCancelar, antes }) {
     umes: um ? String(Number(um)) : '',
     uanio: ua || ''
   });
+  const cancelar = useCancelar(f.v, subSucio, alCancelar);
   const [errAceite, setErrAceite] = useState('');
   const [msg, setMsg] = useState(null);
   const [guardando, setGuardando] = useState(false);
@@ -290,6 +292,7 @@ function FormVehiculo({ v, alGuardar, alCancelar, antes }) {
       km: km ? Number(km) : null,
       ultimo_aceite: elec ? null : ultimo
     };
+    if (!(await confirmar(PREGUNTA.vehiculo(datos, !v.id)))) return;
     setGuardando(true);
     const r = v.id
       ? await sb.from('clientes_vehiculos').update(datos).eq('id', v.id).select('id')
@@ -298,7 +301,7 @@ function FormVehiculo({ v, alGuardar, alCancelar, antes }) {
       setGuardando(false);
       return setMsg({ tipo: 'error', texto: traducirError(r.error || 'permission denied') });
     }
-    await alGuardar(v.id, antes);
+    await alGuardar(v.id, antes, [marca, datos.modelo].filter(Boolean).join(' '));
   };
 
   return (
@@ -417,7 +420,7 @@ function FormVehiculo({ v, alGuardar, alCancelar, antes }) {
         {msg && <Aviso tipo={msg.tipo}>{msg.texto}</Aviso>}
       </div>
       <div className="row acciones">
-        <button type="button" className="btn" id="vehCancelar" onClick={alCancelar}>
+        <button type="button" className="btn" id="vehCancelar" onClick={cancelar}>
           Cancelar
         </button>
         <button className="btn p" type="submit" disabled={guardando}>

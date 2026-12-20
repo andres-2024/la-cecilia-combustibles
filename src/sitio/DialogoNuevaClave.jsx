@@ -7,9 +7,11 @@ import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import Dialogo, { CabeceraDialogo } from '../componentes/Dialogo.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { traducirError } from '../lib/errores.js';
+import { LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { sb } from '../lib/supabase.js';
 
 /** Nueva contraseña (al volver del enlace de recuperación del correo). */
@@ -33,6 +35,7 @@ export default function DialogoNuevaClave() {
 /** Pide la contraseña dos veces (p1 y p2) para evitar errores de tipeo. */
 function Formulario() {
   const { cerrarNuevaClave } = useAuth();
+  const confirmar = useConfirmar();
   const toast = useToast();
   const f = useFormulario({ p1: '', p2: '' });
   const [msg, setMsg] = useState(null);
@@ -49,12 +52,13 @@ function Formulario() {
       ])
     )
       return;
+    if (!(await confirmar(PREGUNTA.clave()))) return;
     setGuardando(true);
     const { error } = await sb.auth.updateUser({ password: p1 });
     setGuardando(false);
     if (error) return setMsg({ tipo: 'error', texto: traducirError(error) });
     cerrarNuevaClave();
-    toast('¡Listo! Tu contraseña fue actualizada y ya ingresaste.');
+    toast(LISTO.clave());
   };
 
   return (

@@ -8,9 +8,11 @@ import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import Dialogo, { CabeceraDialogo } from '../componentes/Dialogo.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { traducirError } from '../lib/errores.js';
+import { LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { URL_SITIO, sb } from '../lib/supabase.js';
 import { celOk, emailOk, normalizarCel, verCel } from '../lib/utils.js';
 
@@ -64,6 +66,7 @@ export default function DialogoLogin() {
 /** Formulario con los tres modos. */
 function Formulario({ inicial }) {
   const { ingresoListo } = useAuth();
+  const confirmar = useConfirmar();
   const toast = useToast();
   const [modo, setModo] = useState(inicial.modo);
   const [msg, setMsg] = useState(inicial.msg);
@@ -107,6 +110,12 @@ function Formulario({ inicial }) {
         texto: 'La base de datos aún no está configurada (modo demo).'
       });
 
+    // Al crear la cuenta se muestran los datos: un correo mal escrito impide activarla.
+    if (
+      modo === 'up' &&
+      !(await confirmar(PREGUNTA.crearCuenta({ nombre, apellido, email, tel: telefono })))
+    )
+      return;
     setEnviando(true);
     let r;
     if (modo === 'in') r = await sb.auth.signInWithPassword({ email, password });
@@ -144,6 +153,7 @@ function Formulario({ inicial }) {
       if (!r.data.session) {
         // Se muestra el correo para que el cliente note si lo escribió mal.
         f.reiniciar();
+        toast(LISTO.cuentaPorConfirmar());
         return setMsg({
           tipo: 'ok',
           texto: (
@@ -158,7 +168,7 @@ function Formulario({ inicial }) {
           )
         });
       }
-      toast(`¡Bienvenido/a, ${nombre}! Tu cuenta fue creada.`);
+      toast(LISTO.cuenta(nombre));
     }
     ingresoListo();
   };

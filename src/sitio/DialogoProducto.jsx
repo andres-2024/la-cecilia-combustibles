@@ -9,6 +9,7 @@ import { useToast } from '../contextos/Toast.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { WA_ESTACION } from '../lib/config.js';
 import { detalleVenta } from '../lib/filtros.js';
+import { LISTO } from '../lib/mensajes.js';
 import { urlImagen } from '../lib/supabase.js';
 import { SECC, mensajeConsulta, money, parsearTexto } from '../lib/utils.js';
 
@@ -85,7 +86,7 @@ function Ficha({ p }) {
   const sumar = () => {
     agregar(p.id, cant);
     cerrarProducto();
-    toast(`Agregaste ${cant} × ${p.nombre} al carrito.`);
+    toast(LISTO.agregarAlCarrito(cant, p.nombre));
   };
 
   return (

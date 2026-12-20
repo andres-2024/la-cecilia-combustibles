@@ -8,9 +8,12 @@ import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import Dialogo from '../componentes/Dialogo.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
+import { useToast } from '../contextos/Toast.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { traducirError } from '../lib/errores.js';
+import { LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { sb } from '../lib/supabase.js';
 import { fecha, money, slug, uuid } from '../lib/utils.js';
 
@@ -47,6 +50,8 @@ export function DialogoComprobante() {
 
 /** Formulario de envío. "inicial" trae el pedido y el monto si se abrió desde el carrito. */
 function FormularioComprobante({ inicial }) {
+  const confirmar = useConfirmar();
+  const toast = useToast();
   const { user } = useAuth();
   const f = useFormulario({
     pedido: inicial.pedidoId ? String(inicial.pedidoId) : '',
@@ -108,6 +113,8 @@ function FormularioComprobante({ inicial }) {
       return;
     }
 
+    if (!(await confirmar(PREGUNTA.comprobante({ monto, pedido: f.v.pedido, archivo: file.name }))))
+      return;
     setEnviando(true);
     setMsg(null);
     const path = `${user.id}/${uuid()}.${TIPOS[file.type]}`;
@@ -133,6 +140,7 @@ function FormularioComprobante({ inicial }) {
     f.reiniciar({ pedido: '', monto: '', concepto: '' });
     // Si el cliente cerró la ventana mientras se subía, el campo ya no existe.
     if (archivo.current) archivo.current.value = '';
+    toast(LISTO.comprobante());
     setMsg({
       tipo: 'ok',
       texto:

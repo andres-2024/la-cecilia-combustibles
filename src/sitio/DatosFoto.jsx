@@ -1,5 +1,5 @@
 /*
- * "TU FOTO", dentro de "Mis datos". La foto se guarda sola al elegirla (no espera al botón
+ * "TU FOTO", dentro de "Mis datos". La foto se guarda al elegirla y confirmarla (no espera al botón
  * "Guardar mis datos"), igual que los vehículos y la familia. Es opcional: no cuenta para
  * completar el perfil.
  */
@@ -12,6 +12,7 @@ import { useToast } from '../contextos/Toast.jsx';
 import { traducirError } from '../lib/errores.js';
 import { quitarFoto, subirFoto } from '../lib/fotos.js';
 import { TIPOS_IMAGEN, prepararAvatar, validarArchivoImagen } from '../lib/imagen.js';
+import { LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { inicialDe } from '../lib/utils.js';
 
 export default function SeccionFoto() {
@@ -23,7 +24,7 @@ export default function SeccionFoto() {
   const [ocupado, setOcupado] = useState(false);
   const [err, setErr] = useState('');
 
-  // Elegir la foto → revisarla → recortarla y achicarla → subirla → mostrarla.
+  // Elegir la foto → revisarla → recortarla y achicarla → preguntar → subirla → mostrarla.
   const elegir = async e => {
     const file = e.target.files[0];
     e.target.value = ''; // permite volver a elegir el mismo archivo
@@ -38,34 +39,29 @@ export default function SeccionFoto() {
     } catch {
       setErr('No pudimos leer esa imagen. Prueba con otra.');
     }
-    if (blob)
+    // Se muestra cómo queda y se pregunta antes de guardarla.
+    const vista = blob && URL.createObjectURL(blob);
+    if (blob && (await confirmar(PREGUNTA.foto(vista, !!foto))))
       try {
         await subirFoto(user.id, blob);
         await recargarFoto();
-        toast('¡Listo! Tu foto quedó guardada.');
+        toast(LISTO.foto());
       } catch (error) {
         setErr(traducirError(error));
       }
+    if (vista) URL.revokeObjectURL(vista);
     setOcupado(false);
   };
 
   // Borra la foto, después de preguntar.
   const quitar = async () => {
-    if (
-      !(await confirmar({
-        titulo: '¿Quitar tu foto?',
-        texto: 'Se borra de tu cuenta y la estación deja de verla.',
-        aceptar: 'Sí, quitar',
-        tono: 'peligro'
-      }))
-    )
-      return;
+    if (!(await confirmar(PREGUNTA.quitarFoto()))) return;
     setErr('');
     setOcupado(true);
     try {
       await quitarFoto(user.id);
       await recargarFoto();
-      toast('Quitamos tu foto.');
+      toast(LISTO.quitarFoto());
     } catch (error) {
       setErr(traducirError(error));
     }

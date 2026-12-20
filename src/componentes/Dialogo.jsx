@@ -48,11 +48,20 @@ export default function Dialogo({
     const c = e => {
       if (alIntentar.current?.() === false) e.preventDefault();
     };
+    // Con Esc varias veces seguidas, Chrome ya no deja frenar "cancel" y cerraría la ventana sin
+    // preguntar. Por eso, si hay algo que consultar, Esc se atiende acá.
+    const k = e => {
+      if (e.key !== 'Escape' || !alIntentar.current || e.defaultPrevented) return;
+      e.preventDefault();
+      if (alIntentar.current() !== false) d.close();
+    };
     d.addEventListener('close', f);
     d.addEventListener('cancel', c);
+    d.addEventListener('keydown', k);
     return () => {
       d.removeEventListener('close', f);
       d.removeEventListener('cancel', c);
+      d.removeEventListener('keydown', k);
     };
   }, []);
 
@@ -65,6 +74,8 @@ export default function Dialogo({
   return (
     <dialog ref={ref} onClick={click} {...props}>
       {abierto ? children : null}
+      {/* Acá se repiten los avisos (Toast.jsx) para los lectores de pantalla. */}
+      {abierto && <div className="solo-lector" role="status" data-avisos />}
     </dialog>
   );
 }

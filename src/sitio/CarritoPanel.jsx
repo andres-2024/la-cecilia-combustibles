@@ -7,9 +7,12 @@ import { useRef, useState } from 'react';
 import Aviso from '../componentes/Aviso.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
+import { useToast } from '../contextos/Toast.jsx';
 import { useUI } from '../contextos/UI.jsx';
 import { sb, urlImagen } from '../lib/supabase.js';
 import { traducirError } from '../lib/errores.js';
+import { LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { money } from '../lib/utils.js';
 
 /** Carrito lateral: lista de productos, total y "Finalizar pedido". */
@@ -24,6 +27,8 @@ export default function CarritoPanel() {
     setMsgCarrito: setMsg,
     abrirComprobante
   } = useUI();
+  const confirmar = useConfirmar();
+  const toast = useToast();
   const [enviando, setEnviando] = useState(false);
   const abierto = panel === 'carrito';
   // Copia del carrito actual: "seguirPedido" se ejecuta más tarde, después de ingresar.
@@ -43,10 +48,19 @@ export default function CarritoPanel() {
     setTimeout(() => botonRef.current?.focus(), 0);
   };
 
+  // Resta una unidad. Si era la última, el producto sale del pedido: se pregunta antes.
+  const quitar = async ({ id, p, q }) => {
+    if (q > 1) return carrito.quitarUno(id);
+    if (!(await confirmar(PREGUNTA.quitarDelCarrito(p.nombre)))) return;
+    carrito.quitarUno(id);
+    toast(LISTO.quitarDelCarrito(p.nombre));
+  };
+
   // Finaliza el pedido: revisa que haya productos y sesión, lo envía y muestra el número.
   const finalizar = async () => {
     const items = carrito.items.map(({ id, q }) => ({ producto_id: Number(id), cantidad: q }));
     if (!items.length) return setMsg({ tipo: 'empty', texto: 'Agrega al menos un producto.' });
+    if ((!sb || user) && !(await confirmar(PREGUNTA.pedido(carrito.items, carrito.total)))) return;
     if (!sb) {
       carrito.vaciar();
       return setMsg({
@@ -63,6 +77,7 @@ export default function CarritoPanel() {
     setEnviando(false);
     if (error) return setMsg({ tipo: 'error', texto: traducirError(error) });
     carrito.vaciar();
+    toast(LISTO.pedido(data.id));
     setMsg({
       tipo: 'ok',
       texto: (
@@ -127,7 +142,7 @@ export default function CarritoPanel() {
                     type="button"
                     data-m={id}
                     aria-label={`Quitar uno de ${p.nombre}`}
-                    onClick={() => carrito.quitarUno(id)}
+                    onClick={() => quitar({ id, p, q })}
                   >
                     −
                   </button>{' '}

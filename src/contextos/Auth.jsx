@@ -13,7 +13,9 @@ import {
   useRef,
   useState
 } from 'react';
+import { LISTO } from '../lib/mensajes.js';
 import { ROLES_PERSONAL } from '../lib/panel.js';
+import { primerNombre } from '../lib/perfil.js';
 import { AUTH_URL, cerrarSesionSegura, sb } from '../lib/supabase.js';
 import { useToast } from './Toast.jsx';
 
@@ -90,7 +92,7 @@ export function AuthProvider({ children }) {
         }
         if (ev === 'SIGNED_IN' && AUTH_URL.tipo === 'signup') {
           AUTH_URL.tipo = null;
-          toast(`¡Cuenta confirmada! Bienvenido/a${p?.nombre ? ', ' + p.nombre : ''}.`);
+          toast(LISTO.cuenta(primerNombre(p)));
         }
       }, 0);
     });
@@ -138,9 +140,10 @@ export function AuthProvider({ children }) {
 
   // Cierra la sesión y avisa.
   const cerrarSesion = useCallback(async () => {
+    const nombre = primerNombre(perfil);
     await cerrarSesionSegura();
-    toast('Cerraste sesión.');
-  }, [toast]);
+    toast(LISTO.salir(nombre));
+  }, [toast, perfil]);
 
   /** Cambia datos del perfil ya cargado (ej.: nombre y apellido recién guardados en "Mis datos"). */
   const actualizarPerfil = useCallback(

@@ -16,9 +16,11 @@ import {
 } from '../componentes/Iconos.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useClub } from '../contextos/Club.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { usePerfil } from '../contextos/Perfil.jsx';
 import { useUI } from '../contextos/UI.jsx';
-import { conY } from '../lib/perfil.js';
+import { PREGUNTA } from '../lib/mensajes.js';
+import { conY, primerNombre } from '../lib/perfil.js';
 import { ROLES, inicialDe, nf } from '../lib/utils.js';
 
 /** "Mi cuenta": accesos del cliente (club, datos, comprobantes, vouchers) y cierre de sesión. */
@@ -27,6 +29,8 @@ export default function DialogoCuenta() {
   const { user, perfil, esPersonal, cerrarSesion } = useAuth();
   const { disponible, abrirClub, socio, saldo, cfg, recargarSocio } = useClub();
   const { cargado, faltan, pct, premio, familia, sinFamilia, foto, abrirMisDatos } = usePerfil();
+
+  const confirmar = useConfirmar();
 
   // Siempre se recarga al abrir: el personal pudo haber sumado puntos desde la última vez.
   useEffect(() => {
@@ -174,6 +178,7 @@ export default function DialogoCuenta() {
           className="acc-card salir"
           data-acc="salir"
           onClick={async () => {
+            if (!(await confirmar(PREGUNTA.salir(primerNombre(perfil))))) return;
             await cerrarSesion();
             cerrarCuenta();
           }}

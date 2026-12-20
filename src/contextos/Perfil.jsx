@@ -76,7 +76,10 @@ export function PerfilProvider({ children }) {
   // Avisa que se ganaron los puntos por completar el perfil y actualiza el saldo.
   const avisoPremio = useCallback(
     pts => {
-      toast(`🎁 ¡Completaste tus datos! Sumaste ${nf(pts)} puntos en La Cecilia Club.`);
+      toast({
+        titulo: '¡Felicitaciones!',
+        texto: `Guardamos todo con éxito. Completaste tus datos y sumaste ${nf(pts)} puntos en La Cecilia Club 🎁`
+      });
       recargarSocio().catch(() => {
         /* se actualiza al abrir Mi Club */
       });

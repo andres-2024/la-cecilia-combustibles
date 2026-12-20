@@ -9,9 +9,11 @@ import { IconoBorrar, IconoEditar } from '../componentes/Iconos.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { usePerfil } from '../contextos/Perfil.jsx';
 import { useToast } from '../contextos/Toast.jsx';
+import { useCancelar } from '../hooks/useCancelar.js';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { hoyAR } from '../lib/club.js';
 import { traducirError } from '../lib/errores.js';
+import { FALLO, GUARDADO_SIN_LISTA, LISTO, PREGUNTA } from '../lib/mensajes.js';
 import {
   MAX_FAMILIA,
   MESES,
@@ -23,7 +25,7 @@ import {
 import { sb } from '../lib/supabase.js';
 
 /** Sección "Mi familia": cumpleaños del grupo familiar (para ofertas de festejo). Los mensajes le llegan siempre al cliente. */
-export default function SeccionFamilia() {
+export default function SeccionFamilia({ subSucio }) {
   const { familia: lista, sinFamilia, cargar, aplicar, avisoPremio } = usePerfil();
   const confirmar = useConfirmar();
   const toast = useToast();
@@ -42,19 +44,18 @@ export default function SeccionFamilia() {
       // igual: si quedara abierto, al tocar "Guardar" otra vez se cargaría repetido.
       console.warn('[Mis datos]', e);
       setEditando(null);
-      toast('Se guardó, pero no pudimos actualizar la lista. Cierra «Mis datos» y vuelve a abrir.');
+      toast(GUARDADO_SIN_LISTA);
       return;
     }
     setEditando(null);
     if (sinFamilia) aplicar({ sinFamilia: false });
-    toast(
-      id ? 'Familiar actualizado.' : `¡Listo! Te avisaremos antes del cumpleaños de ${nombre}.`
-    );
+    toast(LISTO.familiar(nombre, !id));
   };
 
   // Guarda al instante "No tengo familiares para cargar" (no depende del botón "Guardar mis datos").
   const marcarSin = async e => {
     const marcado = e.target.checked;
+    if (!(await confirmar(PREGUNTA.sinFamilia(marcado)))) return;
     const antes = sinFamilia;
     aplicar({ sinFamilia: marcado }); // se ve al instante; si falla, vuelve atrás
     setBloqueada(true);
@@ -63,31 +64,22 @@ export default function SeccionFamilia() {
     if (error) {
       aplicar({ sinFamilia: antes });
       setTimeout(() => sinRef.current?.focus(), 0);
-      return toast(traducirError(error));
+      return toast(FALLO(traducirError(error)));
     }
     aplicar({ sinFamilia: !!data.sin_familia });
     if (data.premio_nuevo > 0) avisoPremio(data.premio_nuevo);
     setTimeout(() => sinRef.current?.focus(), 0);
-    toast(
-      data.sin_familia
-        ? 'Listo: marcaste que no tienes familiares para cargar.'
-        : 'Puedes cargar a tu familia cuando quieras.'
-    );
+    if (!(data.premio_nuevo > 0)) toast(LISTO.sinFamilia(!!data.sin_familia));
   };
 
   // Pregunta, borra en la base y quita al familiar de la lista.
   const borrar = async m => {
-    const ok = await confirmar({
-      titulo: `¿Quitar a ${m.nombre}?`,
-      texto: 'Se borra de tu familia y no recibirás ofertas por su cumpleaños.',
-      aceptar: 'Sí, quitar',
-      tono: 'peligro'
-    });
-    if (!ok) return;
+    if (!(await confirmar(PREGUNTA.quitarFamiliar(m.nombre)))) return;
     const r = await sb.from('clientes_familia').delete().eq('id', m.id).select('id');
-    if (r.error || !r.data?.length) return toast(traducirError(r.error || 'permission denied'));
+    if (r.error || !r.data?.length)
+      return toast(FALLO(traducirError(r.error || 'permission denied')));
     aplicar({ familia: lista.filter(x => String(x.id) !== String(m.id)) });
-    toast('Familiar quitado.');
+    toast(LISTO.quitarFamiliar(m.nombre));
   };
 
   return (
@@ -98,7 +90,12 @@ export default function SeccionFamilia() {
             if (String(editando) === String(m.id))
               return (
                 <li className="veh-form-li" key={m.id}>
-                  <FormFamiliar m={m} alGuardar={guardado} alCancelar={() => setEditando(null)} />
+                  <FormFamiliar
+                    m={m}
+                    alGuardar={guardado}
+                    alCancelar={() => setEditando(null)}
+                    subSucio={subSucio}
+                  />
                 </li>
               );
             const [ic, par] = PARENTESCOS[m.parentesco] || ['🎈', m.parentesco];
@@ -154,7 +151,12 @@ export default function SeccionFamilia() {
         !sinFamilia && <div className="empty chico">Todavía no cargaste familiares.</div>
       )}
       {editando === 'nuevo' ? (
-        <FormFamiliar m={{}} alGuardar={guardado} alCancelar={() => setEditando(null)} />
+        <FormFamiliar
+          m={{}}
+          alGuardar={guardado}
+          alCancelar={() => setEditando(null)}
+          subSucio={subSucio}
+        />
       ) : (
         !(sinFamilia && !lista.length) &&
         lista.length < MAX_FAMILIA &&
@@ -205,7 +207,8 @@ export default function SeccionFamilia() {
 }
 
 /** Formulario para agregar o editar un familiar (m = familiar; {} si es nuevo). */
-function FormFamiliar({ m, alGuardar, alCancelar }) {
+function FormFamiliar({ m, alGuardar, alCancelar, subSucio }) {
+  const confirmar = useConfirmar();
   const hoy = hoyAR();
   const f = useFormulario({
     nombre: m.nombre || '',
@@ -214,6 +217,7 @@ function FormFamiliar({ m, alGuardar, alCancelar }) {
     mes: m.mes ? String(m.mes) : '',
     anio: m.anio != null ? String(m.anio) : ''
   });
+  const cancelar = useCancelar(f.v, subSucio, alCancelar);
   const [acepto, setAcepto] = useState(!!m.id);
   const [errFecha, setErrFecha] = useState('');
   const [errAcepto, setErrAcepto] = useState('');
@@ -247,15 +251,23 @@ function FormFamiliar({ m, alGuardar, alCancelar }) {
       ref.current.querySelector('[name=acepto]')?.focus();
       return;
     }
-    setGuardando(true);
     const anio = f.v.anio.trim();
+    const datos = {
+      nombre,
+      parentesco: f.v.parentesco,
+      dia: Number(f.v.dia),
+      mes: Number(f.v.mes),
+      anio: anio ? Number(anio) : null
+    };
+    if (!(await confirmar(PREGUNTA.familiar(datos, !m.id)))) return;
+    setGuardando(true);
     const { error } = await sb.rpc('familia_guardar', {
       p_id: m.id ? Number(m.id) : null,
       p_nombre: nombre,
-      p_parentesco: f.v.parentesco,
-      p_dia: Number(f.v.dia),
-      p_mes: Number(f.v.mes),
-      p_anio: anio ? Number(anio) : null,
+      p_parentesco: datos.parentesco,
+      p_dia: datos.dia,
+      p_mes: datos.mes,
+      p_anio: datos.anio,
       p_acepto: true
     });
     if (error) {
@@ -391,7 +403,7 @@ function FormFamiliar({ m, alGuardar, alCancelar }) {
         {msg && <Aviso tipo={msg.tipo}>{msg.texto}</Aviso>}
       </div>
       <div className="row acciones">
-        <button type="button" className="btn" id="famCancelar" onClick={alCancelar}>
+        <button type="button" className="btn" id="famCancelar" onClick={cancelar}>
           Cancelar
         </button>
         <button className="btn p" type="submit" disabled={guardando}>

@@ -18,11 +18,13 @@ import { useToast } from '../contextos/Toast.jsx';
 import { useFormulario } from '../hooks/useFormulario.js';
 import { hoyAR } from '../lib/club.js';
 import { traducirError } from '../lib/errores.js';
+import { LISTO, PREGUNTA, cambiosDeDatos } from '../lib/mensajes.js';
 import {
   MESES,
   mayuscula,
   pasosPerfil,
   pctPerfil,
+  primerNombre,
   sugerirNombre,
   validarNacimiento
 } from '../lib/perfil.js';
@@ -64,28 +66,20 @@ export default function DialogoDatos() {
   const { datosAbierto, cerrarDatos } = usePerfil();
   const confirmar = useConfirmar();
   const sucio = useRef(false); // lo informa el formulario cuando hay cambios sin guardar
+  const subSucio = useRef(false); // lo mismo, pero del vehículo o familiar que se está editando
 
   // Cierra "Mis datos" (preguntando si hay cambios sin guardar) y sigue con otra acción.
   const salirDeDatos = async despues => {
-    if (
-      sucio.current &&
-      !(await confirmar({
-        titulo: '¿Salir sin guardar?',
-        texto: 'Tienes cambios sin guardar en «Mis datos».',
-        aceptar: 'Salir sin guardar',
-        cancelar: 'Seguir editando',
-        tono: 'peligro'
-      }))
-    )
+    if ((sucio.current || subSucio.current) && !(await confirmar(PREGUNTA.salirSinGuardar())))
       return;
-    // ¿Hay cambios sin guardar? Se comparan los valores actuales con los últimos guardados.
     sucio.current = false;
+    subSucio.current = false;
     cerrarDatos();
     despues?.();
   };
   // Esc o ✕ con cambios sin guardar: se pregunta primero.
   const intentarCerrar = () => {
-    if (!sucio.current) return true;
+    if (!sucio.current && !subSucio.current) return true;
     salirDeDatos();
     return false;
   };
@@ -102,13 +96,15 @@ export default function DialogoDatos() {
       }}
       intentarCerrar={intentarCerrar}
     >
-      {datosAbierto && user && <ContenidoDatos sucio={sucio} salirDeDatos={salirDeDatos} />}
+      {datosAbierto && user && (
+        <ContenidoDatos sucio={sucio} subSucio={subSucio} salirDeDatos={salirDeDatos} />
+      )}
     </Dialogo>
   );
 }
 
 /** Carga los datos al abrir y decide qué mostrar. */
-function ContenidoDatos({ sucio, salirDeDatos }) {
+function ContenidoDatos({ sucio, subSucio, salirDeDatos }) {
   const { cargar } = usePerfil();
   const [estado, setEstado] = useState({ cargando: true, error: '', vacio: false });
 
@@ -137,7 +133,7 @@ function ContenidoDatos({ sucio, salirDeDatos }) {
       </Aviso>
     );
   else if (estado.error) cuerpo = <Aviso tipo="error">{estado.error}</Aviso>;
-  else cuerpo = <Formulario sucio={sucio} salirDeDatos={salirDeDatos} />;
+  else cuerpo = <Formulario sucio={sucio} subSucio={subSucio} salirDeDatos={salirDeDatos} />;
   return (
     <>
       <CabeceraDialogo id="datosT">Mis datos</CabeceraDialogo>
@@ -162,7 +158,7 @@ const valoresDe = (perfil, datos) => {
 };
 
 /** Formulario principal. */
-function Formulario({ sucio, salirDeDatos }) {
+function Formulario({ sucio, subSucio, salirDeDatos }) {
   const { user, perfil, actualizarPerfil } = useAuth();
   const { cfg, abrirClub } = useClub();
   const {
@@ -194,6 +190,7 @@ function Formulario({ sucio, salirDeDatos }) {
   const cumplePct = cfg?.voucher_cumple_pct || 0;
   const sug = sugerirNombre(perfil);
 
+  // ¿Hay cambios sin guardar? Se comparan los valores actuales con los últimos guardados.
   sucio.current = JSON.stringify(f.v) !== JSON.stringify(base.current);
   // Al cerrar la ventana ya no hay nada pendiente.
   useEffect(
@@ -219,8 +216,7 @@ function Formulario({ sucio, salirDeDatos }) {
   // Lleva el cursor al día, al mes o al año de nacimiento.
   const focoNac = n => document.querySelector(`#datosD [name=${n}]`)?.focus();
 
-  // GUARDAR: valida → confirma la fecha de nacimiento (no se puede cambiar después) → guarda en
-  // la base → actualiza la pantalla con lo que la base devolvió.
+  // GUARDAR: valida → muestra qué cambió y pregunta → guarda en la base → avisa y actualiza la pantalla con lo que la base devolvió.
   const guardar = async e => {
     e.preventDefault();
     setErrNac({ msg: '', foco: '' });
@@ -259,18 +255,24 @@ function Formulario({ sucio, salirDeDatos }) {
       setErrOpc('Para recibir beneficios por WhatsApp, ingresa tu celular arriba.');
       return;
     }
-    if (nac && !d.fecha_nacimiento) {
-      const [a, m, dd] = nac.split('-');
-      if (
-        !(await confirmar({
-          titulo: `¿Naciste el ${Number(dd)} de ${MESES[Number(m) - 1]} de ${a}?`,
-          texto: 'Una vez guardada, la fecha de nacimiento no se puede cambiar desde aquí.',
-          aceptar: 'Sí, es correcta',
-          cancelar: 'Corregir'
-        }))
-      )
-        return;
-    }
+    // Solo se pregunta si hay algo distinto de lo que ya está guardado.
+    const cambios = cambiosDeDatos(
+      {
+        nombre: perfil?.nombre,
+        apellido: perfil?.apellido,
+        tel: d.telefono,
+        nac: d.fecha_nacimiento,
+        wa: d.acepta_whatsapp,
+        em: d.acepta_email
+      },
+      { nombre, apellido, tel, nac, wa: f.v.wa, em: f.v.em }
+    );
+    const fechaNueva = !!nac && !d.fecha_nacimiento;
+    if (
+      cambios.length &&
+      !(await confirmar(PREGUNTA.datos(primerNombre({ nombre }), cambios, fechaNueva)))
+    )
+      return;
 
     setGuardando(true);
     const antes = !!d.premio_at;
@@ -315,13 +317,8 @@ function Formulario({ sucio, salirDeDatos }) {
         })
       ) === 100;
     if (!antes && data.perfil?.premio_at) avisoPremio(data.premio_nuevo || pts);
-    else toast('¡Listo! Tus datos quedaron guardados.');
-    setMsg({
-      tipo: 'ok',
-      texto: completo
-        ? '¡Tus datos quedaron guardados! Tu perfil está completo.'
-        : 'Tus datos quedaron guardados.'
-    });
+    else
+      toast(cambios.length ? LISTO.datos(primerNombre({ nombre }), completo) : LISTO.sinCambios());
     if (data.voucher_cumple) avisoCumple(data.voucher_cumple);
   };
 
@@ -579,7 +576,7 @@ function Formulario({ sucio, salirDeDatos }) {
           <p className="ayuda">
             Te avisamos cuándo te toca el cambio de aceite y te enviamos ofertas para tu vehículo.
           </p>
-          <SeccionVehiculos salirDeDatos={salirDeDatos} />
+          <SeccionVehiculos salirDeDatos={salirDeDatos} subSucio={subSucio} />
         </section>
 
         {/* Sección 4: por dónde quiere recibir los beneficios */}
@@ -673,7 +670,7 @@ function Formulario({ sucio, salirDeDatos }) {
               ofertas para festejarlo (tortas, bebidas, hielo y más). Los mensajes te llegan siempre
               a ti.
             </p>
-            <SeccionFamilia />
+            <SeccionFamilia subSucio={subSucio} />
           </section>
         )}
       </div>
