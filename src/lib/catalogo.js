@@ -183,6 +183,18 @@ export const CATALOGO = {
       },
       { k: 'precio', l: 'Precio ($)', tipo: 'number', req: true },
       {
+        k: 'voucher_monto',
+        l: 'Valor del voucher de carga ($, solo si es un voucher)',
+        tipo: 'number',
+        nulo: true,
+        min: 1,
+        maxNum: 10000000,
+        columna: '20_compras.sql',
+        ph: 'Ej.: 20000',
+        ayuda:
+          'Déjalo vacío en los productos comunes. Si lo completas, cuando confirmes el pago del pedido el cliente recibe en «Mis vouchers» un código con QR por ese valor, para usar al cargar combustible.'
+      },
+      {
         k: 'imagen',
         l: 'Foto del producto (opcional)',
         tipo: 'imagen',
@@ -431,7 +443,7 @@ export function armarDatos(tabla, v, omitir = {}) {
           ok,
           `Ingresa un número ${conDecimales ? 'entero, sin decimales' : 'válido'}${c.maxNum ? ` entre ${c.min ?? 0} y ${c.maxNum}` : ''}.`
         ]);
-      datos[c.k] = t === '' ? (c.def ?? 0) : n;
+      datos[c.k] = t === '' ? (c.nulo ? null : (c.def ?? 0)) : n;
       continue;
     }
     const exento = !!c.exento && !requiereMarca(v.categoria);

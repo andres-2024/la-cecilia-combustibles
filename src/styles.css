@@ -4016,6 +4016,192 @@ span.con-foto {
   font-size: 28px;
 }
 
+/* ---------- Compras: «¡Gracias por tu compra!», «Mis pedidos» y vouchers de carga ---------- */
+/* Botón con forma de enlace (dentro de un texto) */
+.lnk {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--acc);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* Aviso flotante con botón: solo entonces se puede tocar */
+#toast.on:has(.t-acc) {
+  pointer-events: auto;
+}
+#toast .t-acc {
+  flex: none;
+}
+/* El recuadro del voucher con pesos es más ancho que el del porcentaje */
+.pct.monto {
+  width: auto;
+  min-width: 58px;
+  padding: 0 10px;
+  font-size: 16px;
+}
+dialog.gracias {
+  width: min(560px, calc(100vw - 24px));
+}
+.gr-lead {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.gr-items {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg3);
+}
+.gr-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+.gr-items small {
+  color: var(--mut);
+}
+.gr-items .gr-total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+}
+.gr-total b {
+  color: var(--acc);
+}
+.gr-extra {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ok-bg-66);
+  color: var(--ok-tx);
+}
+.gr-pagos h4 {
+  margin: 16px 0 10px;
+}
+.gr-pago {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.gr-pago p {
+  margin: 0;
+}
+.gr-datos {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.gr-datos > div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.gr-datos dt {
+  color: var(--mut);
+  font-size: 13px;
+}
+.gr-datos dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+.gr-datos code {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.gr-datos svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+.gr-acc,
+.mp-acc {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mp-ped {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg2);
+}
+.mp-ped header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.mp-ped ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.mp-nota {
+  margin: 0;
+}
+.mp-nota.ok {
+  color: var(--ok-tx);
+}
+.mp-acc {
+  margin-top: 4px;
+}
+.mp-vouchers {
+  display: grid;
+  gap: 8px;
+}
+.mp-v {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.mp-v .pct {
+  height: 40px;
+}
+.tag-vch {
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 700;
+}
+.toolbar-extra {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 10px;
+}
+.club-invita {
+  margin-top: 14px;
+}
+@media (max-width: 560px) {
+  .gr-datos > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .gr-acc .btn,
+  .mp-acc .btn {
+    flex: 1 1 auto;
+  }
+}
+
 /* =====================================================================
    TEMA CLARO (blanco + verde, sombras verde flúor en esquinas).
    Se activa con <html data-tema="claro">. El tema oscuro no cambia.

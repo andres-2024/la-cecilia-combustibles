@@ -8,6 +8,7 @@ import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import Dialogo from '../componentes/Dialogo.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
+import { useCompras } from '../contextos/Compras.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { useUI } from '../contextos/UI.jsx';
@@ -50,6 +51,7 @@ export function DialogoComprobante() {
 
 /** Formulario de envío. "inicial" trae el pedido y el monto si se abrió desde el carrito. */
 function FormularioComprobante({ inicial }) {
+  const { recargar: recargarCompras } = useCompras();
   const confirmar = useConfirmar();
   const toast = useToast();
   const { user } = useAuth();
@@ -141,6 +143,7 @@ function FormularioComprobante({ inicial }) {
     // Si el cliente cerró la ventana mientras se subía, el campo ya no existe.
     if (archivo.current) archivo.current.value = '';
     toast(LISTO.comprobante());
+    recargarCompras().catch(e2 => console.warn('[Compras]', e2?.message || e2));
     setMsg({
       tipo: 'ok',
       texto:

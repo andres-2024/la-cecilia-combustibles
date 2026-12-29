@@ -42,7 +42,15 @@ const SIN_SOCIO = { socio: null, lotes: [], consumos: [], vouchers: [] };
 async function cargarSocio(userId) {
   const s = await sb.from('club_socios').select('*').eq('user_id', userId).maybeSingle();
   if (s.error) throw s.error;
-  if (!s.data) return SIN_SOCIO;
+  if (!s.data) {
+    // Sin ser socio también puede tener vouchers (los de carga se compran en la web).
+    const v = await sb
+      .from('club_vouchers')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+    return { ...SIN_SOCIO, vouchers: v.error ? [] : v.data };
+  }
   const [l, c, v] = await Promise.all([
     sb.from('club_lotes').select('*').eq('user_id', userId).order('vence_at'),
     sb
@@ -163,18 +171,30 @@ export function ClubProvider({ children }) {
     lista.forEach(f => f());
   }, []);
 
-  /** Vuelve a pedir los datos del socio. Devuelve true si salió bien; si falla, lanza el error. */
-  const recargarSocio = useCallback(async () => {
+  /**
+   * Vuelve a pedir los datos del socio. Devuelve true si salió bien; si falla, lanza el error.
+   * Si mientras tanto empezó otra recarga, espera a que esa termine: así, al terminar, quien la
+   * pidió ya ve los datos nuevos (y el festejo de puntos, si corresponde).
+   */
+  const enCurso = useRef(null);
+  const recargarSocio = useCallback(() => {
     const n = ++pedido.current;
-    if (!sb || !user) {
-      setDatos(SIN_SOCIO);
-      return false;
-    }
-    const d = await cargarSocio(user.id);
-    if (n !== pedido.current) return false;
-    setDatos(d);
-    revisarPuntos(user.id, d);
-    return true;
+    const esta = (async () => {
+      if (!sb || !user) {
+        setDatos(SIN_SOCIO);
+        return false;
+      }
+      const d = await cargarSocio(user.id);
+      if (n !== pedido.current) {
+        await enCurso.current?.catch(() => {});
+        return false;
+      }
+      setDatos(d);
+      revisarPuntos(user.id, d);
+      return true;
+    })();
+    enCurso.current = esta;
+    return esta;
   }, [user, revisarPuntos]);
 
   // Al ingresar (o salir) se actualiza el estado del socio; sin sesión se cierran las ventanas del club.

@@ -206,10 +206,17 @@ export function Catalogo({ resultados }) {
   return orden.map(sec => <SeccionCatalogo key={sec} sec={sec} resultados={resultados} />);
 }
 
-/** Vouchers de descuento vigentes. "Obtener" lleva al club. */
+/**
+ * Vouchers de descuento vigentes. Si el club tiene un canje del mismo porcentaje, el botón dice
+ * cuántos puntos cuesta y lleva a canjearlo; si no, abre WhatsApp para pedirlo (antes «Obtener»
+ * llevaba siempre al club, aunque ese voucher no se pudiera conseguir ahí).
+ */
 export function Vouchers() {
   const { vouchers, estado } = useCatalogo();
-  const { abrirClub } = useClub();
+  const { abrirClub, canjes = [], disponible } = useClub();
+  const canjeDe = v =>
+    disponible !== false &&
+    [...canjes].sort((a, b) => a.puntos - b.puntos).find(k => k.porcentaje === v.porcentaje);
   return (
     <section className="s" id="promos">
       <div className="wrap">
@@ -220,21 +227,36 @@ export function Vouchers() {
         <div className="vgrid" id="vg">
           {estado === 'ok' &&
             (vouchers.length ? (
-              vouchers.map((v, k) => (
-                <div className="vch" key={v.id ?? k}>
-                  <div className="n">{v.porcentaje}%</div>
-                  <b>{v.nombre}</b>
-                  <p>{v.descripcion}</p>
-                  <button
-                    type="button"
-                    className="btn p"
-                    data-reg
-                    onClick={() => abrirClub('vouchers')}
-                  >
-                    Obtener
-                  </button>
-                </div>
-              ))
+              vouchers.map((v, k) => {
+                const canje = canjeDe(v);
+                return (
+                  <div className="vch" key={v.id ?? k}>
+                    <div className="n">{v.porcentaje}%</div>
+                    <b>{v.nombre}</b>
+                    <p>{v.descripcion}</p>
+                    {canje ? (
+                      <button
+                        type="button"
+                        className="btn p"
+                        data-reg
+                        onClick={() => abrirClub('objetivos')}
+                      >
+                        Canjear por {nf(canje.puntos)} puntos
+                      </button>
+                    ) : (
+                      <a
+                        className="btn p"
+                        data-reg
+                        href={`https://wa.me/${WA_ESTACION}?text=${encodeURIComponent(`Hola, quiero el voucher «${v.nombre}» (${v.porcentaje}%). ¿Cómo lo consigo?`)}`}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        Consultar cómo obtenerlo
+                      </a>
+                    )}
+                  </div>
+                );
+              })
             ) : (
               <Vacio>No hay vouchers vigentes por el momento.</Vacio>
             ))}

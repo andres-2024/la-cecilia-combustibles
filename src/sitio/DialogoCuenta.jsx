@@ -6,6 +6,7 @@ import Avatar from '../componentes/Avatar.jsx';
 import Dialogo, { CabeceraDialogo } from '../componentes/Dialogo.jsx';
 import {
   IconoCamara,
+  IconoCarrito,
   IconoEstrella,
   IconoLista,
   IconoPanel,
@@ -16,6 +17,7 @@ import {
 } from '../componentes/Iconos.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useClub } from '../contextos/Club.jsx';
+import { useCompras } from '../contextos/Compras.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { usePerfil } from '../contextos/Perfil.jsx';
 import { useUI } from '../contextos/UI.jsx';
@@ -30,6 +32,7 @@ export default function DialogoCuenta() {
   const { disponible, abrirClub, socio, saldo, cfg, recargarSocio } = useClub();
   const { cargado, faltan, pct, premio, familia, sinFamilia, foto, abrirMisDatos } = usePerfil();
 
+  const { pendientes, abrirMisPedidos } = useCompras();
   const confirmar = useConfirmar();
 
   // Siempre se recarga al abrir: el personal pudo haber sumado puntos desde la última vez.
@@ -135,6 +138,23 @@ export default function DialogoCuenta() {
         </button>
         <button
           type="button"
+          className={`acc-card${pendientes ? ' pendiente' : ''}`}
+          data-acc="pedidos"
+          data-pend={pendientes || undefined}
+          onClick={ir(abrirMisPedidos)}
+        >
+          <span className="ic">
+            <IconoCarrito />
+          </span>
+          <b>Mis pedidos</b>
+          <small id="accPedidos">
+            {pendientes
+              ? `${pendientes === 1 ? '1 pedido espera' : `${pendientes} pedidos esperan`} tu pago`
+              : 'Estado de tus compras y cómo pagarlas'}
+          </small>
+        </button>
+        <button
+          type="button"
           className="acc-card"
           data-acc="comp"
           onClick={ir(() => abrirComprobante())}
@@ -163,7 +183,7 @@ export default function DialogoCuenta() {
               <IconoTicket />
             </span>
             <b>Mis vouchers</b>
-            <small>Tus descuentos canjeados</small>
+            <small>Descuentos y vouchers de carga</small>
           </button>
         )}
         <a className="acc-card" id="panelLink" href="admin.html" hidden={!esPersonal}>

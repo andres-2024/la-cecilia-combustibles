@@ -38,6 +38,7 @@ import {
 import { traducirError } from '../lib/errores.js';
 import { FALLO, LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { sb } from '../lib/supabase.js';
+import { valorVoucher } from '../lib/compras.js';
 import { digitos, money, nf, slug, uuid } from '../lib/utils.js';
 
 // Tipos de archivo aceptados para la foto del ticket → extensión con la que se guardan.
@@ -111,6 +112,20 @@ function ContenidoClub({ pedido }) {
     cuerpo = <Aviso tipo="error">El club no está disponible por ahora. Intenta más tarde.</Aviso>;
   else if (estado.error) cuerpo = <Aviso tipo="error">{estado.error}</Aviso>;
   else if (estado.cargando || !cfg) cuerpo = <div className="empty">Cargando…</div>;
+  else if (!socio && tab === 'vouchers' && club.vouchers.length)
+    // Sin ser socio también puede tener vouchers (los de carga se compran en la web).
+    cuerpo = (
+      <>
+        <TabVouchers />
+        <p className="muted club-invita">
+          ¿Todavía no eres socio?{' '}
+          <button type="button" className="lnk" onClick={() => setTab('objetivos')}>
+            Súmate a La Cecilia Club
+          </button>{' '}
+          y gana puntos con cada compra.
+        </p>
+      </>
+    );
   else if (!socio)
     cuerpo = (
       <Unirse
@@ -131,7 +146,13 @@ function ContenidoClub({ pedido }) {
 
   return (
     <>
-      <CabeceraDialogo id="clubT">{socio ? 'Mi Club' : 'La Cecilia Club'}</CabeceraDialogo>
+      <CabeceraDialogo id="clubT">
+        {socio
+          ? 'Mi Club'
+          : tab === 'vouchers' && club.vouchers.length
+            ? 'Mis vouchers'
+            : 'La Cecilia Club'}
+      </CabeceraDialogo>
       <div id="clubCuerpo">{cuerpo}</div>
     </>
   );
@@ -757,8 +778,8 @@ function TabVouchers() {
   if (!vouchers.length)
     return (
       <div className="empty">
-        Todavía no canjeaste puntos. Cuando llegues a un objetivo, canjéalo desde la pestaña{' '}
-        <b>Objetivos</b>.
+        Todavía no tienes vouchers. Los consigues canjeando puntos en la pestaña <b>Objetivos</b> o
+        comprando un voucher de carga en la Playa.
       </div>
     );
   return (
@@ -767,12 +788,15 @@ function TabVouchers() {
         const [cls, txt] = estadoVoucher(v);
         return (
           <div className={`vch-club ${cls}`} key={v.codigo}>
-            <div className="pct">{v.porcentaje}%</div>
+            <div className={`pct${v.tipo === 'carga' ? ' monto' : ''}`}>{valorVoucher(v)}</div>
             <div className="vch-txt">
               <b>{v.nombre}</b>
               <code>{v.codigo}</code>
               <small>
-                {txt} · {TIPO_VOUCHER[v.tipo] || `${nf(v.puntos)} puntos`}
+                {txt} ·{' '}
+                {v.tipo === 'carga'
+                  ? `Comprado en la web${v.pedido_id ? ` (pedido N° ${v.pedido_id})` : ''}`
+                  : TIPO_VOUCHER[v.tipo] || `${nf(v.puntos)} puntos`}
               </small>
             </div>
             {cls === 'vigente' ? (
@@ -824,7 +848,7 @@ function CuerpoVoucher({ v, titulo }) {
         </p>
       )}
       <div className={`voucher-ver ${cls}`}>
-        <div className="v-pct">{v.porcentaje}%</div>
+        <div className="v-pct">{valorVoucher(v)}</div>
         <b>{v.nombre}</b>
         <div className="qr grande">
           <Qr texto={v.codigo} />
@@ -834,7 +858,9 @@ function CuerpoVoucher({ v, titulo }) {
           {v.condicion} {txt}.
         </small>
         <p className="muted">
-          Muestra este código en la caja al pagar. Se puede usar una sola vez.
+          {v.tipo === 'carga'
+            ? 'Muestra este código en la caja al cargar combustible. Se puede usar una sola vez.'
+            : 'Muestra este código en la caja al pagar. Se puede usar una sola vez.'}
         </p>
         <button type="button" className="btn" data-close>
           Cerrar

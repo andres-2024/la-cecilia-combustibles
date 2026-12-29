@@ -36,12 +36,13 @@ describe('migraciones pendientes', () => {
     expect(f.detalle).toMatch(/14_productos_detalle\.sql/);
     expect(f.marca).toMatch(/16_filtros_productos\.sql/);
     expect(f.presentacion).toMatch(/16_filtros_productos\.sql/);
+    expect(f.voucher_monto).toMatch(/20_compras\.sql/);
   });
   it('con las columnas no falta nada', () =>
     expect(
       camposNoDisponibles(
         'productos',
-        [{ imagen: null, detalle: '', marca: '', presentacion: '' }],
+        [{ imagen: null, detalle: '', marca: '', presentacion: '', voucher_monto: null }],
         false
       )
     ).toEqual({}));
@@ -49,7 +50,7 @@ describe('migraciones pendientes', () => {
     expect(
       camposNoDisponibles(
         'productos',
-        [{ imagen: null, detalle: '', marca: '', presentacion: '' }],
+        [{ imagen: null, detalle: '', marca: '', presentacion: '', voucher_monto: null }],
         true
       )
     ).toEqual({ proveedor: '' }));
@@ -131,6 +132,14 @@ describe('armarDatos', () => {
       activo: true
     });
     expect(reglas.every(([, ok]) => ok)).toBe(true);
+  });
+  it('valor del voucher de carga: vacío = producto común (null); si se completa, número válido', () => {
+    expect(armarDatos('productos', prod({ voucher_monto: '' })).datos.voucher_monto).toBeNull();
+    expect(armarDatos('productos', prod({ voucher_monto: '20000' })).datos.voucher_monto).toBe(
+      20000
+    );
+    const { reglas } = armarDatos('productos', prod({ voucher_monto: '0' }));
+    expect(reglas.find(r => r[0] === 'voucher_monto')[1]).toBe(false);
   });
   it('obligatorios cortos y precio inválido', () => {
     const { reglas } = armarDatos('productos', prod({ nombre: 'a', precio: '' }));

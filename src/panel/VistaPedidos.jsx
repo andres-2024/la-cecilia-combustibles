@@ -14,6 +14,8 @@ import { fecha, money } from '../lib/utils.js';
 import { BotonBorrar, Cliente, SelectorEstado, celdaAcc, useBorrar } from './comunes.jsx';
 import ListaFiltrada from './ListaFiltrada.jsx';
 import { useCarga } from './useCarga.js';
+import BotonDatosPago from './DatosPago.jsx';
+import { esVoucherDeCarga, vouchersDelPedido } from '../lib/compras.js';
 
 /** Vista de la pestaña "Pedidos". */
 export default function VistaPedidos() {
@@ -47,7 +49,17 @@ export default function VistaPedidos() {
         p_estado: estado
       });
       if (error) throw error;
-      toast('Estado actualizado.');
+      // Al confirmar el pago, la base entrega los vouchers de carga y suma los puntos del club.
+      const n = vouchersDelPedido(p.items);
+      const pagadoAntes = ['pagado', 'entregado'].includes(p.estado);
+      const pagadoAhora = ['pagado', 'entregado'].includes(estado);
+      toast(
+        pagadoAhora && !pagadoAntes
+          ? `Pedido N° ${p.id}: pago confirmado.${n ? ` El cliente ya tiene ${n === 1 ? 'su voucher de carga' : `sus ${n} vouchers de carga`} en «Mis vouchers».` : ''} Si es socio del club, ya sumó sus puntos.`
+          : pagadoAntes && !pagadoAhora
+            ? `Pedido N° ${p.id}: ${estado}. Se anularon sus vouchers sin usar y los puntos de esta compra.`
+            : 'Estado actualizado.'
+      );
     } catch (err) {
       toast(traducirError(err));
     }
@@ -67,6 +79,7 @@ export default function VistaPedidos() {
           <span key={k}>
             {k > 0 && <br />}
             {i.cantidad} × {i.nombre}
+            {esVoucherDeCarga(i) && <span className="tag-vch"> ⛽ voucher</span>}
           </span>
         ))}
       </>,
@@ -107,6 +120,7 @@ export default function VistaPedidos() {
       carga={carga}
       cabeceras={['N°', 'Fecha', 'Cliente', 'Detalle', 'Total', 'Estado', ...(esAdmin ? [''] : [])]}
       filas={filas}
+      extra={esAdmin ? <div className="toolbar-extra">{<BotonDatosPago />}</div> : null}
     />
   );
 }

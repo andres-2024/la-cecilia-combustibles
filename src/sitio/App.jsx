@@ -10,6 +10,7 @@ import { AuthProvider, useAuth } from '../contextos/Auth.jsx';
 import { CarritoProvider } from '../contextos/Carrito.jsx';
 import { CatalogoProvider, useCatalogo } from '../contextos/Catalogo.jsx';
 import { ClubProvider, useClub } from '../contextos/Club.jsx';
+import { ComprasProvider } from '../contextos/Compras.jsx';
 import { ConfirmarProvider } from '../contextos/Confirmar.jsx';
 import { PerfilProvider } from '../contextos/Perfil.jsx';
 import { ToastProvider } from '../contextos/Toast.jsx';
@@ -21,6 +22,7 @@ import MenuModulo from './MenuModulo.jsx';
 import Carrusel from './Carrusel.jsx';
 import CarritoPanel from './CarritoPanel.jsx';
 import DialogoClub, { DialogoVoucher } from './DialogoClub.jsx';
+import { DialogoGracias, DialogoMisPedidos } from './Compras.jsx';
 import DialogoCelular from './DialogoCelular.jsx';
 import DialogoCuenta from './DialogoCuenta.jsx';
 import DialogoDatos from './DialogoDatos.jsx';
@@ -42,7 +44,9 @@ export function Proveedores({ children }) {
             <ClubProvider>
               <PerfilProvider>
                 <CarritoProvider>
-                  <UIProvider>{children}</UIProvider>
+                  <UIProvider>
+                    <ComprasProvider>{children}</ComprasProvider>
+                  </UIProvider>
                 </CarritoProvider>
               </PerfilProvider>
             </ClubProvider>
@@ -209,6 +213,8 @@ function Sitio() {
       <DialogoCelular />
       <DialogoVoucher />
       <FiestaPuntos />
+      <DialogoGracias />
+      <DialogoMisPedidos />
       <DialogoComprobante />
       <DialogoMisComprobantes />
       <DialogoProducto />

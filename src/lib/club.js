@@ -95,9 +95,7 @@ export function puntosNuevos({ lotes, consumos, productos, canjes }, desde, ahor
     const c = l.consumo_id && consumos.find(x => x.id === l.consumo_id);
     return {
       id: l.id,
-      texto: c
-        ? `${productos.find(p => p.codigo === c.producto)?.nombre || c.producto} · ticket ${c.ticket}`
-        : l.detalle || 'Puntos del club',
+      texto: c ? textoConsumo(c, productos) : l.detalle || 'Puntos del club',
       dia: c ? c.fecha : diaAR(l.created_at),
       monto: c ? Number(c.monto) : null,
       pts: l.puntos
@@ -119,6 +117,13 @@ export function puntosNuevos({ lotes, consumos, productos, canjes }, desde, ahor
   };
 }
 
+/** Texto de un consumo: «Nafta Súper · ticket 0001» o, si fue una compra en la web, «Compra en la web · pedido N° 12». */
+export function textoConsumo(c, productos) {
+  if (c.origen === 'web' || /^WEB-\d+$/.test(c.ticket || ''))
+    return `Compra en la web · pedido N° ${c.pedido_id ?? String(c.ticket).slice(4)}`;
+  return `${productos.find(p => p.codigo === c.producto)?.nombre || c.producto} · ticket ${c.ticket}`;
+}
+
 /** Todos los movimientos de puntos del socio, del más nuevo al más viejo. */
 export function movimientos({ lotes, consumos, vouchers, productos }, ahora = Date.now()) {
   // Nombre de un producto a partir de su código.
@@ -133,7 +138,9 @@ export function movimientos({ lotes, consumos, vouchers, productos }, ahora = Da
       l.origen === 'bienvenida'
         ? 'Puntos de bienvenida al club'
         : l.origen === 'consumo'
-          ? `${c ? nombre(c.producto) : 'Consumo'}${c ? ` · ticket ${c.ticket}` : ''}`
+          ? c
+            ? textoConsumo(c, productos)
+            : 'Consumo'
           : l.detalle || 'Ajuste de puntos';
     movs.push({
       dia: c ? c.fecha : diaAR(l.created_at),
@@ -162,8 +169,10 @@ export function movimientos({ lotes, consumos, vouchers, productos }, ahora = Da
       });
     }
   }
-  // Los regalos no restan puntos; los canjes sí.
+  // Los regalos no restan puntos; los canjes sí. Los vouchers de carga se compran con dinero:
+  // no son movimientos de puntos.
   for (const v of vouchers) {
+    if (v.tipo === 'carga') continue;
     if (TIPO_VOUCHER[v.tipo]) {
       movs.push({
         dia: diaAR(v.created_at),

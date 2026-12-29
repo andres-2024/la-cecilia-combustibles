@@ -12,8 +12,9 @@ export const useCatalogo = () => useContext(CatalogoCtx);
 
 // Columnas que existen siempre en la tabla productos.
 const COLUMNAS = 'id,seccion,categoria,nombre,descripcion,precio,emoji';
-// Columnas que dependen de migraciones de Supabase (12 imagen, 14 detalle, 16 marca y presentación).
-const OPCIONALES = ['imagen', 'detalle', 'marca', 'presentacion'];
+// Columnas que dependen de migraciones de Supabase (12 imagen, 14 detalle, 16 marca y presentación,
+// 20 valor del voucher de carga).
+const OPCIONALES = ['imagen', 'detalle', 'marca', 'presentacion', 'voucher_monto'];
 
 /** Pide los productos activos. Si todavía no se ejecutó alguna migración, falta esa columna: se vuelve a pedir
  *  sin ella (el catálogo funciona igual, solo sin esa función). */

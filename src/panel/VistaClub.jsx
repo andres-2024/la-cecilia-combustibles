@@ -8,6 +8,7 @@
  */
 import { useRef, useState } from 'react';
 import Avatar from '../componentes/Avatar.jsx';
+import { valorVoucher } from '../lib/compras.js';
 import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import { IconoAprobar, IconoOjo, IconoRechazar, IconoSumar } from '../componentes/Iconos.jsx';
@@ -582,7 +583,11 @@ function Voucher({ voucher, setVoucher }) {
     const { error } = await sb.rpc('club_usar_voucher', { p_codigo: v.codigo });
     setAplicando(false);
     if (error) return toast(traducirError(error));
-    toast(`Descuento del ${v.porcentaje}% aplicado. El voucher quedó usado.`);
+    toast(
+      v.tipo === 'carga'
+        ? `Carga de ${money(v.monto)} aplicada. El voucher quedó usado.`
+        : `Descuento del ${v.porcentaje}% aplicado. El voucher quedó usado.`
+    );
     refrescar(v);
   };
   // Anula el voucher y, si se marcó la casilla, devuelve los puntos al socio.
@@ -641,7 +646,7 @@ function Voucher({ voucher, setVoucher }) {
         {errBase && <Aviso tipo="error">{errBase}</Aviso>}
         {v && (
           <div className={`voucher-adm ${est}`}>
-            <div className="pct">{v.porcentaje}%</div>
+            <div className={`pct${v.tipo === 'carga' ? ' monto' : ''}`}>{valorVoucher(v)}</div>
             {/* La foto ayuda a comprobar que el voucher lo usa su dueño */}
             {fotos[v.user_id] && (
               <Avatar foto={fotos[v.user_id]} inicial={inicialDe(v.socio?.nombre)} />
@@ -655,8 +660,15 @@ function Voucher({ voucher, setVoucher }) {
                 </small>
               )}
               <small>
-                Socio: <b>{v.socio?.nombre || '—'}</b> · {v.socio?.numero || ''} · DNI{' '}
-                {v.socio?.dni || ''}
+                {v.socio?.numero ? (
+                  <>
+                    Socio: <b>{v.socio.nombre || '—'}</b> · {v.socio.numero} · DNI {v.socio.dni}
+                  </>
+                ) : (
+                  <>
+                    Cliente: <b>{v.socio?.nombre || '—'}</b> (no es socio del club)
+                  </>
+                )}
               </small>
               <small>
                 {est === 'usado'
@@ -674,7 +686,11 @@ function Voucher({ voucher, setVoucher }) {
                   disabled={aplicando}
                   onClick={() => usar(v)}
                 >
-                  {aplicando ? 'Aplicando…' : 'Aplicar descuento'}
+                  {aplicando
+                    ? 'Aplicando…'
+                    : v.tipo === 'carga'
+                      ? 'Usar voucher de carga'
+                      : 'Aplicar descuento'}
                 </button>
               )}
               {est === 'vigente' && esAdmin && (

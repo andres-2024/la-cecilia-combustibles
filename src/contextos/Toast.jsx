@@ -4,6 +4,7 @@
  *   toast('Guardado.');                                   aviso simple
  *   toast({ titulo, texto });                             salió bien (con ✓)
  *   toast({ tipo: 'error', titulo, texto });              no se pudo
+ *   toast({ titulo, texto, accion: { texto: 'Ver', alTocar } });   con un botón (dura más)
  * Los textos para los clientes están en lib/mensajes.js.
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
@@ -26,7 +27,8 @@ export function ToastProvider({ children }) {
     setOn(true);
     clearTimeout(t.current);
     const largo = `${a.titulo || ''}${a.texto || ''}`.length;
-    t.current = setTimeout(() => setOn(false), Math.max(4500, largo * 80));
+    // Con botón, el aviso queda más tiempo para que se alcance a tocar.
+    t.current = setTimeout(() => setOn(false), Math.max(a.accion ? 9000 : 4500, largo * 80));
   }, []);
   // Al desmontar se cancela el temporizador pendiente.
   useEffect(() => () => clearTimeout(t.current), []);
@@ -68,6 +70,18 @@ export function ToastProvider({ children }) {
             {aviso.titulo && <b>{aviso.titulo} </b>}
             {aviso.texto}
           </span>
+        )}
+        {aviso?.accion && (
+          <button
+            type="button"
+            className="btn s t-acc"
+            onClick={() => {
+              setOn(false);
+              aviso.accion.alTocar();
+            }}
+          >
+            {aviso.accion.texto}
+          </button>
         )}
       </div>
     </ToastCtx.Provider>

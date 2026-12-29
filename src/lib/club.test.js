@@ -282,3 +282,28 @@ describe('puntos nuevos (festejo)', () => {
     expect(ver([lote(2, 12, { anulados: 12, restantes: 0 })], 1)).toBeNull();
   });
 });
+
+describe('compras en la web y vouchers de carga', () => {
+  it('la compra web se lee «Compra en la web · pedido N°…»', async () => {
+    const { textoConsumo } = await import('./club.js');
+    expect(textoConsumo({ origen: 'web', ticket: 'WEB-12', pedido_id: 12 }, [])).toBe(
+      'Compra en la web · pedido N° 12'
+    );
+    expect(
+      textoConsumo({ origen: 'personal', producto: 'super', ticket: '0001' }, [
+        { codigo: 'super', nombre: 'Nafta Súper' }
+      ])
+    ).toBe('Nafta Súper · ticket 0001');
+  });
+  it('un voucher de carga (comprado con dinero) no aparece como canje de puntos', async () => {
+    const { movimientos } = await import('./club.js');
+    const v = {
+      tipo: 'carga',
+      nombre: 'Voucher de carga $20.000',
+      codigo: 'X',
+      puntos: 0,
+      created_at: '2026-12-01T12:00:00Z'
+    };
+    expect(movimientos({ lotes: [], consumos: [], vouchers: [v], productos: [] })).toEqual([]);
+  });
+});

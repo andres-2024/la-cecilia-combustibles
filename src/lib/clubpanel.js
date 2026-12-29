@@ -17,7 +17,8 @@ export const SUBS_CLUB = [
 export const V_TIPO = {
   bienvenida: '🎁 Voucher de bienvenida del club',
   cumpleanos: '🎂 Regalo de cumpleaños',
-  aceite: '🛢️ Oferta de cambio de aceite: aplica en lubricantes y cambio de aceite'
+  aceite: '🛢️ Oferta de cambio de aceite: aplica en lubricantes y cambio de aceite',
+  carga: '⛽ Voucher de carga comprado en la web: vale ese monto en combustible'
 };
 /** Estado del voucher → [clase de CSS, texto]. */
 export const ETIQUETA_VOUCHER = {

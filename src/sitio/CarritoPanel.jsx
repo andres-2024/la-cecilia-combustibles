@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import Aviso from '../componentes/Aviso.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useCarrito } from '../contextos/Carrito.jsx';
+import { useCompras } from '../contextos/Compras.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { useUI } from '../contextos/UI.jsx';
@@ -19,14 +20,8 @@ import { money } from '../lib/utils.js';
 export default function CarritoPanel() {
   const { user, abrirLogin } = useAuth();
   const carrito = useCarrito();
-  const {
-    panel,
-    abrirPanel,
-    cerrarPanel,
-    msgCarrito: msg,
-    setMsgCarrito: setMsg,
-    abrirComprobante
-  } = useUI();
+  const { panel, abrirPanel, cerrarPanel, msgCarrito: msg, setMsgCarrito: setMsg } = useUI();
+  const { mostrarGracias, recargar } = useCompras();
   const confirmar = useConfirmar();
   const toast = useToast();
   const [enviando, setEnviando] = useState(false);
@@ -56,17 +51,27 @@ export default function CarritoPanel() {
     toast(LISTO.quitarDelCarrito(p.nombre));
   };
 
-  // Finaliza el pedido: revisa que haya productos y sesión, lo envía y muestra el número.
+  // Lo comprado, para mostrarlo en «¡Gracias por tu compra!» (el carrito se vacía al terminar).
+  const resumen = () =>
+    carrito.items.map(({ p, q }) => ({
+      nombre: p.nombre,
+      cantidad: q,
+      precio: p.precio,
+      voucher_monto: p.voucher_monto ?? null
+    }));
+
+  // Finaliza el pedido: revisa que haya productos y sesión, lo envía y abre la pantalla de
+  // agradecimiento, que lleva a pagar.
   const finalizar = async () => {
     const items = carrito.items.map(({ id, q }) => ({ producto_id: Number(id), cantidad: q }));
     if (!items.length) return setMsg({ tipo: 'empty', texto: 'Agrega al menos un producto.' });
     if ((!sb || user) && !(await confirmar(PREGUNTA.pedido(carrito.items, carrito.total)))) return;
     if (!sb) {
+      const comprado = resumen();
       carrito.vaciar();
-      return setMsg({
-        tipo: 'ok',
-        texto: 'Pedido recibido (modo demo). Lo retiras en el local y pagas allí.'
-      });
+      setMsg(null);
+      cerrarPanel();
+      return mostrarGracias({ id: null, total: carrito.total, items: comprado });
     }
     if (!user) {
       setMsg({ tipo: 'empty', texto: 'Ingresa a tu cuenta para finalizar el pedido.' });
@@ -76,30 +81,12 @@ export default function CarritoPanel() {
     const { data, error } = await sb.rpc('crear_pedido', { p_items: items });
     setEnviando(false);
     if (error) return setMsg({ tipo: 'error', texto: traducirError(error) });
+    const comprado = resumen();
     carrito.vaciar();
-    toast(LISTO.pedido(data.id));
-    setMsg({
-      tipo: 'ok',
-      texto: (
-        <>
-          Pedido <b>N° {data.id}</b> registrado por <b>{money(data.total)}</b>. Retíralo en el
-          local. Si ya pagaste por transferencia, envía el comprobante:{' '}
-          <button
-            type="button"
-            className="btn p"
-            style={{ marginTop: 8 }}
-            data-comp={data.id}
-            data-monto={data.total}
-            onClick={() => {
-              cerrarPanel();
-              abrirComprobante(data.id, data.total);
-            }}
-          >
-            Enviar comprobante
-          </button>
-        </>
-      )
-    });
+    setMsg(null);
+    cerrarPanel();
+    mostrarGracias({ ...data, total: Number(data.total), items: comprado });
+    recargar().catch(e => console.warn('[Compras]', e?.message || e));
   };
 
   return (
