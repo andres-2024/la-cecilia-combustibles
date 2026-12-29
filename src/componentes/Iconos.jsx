@@ -227,3 +227,57 @@ export const IconoEquis = () => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Icono>
 );
+
+// Menú lateral del panel (el tamaño lo pone el CSS del menú)
+export const IconoInicio = () => (
+  <Icono {...G}>
+    <path d="M3 11.5 12 4l9 7.5" />
+    <path d="M5.5 10v10h4.5v-6h4v6h4.5V10" />
+  </Icono>
+);
+export const IconoMostrador = () => (
+  <Icono {...G}>
+    <path d="M4 10h16l-1 10H5Z" />
+    <path d="M8 10V5h8v5M10 7h4M9 14h6" />
+  </Icono>
+);
+export const IconoPaquete = () => (
+  <Icono {...G}>
+    <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z" />
+    <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
+  </Icono>
+);
+export const IconoMundo = () => (
+  <Icono {...G}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+  </Icono>
+);
+export const IconoAjustes = () => (
+  <Icono {...G}>
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" />
+  </Icono>
+);
+export const IconoFlecha = () => (
+  <Icono>
+    <path d="m9 6 6 6-6 6" />
+  </Icono>
+);
+export const IconoMenu = () => (
+  <Icono tam={22}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Icono>
+);
+export const IconoAchicar = () => (
+  <Icono>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M9 4v16M16 10l-2 2 2 2" />
+  </Icono>
+);
+export const IconoLupa = () => (
+  <Icono>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-4-4" />
+  </Icono>
+);

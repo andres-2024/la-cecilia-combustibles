@@ -45,10 +45,13 @@ import { useCarga } from './useCarga.js';
 /**
  * La Cecilia Club (panel): cargar consumo, validar voucher, tickets a revisar, socios, consumos,
  * control por persona y reglas. Los permisos reales los valida la base de datos en cada función.
+ * La parte que se ve la elige el menú lateral (prop "sub"); "irSub" cambia de parte desde
+ * adentro (ej.: elegir un socio lleva a «Cargar puntos»). Sin esas props, usa pestañas propias.
  */
-export default function VistaClub() {
+export default function VistaClub({ sub: subMenu, irSub }) {
   const { puede, esStaff } = usePanel();
-  const [sub, setSub] = useState('cargar');
+  const [subPropio, setSub] = useState('cargar');
+  const sub = subMenu || subPropio;
   const [version, setVersion] = useState(0);
   const [socio, setSocio] = useState(null); // socio elegido para cargarle un consumo
   const [voucher, setVoucher] = useState(null); // último voucher consultado
@@ -93,31 +96,33 @@ export default function VistaClub() {
     );
   const actual = subValida(puede, sub);
   // Cambia de pestaña.
-  const ir = id => setSub(id);
+  const ir = id => (irSub ? irSub(id) : setSub(id));
   return (
     <>
       <div className="toolbar">
         <h2 style={{ margin: 0 }}>La Cecilia Club</h2>
       </div>
-      <div className="tabs sub-tabs" role="toolbar" aria-label="Secciones del club">
-        {subsVisibles(puede).map(([id, t]) => (
-          <button
-            type="button"
-            key={id}
-            data-csub={id}
-            aria-pressed={actual === id}
-            onClick={() => ir(id)}
-          >
-            {t}
-            {id === 'tickets' && d?.pendientes ? (
-              <>
-                {' '}
-                <span className="badge">{d.pendientes}</span>
-              </>
-            ) : null}
-          </button>
-        ))}
-      </div>
+      {!subMenu && (
+        <div className="tabs sub-tabs" role="toolbar" aria-label="Secciones del club">
+          {subsVisibles(puede).map(([id, t]) => (
+            <button
+              type="button"
+              key={id}
+              data-csub={id}
+              aria-pressed={actual === id}
+              onClick={() => ir(id)}
+            >
+              {t}
+              {id === 'tickets' && d?.pendientes ? (
+                <>
+                  {' '}
+                  <span className="badge">{d.pendientes}</span>
+                </>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      )}
       <EstadoVista {...carga} />
       <div id="clubAdm">
         {d && actual === 'cargar' && (

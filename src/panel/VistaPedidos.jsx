@@ -14,7 +14,6 @@ import { fecha, money } from '../lib/utils.js';
 import { BotonBorrar, Cliente, SelectorEstado, celdaAcc, useBorrar } from './comunes.jsx';
 import ListaFiltrada from './ListaFiltrada.jsx';
 import { useCarga } from './useCarga.js';
-import BotonDatosPago from './DatosPago.jsx';
 import { esVoucherDeCarga, vouchersDelPedido } from '../lib/compras.js';
 
 /** Vista de la pestaña "Pedidos". */
@@ -120,7 +119,6 @@ export default function VistaPedidos() {
       carga={carga}
       cabeceras={['N°', 'Fecha', 'Cliente', 'Detalle', 'Total', 'Estado', ...(esAdmin ? [''] : [])]}
       filas={filas}
-      extra={esAdmin ? <div className="toolbar-extra">{<BotonDatosPago />}</div> : null}
     />
   );
 }

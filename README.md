@@ -80,7 +80,7 @@ src/
   componentes/  Dialogo, Campo, Tooltip, Aviso, Iconos, Qr
   contextos/    Toast, Confirmar, Auth, Catalogo, Club, Perfil, Carrito, UI (sitio) y Panel (usuario y rol del panel)
   sitio/        pantallas del sitio público
-  panel/        pantallas del panel de gestión (una vista por sección)
+  panel/        pantallas del panel de gestión (una vista por sección) y su menú lateral (MenuLateral.jsx)
 supabase/       esquema, migraciones SQL y Edge Function
 .github/workflows/pages.yml   publicación automática
 ```
@@ -94,7 +94,7 @@ Cada archivo empieza con un comentario que dice qué hace y cómo funciona, y ca
 3. `src/contextos/Carrito.jsx`: cómo se comparten datos entre pantallas.
 4. `src/hooks/useFormulario.js`, `src/componentes/Campo.jsx` y `src/sitio/DialogoNuevaClave.jsx`: cómo funcionan todos los formularios.
 5. `src/lib/club.js` y `club.test.js`: lógica sin pantalla, con sus pruebas (las pruebas son ejemplos de uso).
-6. `src/panel/PanelApp.jsx` → `src/panel/VistaPedidos.jsx`: cómo está hecha cada sección del panel.
+6. `src/lib/menu.js` (grupos del menú del panel) → `src/panel/PanelApp.jsx` → `src/panel/VistaPedidos.jsx`: cómo está hecha cada sección del panel.
 
 **Recorrido de un dato** (ejemplo, finalizar un pedido): el botón de `CarritoPanel.jsx` llama a `sb.rpc('crear_pedido')` → la función
 `crear_pedido` de `supabase/schema.sql` revisa los datos, pone los precios y guarda → la pantalla muestra el número o, si algo falló,

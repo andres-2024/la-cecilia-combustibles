@@ -52,8 +52,10 @@ function Variacion({ antes, despues }) {
 const sinMigracion = e => /precio_|schema cache|does not exist/i.test(e?.message || '');
 
 /** Precios: revisar (alertas y pedidos de cambio), solicitudes e historial. Los permisos reales los valida la base (07_vendedor.sql). */
-export default function VistaPrecios() {
-  const [sub, setSub] = useState('revisar');
+export default function VistaPrecios({ sub: subMenu }) {
+  // La parte la elige el menú lateral; sin menú, se usan las pestañas propias.
+  const [subPropio, setSub] = useState('revisar');
+  const sub = subMenu || subPropio;
   const [version, setVersion] = useState(0);
   // Sumar 1 a "version" hace que todas las consultas que dependen de ella se repitan.
   const recargar = () => setVersion(v => v + 1);
@@ -97,25 +99,27 @@ export default function VistaPrecios() {
       <div className="toolbar">
         <h2 style={{ margin: 0 }}>Precios</h2>
       </div>
-      <div className="tabs sub-tabs" role="toolbar" aria-label="Secciones de precios">
-        {SUBS.map(([id, t]) => (
-          <button
-            type="button"
-            key={id}
-            data-psub={id}
-            aria-pressed={sub === id}
-            onClick={() => setSub(id)}
-          >
-            {t}
-            {id === 'solicitudes' && d?.nPend ? (
-              <>
-                {' '}
-                <span className="badge">{d.nPend}</span>
-              </>
-            ) : null}
-          </button>
-        ))}
-      </div>
+      {!subMenu && (
+        <div className="tabs sub-tabs" role="toolbar" aria-label="Secciones de precios">
+          {SUBS.map(([id, t]) => (
+            <button
+              type="button"
+              key={id}
+              data-psub={id}
+              aria-pressed={sub === id}
+              onClick={() => setSub(id)}
+            >
+              {t}
+              {id === 'solicitudes' && d?.nPend ? (
+                <>
+                  {' '}
+                  <span className="badge">{d.nPend}</span>
+                </>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      )}
       <EstadoVista {...carga} />
       <div id="preBox">
         {d && sub === 'revisar' && <Revisar datos={d} alCambiar={recargar} />}

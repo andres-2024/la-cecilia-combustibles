@@ -100,8 +100,10 @@ function useCargaCamp(sub, cargar, deps) {
 }
 
 /** Campañas: resumen, cumpleaños, cumpleaños familiares y cambio de aceite. Los permisos los valida la base. */
-export default function VistaCampanas() {
-  const [sub, setSub] = useState('resumen');
+export default function VistaCampanas({ sub: subMenu }) {
+  // La parte la elige el menú lateral; sin menú, se usan las pestañas propias.
+  const [subPropio, setSub] = useState('resumen');
+  const sub = subMenu || subPropio;
   const [mes, setMes] = useState(() => Number(hoyAR().slice(5, 7)));
   const [famDias, setFamDias] = useState(30);
   const [aceite, setAceite] = useState({ estado: 'toca', tipo: '', combustible: '' });
@@ -116,19 +118,21 @@ export default function VistaCampanas() {
       <div className="toolbar">
         <h2 style={{ margin: 0 }}>Campañas</h2>
       </div>
-      <div className="tabs sub-tabs" role="toolbar" aria-label="Secciones de campañas">
-        {SUBS_CAMP.map(([id, t]) => (
-          <button
-            type="button"
-            key={id}
-            data-camp={id}
-            aria-pressed={sub === id}
-            onClick={() => setSub(id)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
+      {!subMenu && (
+        <div className="tabs sub-tabs" role="toolbar" aria-label="Secciones de campañas">
+          {SUBS_CAMP.map(([id, t]) => (
+            <button
+              type="button"
+              key={id}
+              data-camp={id}
+              aria-pressed={sub === id}
+              onClick={() => setSub(id)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      )}
       <EstadoVista {...cfg} />
       <div id="campBox">
         {cfg.estado === 'ok' && (

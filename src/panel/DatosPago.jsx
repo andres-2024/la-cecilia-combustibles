@@ -1,11 +1,11 @@
 /*
- * DATOS PARA PAGAR POR TRANSFERENCIA (alias, CBU, titular y banco). Los ve el cliente en
+ * DATOS PARA PAGAR POR TRANSFERENCIA (alias, CBU, titular y banco). Sección «Ventas › Datos de
+ * pago» del panel. Los ve el cliente en
  * «¡Gracias por tu compra!» y en «Mis pedidos». Solo el super admin los cambia (tabla
  * tienda_config, migración 20).
  */
 import { useEffect, useState } from 'react';
 import Aviso from '../componentes/Aviso.jsx';
-import Dialogo, { CabeceraDialogo } from '../componentes/Dialogo.jsx';
 import { useToast } from '../contextos/Toast.jsx';
 import { traducirError } from '../lib/errores.js';
 import { sb } from '../lib/supabase.js';
@@ -23,23 +23,21 @@ export function validarDatosPago(d) {
   return e;
 }
 
-/** Botón «Datos de pago» y su ventana. */
-export default function BotonDatosPago() {
-  const [abierto, setAbierto] = useState(false);
+/** Sección «Ventas › Datos de pago» del panel (solo super admin). */
+export default function VistaDatosPago() {
   return (
     <>
-      <button type="button" className="btn" id="datosPagoBtn" onClick={() => setAbierto(true)}>
-        Datos de pago
-      </button>
-      <Dialogo id="dpD" aria-labelledby="dpT" abierto={abierto} onCerrar={() => setAbierto(false)}>
-        <CabeceraDialogo id="dpT">Datos para transferencias</CabeceraDialogo>
-        {abierto && <Formulario alGuardar={() => setAbierto(false)} />}
-      </Dialogo>
+      <div className="toolbar">
+        <h2 style={{ margin: 0 }}>Datos de pago</h2>
+      </div>
+      <div className="panel-form">
+        <Formulario />
+      </div>
     </>
   );
 }
 
-function Formulario({ alGuardar }) {
+function Formulario({ alGuardar = () => {} }) {
   const toast = useToast();
   const [d, setD] = useState(VACIO);
   const [estado, setEstado] = useState({ cargando: true, error: '' });
