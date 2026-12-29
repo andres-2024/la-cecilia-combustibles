@@ -91,11 +91,11 @@ function Gracias({ g }) {
             <b>{money(i.precio * i.cantidad)}</b>
           </li>
         ))}
-        <li className="gr-total">
-          <span>Total a pagar</span>
-          <b id="grTotal">{money(g.total)}</b>
-        </li>
       </ul>
+      <div className="total-caja">
+        <span>Total a pagar</span>
+        <b id="grTotal">{money(g.total)}</b>
+      </div>
 
       {festejo && g.puntos > 0 && disponible !== false && (
         <p className="gr-extra" id="grPuntos">

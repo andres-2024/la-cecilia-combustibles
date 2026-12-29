@@ -45,15 +45,15 @@ describe('mensajes', () => {
       'mayo de 2026'
     );
   });
-  it('el pedido muestra hasta 5 productos y el total', () => {
+  it('el pedido muestra hasta 5 productos y el total aparte (recuadro destacado)', () => {
     const items = Array.from({ length: 7 }, (_, i) => ({
       p: { nombre: `P${i}`, precio: 100 },
       q: 2
     }));
-    const { resumen } = PREGUNTA.pedido(items, 1400);
-    expect(resumen).toHaveLength(7);
+    const { resumen, total } = PREGUNTA.pedido(items, 1400);
+    expect(resumen).toHaveLength(6);
     expect(resumen[5][0]).toBe('Y 2 más');
-    expect(resumen[6]).toEqual(['Total', '$1.400']);
+    expect(total).toEqual(['Total a pagar', '$1.400']);
   });
   it('lo que borra algo se pide con tono de peligro (el foco va a Cancelar)', () => {
     for (const p of [

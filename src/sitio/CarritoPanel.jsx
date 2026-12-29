@@ -152,11 +152,9 @@ export default function CarritoPanel() {
           </div>
         )}
       </div>
-      <div className="row">
-        <b>Total</b>
-        <span className="price" id="tot">
-          {money(carrito.total)}
-        </span>
+      <div className="total-caja">
+        <span>Total</span>
+        <b id="tot">{money(carrito.total)}</b>
       </div>
       <button
         type="button"

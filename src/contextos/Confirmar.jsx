@@ -12,7 +12,8 @@ const ConfirmarCtx = createContext(async () => false);
  * Ventana de confirmación con el estilo del sitio (reemplaza confirm() y prompt() del navegador).
  *   const confirmar = useConfirmar();
  *   const ok = await confirmar({ titulo, texto, detalle (nodo React), aceptar, cancelar, tono: 'info' | 'peligro',
- *                                resumen: [[dato, valor]], imagen (dirección), alerta (texto),
+ *                                resumen: [[dato, valor]], total: [texto, valor] (recuadro destacado),
+ *                                imagen (dirección), alerta (texto),
  *                                motivo: { etiqueta, requerido, min, placeholder } });
  *   → true/false; si pide motivo, el texto escrito ('' si es opcional y quedó vacío) o null si se canceló.
  */
@@ -110,6 +111,13 @@ function ContenidoConfirmar({ op, tono, terminar }) {
             </div>
           ))}
         </dl>
+      )}
+      {/* El total va aparte, en un recuadro de otro tono, para encontrarlo de un vistazo */}
+      {op.total && (
+        <div className="total-caja" id="cfTotal">
+          <span>{op.total[0]}</span>
+          <b>{op.total[1]}</b>
+        </div>
       )}
       {op.alerta && <p className="cf-alerta">{op.alerta}</p>}
       {op.detalle && <div className="cf-det">{op.detalle}</div>}

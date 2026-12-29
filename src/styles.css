@@ -4016,6 +4016,73 @@ span.con-foto {
   font-size: 28px;
 }
 
+/* ---------- Panel → Datos de pago: contador del CBU ---------- */
+.cbu-cuenta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.cbu-num {
+  flex: none;
+  min-width: 30px;
+  padding: 2px 6px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cbu-cuenta.cbu-ok {
+  color: var(--ok-tx);
+}
+.cbu-cuenta.cbu-ok .cbu-num {
+  background: var(--ok-bg);
+  border-color: var(--acc);
+  color: var(--ok-tx);
+}
+.cbu-cuenta.cbu-sobra {
+  color: var(--bad-tx);
+}
+.cbu-cuenta.cbu-sobra .cbu-num {
+  background: var(--bad-bg);
+  border-color: var(--bad-tx);
+  color: var(--bad-tx);
+}
+.cbu-cuenta.cbu-revisar {
+  color: var(--warn-tx);
+}
+
+/* ---------- Total de la compra: recuadro destacado (confirmar pedido, carrito y agradecimiento) ---------- */
+.total-caja {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--acc);
+  border-radius: 14px;
+  background: var(--ok-bg);
+  color: var(--ok-tx);
+}
+.total-caja span {
+  font-size: 15px;
+  font-weight: 700;
+}
+.total-caja b {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
 /* ---------- Compras: «¡Gracias por tu compra!», «Mis pedidos» y vouchers de carga ---------- */
 /* Botón con forma de enlace (dentro de un texto) */
 .lnk {
@@ -4051,7 +4118,7 @@ dialog.gracias {
 }
 .gr-items {
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -4066,17 +4133,8 @@ dialog.gracias {
 .gr-items small {
   color: var(--mut);
 }
-.gr-items .gr-total {
-  margin-top: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  font-size: 17px;
-}
-.gr-total b {
-  color: var(--acc);
-}
 .gr-extra {
-  margin: 0 0 10px;
+  margin: 10px 0 0;
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--ok-bg-66);

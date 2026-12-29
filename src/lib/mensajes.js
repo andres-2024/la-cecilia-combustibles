@@ -138,9 +138,9 @@ export const PREGUNTA = {
     texto: 'Lo preparamos para que lo retires en el local.',
     resumen: [
       ...items.slice(0, 5).map(({ p, q }) => [`${q} × ${p.nombre}`, money(p.precio * q)]),
-      ...(items.length > 5 ? [[`Y ${items.length - 5} más`, '']] : []),
-      ['Total', money(total)]
+      ...(items.length > 5 ? [[`Y ${items.length - 5} más`, '']] : [])
     ],
+    total: ['Total a pagar', money(total)],
     aceptar: 'Sí, confirmar'
   }),
   comprobante: ({ monto, pedido, archivo }) => ({
