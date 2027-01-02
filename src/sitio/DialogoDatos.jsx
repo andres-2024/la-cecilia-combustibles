@@ -467,7 +467,8 @@ function Formulario({ sucio, subSucio, salirDeDatos }) {
             formatear={v => verCel(normalizarCel(v))}
           />
           <small className="ayuda" id="pfTelAy">
-            Sin el 0 ni el 15. Ejemplos: <b>351 555-1234</b> o <b>11 2345-6789</b>.
+            Sin el 0 ni el 15. Ejemplos: <b className="cod">351 555-1234</b> o{' '}
+            <b className="cod">11 2345-6789</b>.
           </small>
         </section>
 

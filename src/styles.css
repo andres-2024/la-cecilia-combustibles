@@ -253,23 +253,25 @@ header {
 }
 .dots {
   position: absolute;
-  bottom: 16px;
-  left: 28px;
+  bottom: 9px; /* 16 px del punto visible - 7 px del área extra para tocarlo */
+  left: 21px;
   display: flex;
-  gap: 8px;
 }
+/* Se ve un punto de 10 px, pero la zona que responde al dedo mide 24 × 24 px: el relleno (padding)
+   es transparente porque el fondo se pinta solo dentro del contenido (background-clip). */
 .dots button {
+  box-sizing: content-box;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
+  padding: 7px;
+  border-radius: 12px;
   border: 0;
   background: #ffffff40;
-  padding: 0;
+  background-clip: content-box;
 }
 .dots button[aria-current='true'] {
-  background: var(--g2);
+  background-color: var(--g2);
   width: 28px;
-  border-radius: 6px;
 }
 .nav {
   position: absolute;
@@ -366,6 +368,32 @@ section.s {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 16px;
+}
+/* Celulares: dos tarjetas por fila (como las tiendas grandes). Con una sola, cada tarjeta tenía un
+   recuadro del ícono de casi 270 px de alto y la lista se hacía eterna. */
+@media (max-width: 479px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .grid .thumb {
+    font-size: 48px;
+  }
+  .grid .card .b {
+    padding: 10px 10px 12px;
+  }
+  /* Precio arriba y el botón (o el selector − n +) abajo, a todo el ancho de la tarjeta */
+  .grid .card .row {
+    flex-wrap: wrap;
+  }
+  .grid .card .row > .btn,
+  .grid .card .row > .stepper {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .grid .card .stepper button {
+    flex: 1;
+  }
 }
 .card {
   background: var(--bg2);
@@ -491,7 +519,13 @@ form.f {
   width: 100%;
 }
 .f input[type='checkbox'] {
-  width: auto;
+  width: 18px;
+}
+/* Casillas un poco más grandes que las del navegador (13 px): más fáciles de tocar en el celular */
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--g1);
 }
 .f input[type='color'] {
   padding: 2px;
@@ -519,6 +553,12 @@ footer .wrap {
 }
 footer a {
   color: var(--acc);
+}
+/* Enlaces del pie más altos (24 px) para tocarlos con el dedo sin errarle */
+footer a,
+footer .link {
+  display: inline-block;
+  padding: 3px 0;
 }
 .wa {
   position: fixed;
@@ -622,6 +662,31 @@ dialog::backdrop {
 #cl {
   flex: 1;
   overflow: auto;
+}
+#buy {
+  width: 100%;
+  margin-top: 12px;
+}
+/* Celular acostado (poca altura): menos relleno para que la lista de productos tenga más lugar */
+@media (max-height: 480px) {
+  #drawer {
+    padding: 12px 16px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  #drawer .ci {
+    padding: 6px 0;
+  }
+  #drawer .total-caja {
+    margin-top: 8px;
+    padding: 8px 14px;
+  }
+  #drawer .total-caja b {
+    font-size: 20px;
+  }
+  #buy {
+    margin-top: 8px;
+  }
 }
 .ci {
   display: flex;
@@ -1060,7 +1125,8 @@ dialog.ancho {
 .link {
   background: none;
   border: 0;
-  padding: 0;
+  padding: 2px 0; /* llega a 24 px de alto: cómodo para el dedo */
+  min-height: 24px;
   color: var(--acc);
   font: inherit;
   font-size: 14px;
@@ -1280,7 +1346,7 @@ dialog.auth {
 }
 .tc-pie small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   color: #a7f3d0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1366,7 +1432,7 @@ dialog.auth {
   line-height: 1;
 }
 .regla-pts small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 .pct {
@@ -1519,7 +1585,7 @@ dialog.club-d .dlg-h {
 }
 .tc-qr small {
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12px;
 }
 .qr {
   background: #fff;
@@ -1720,6 +1786,7 @@ dialog.club-d .dlg-h {
 }
 .vch-club code {
   display: block;
+  white-space: nowrap;
   font-size: 15px;
   letter-spacing: 1px;
   color: var(--ok-tx);
@@ -2021,7 +2088,7 @@ dialog.voucher-d {
 }
 .rb-tag {
   align-self: flex-start;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2593,7 +2660,7 @@ dialog.datos-d .dlg-h {
 }
 .ok-chip {
   display: inline-block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ok-tx);
   background: var(--ok-bg);
@@ -2798,14 +2865,21 @@ dialog.cf::backdrop {
   gap: 14px;
 }
 .cf-res dt {
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--mut);
+  overflow-wrap: anywhere;
 }
+/* El valor (un precio, un DNI) no se achica: ocupa lo que necesita y el texto de la izquierda baja de
+   renglón. Si es muy largo (un correo) se limita al 62 % y recién ahí se parte. */
 .cf-res dd {
+  flex: 0 0 auto;
+  max-width: 62%;
   margin: 0;
   font-weight: 700;
   text-align: right;
   overflow-wrap: anywhere;
-  min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 .cf-img {
   display: block;
@@ -2924,7 +2998,7 @@ dialog.cf::backdrop {
 }
 .pf-falta {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--warn-tx);
   background: var(--warn-bg-66);
@@ -2935,7 +3009,7 @@ dialog.cf::backdrop {
 }
 .pf-opc {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--mut);
   border: 1px solid var(--line);
@@ -3209,9 +3283,35 @@ input.valido {
 .acts .btn {
   white-space: nowrap;
 }
+/* El nombre puede achicarse y bajar de renglón, pero nunca meterse debajo de los botones
+   (min-width: 0 deja que la caja sea más angosta que la palabra más larga). */
+.brand > div:last-child {
+  min-width: 0;
+}
+.brand b {
+  overflow-wrap: break-word;
+}
 @media (max-width: 900px) {
   .hd {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+/* Hasta 480 px (Pixel, iPhone, Galaxy) el botón del carrito muestra solo el ícono y la cantidad:
+   así entra el nombre «La Cecilia Combustibles». La palabra «Carrito» queda para lectores de pantalla. */
+@media (max-width: 480px) {
+  #cartBtn {
+    padding: 9px 12px;
+  }
+  #cartBtn .cart-txt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  #cartBtn .badge {
+    margin-left: 0;
   }
 }
 @media (max-width: 400px) {
@@ -3227,20 +3327,6 @@ input.valido {
   .logo {
     width: 42px;
     height: 42px;
-  }
-  #cartBtn {
-    padding: 9px 12px;
-  }
-  #cartBtn .cart-txt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  #cartBtn .badge {
-    margin-left: 0;
   }
 }
 @media (max-width: 600px) {
@@ -3275,6 +3361,9 @@ input.valido {
   padding: 0;
   display: grid;
   gap: 8px;
+  /* "Contenedor" para las consultas @container: la fila se acomoda según el ancho de la LISTA (que
+     cambia si el menú lateral está abierto o achicado), no según el ancho de la pantalla. */
+  container-type: inline-size;
 }
 .cli-fila {
   width: 100%;
@@ -3337,6 +3426,35 @@ input.valido {
 }
 .cli-ver {
   flex: none;
+}
+/* Fila con el tacho "Eliminar cliente" al costado (solo super admin) */
+.cli-li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cli-li .cli-fila {
+  flex: 1;
+  min-width: 0;
+}
+.cli-borrar,
+.cli-borrar-no {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.cli-borrar {
+  color: var(--mut);
+}
+.cli-borrar:hover:not(:disabled),
+.cli-borrar:focus-visible {
+  color: var(--bad-tx);
+  border-color: currentColor;
+  background: #f8717122;
+}
+.cli-borrar[aria-busy] {
+  opacity: 0.5;
+  cursor: progress;
 }
 dialog.ficha-d {
   max-width: 780px;
@@ -3666,10 +3784,55 @@ dialog.prod-d {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0; /* en la grilla de la lista, la fila nunca se estira más que la pantalla */
 }
+/* La miniatura queda fija a la izquierda (posición absoluta) y lo demás (nombre, etiquetas, precio)
+   baja de renglón cuando no entra, siempre alineado con el nombre. */
 .pr-li .cli-fila {
   flex: 1;
   min-width: 0;
+  position: relative;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  min-height: 66px;
+  padding-left: 68px; /* 12 de margen + 44 de la miniatura + 12 de separación */
+}
+.pr-li .cli-fila > .pr-mini {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+}
+.pr-li .cli-nom {
+  flex: 1 1 220px;
+}
+/* Nombre en hasta 2 renglones (antes 1 con «…»: «Voucher carga $20.0…» no se distinguía del de $50.000) */
+.pr-li .cli-nom b {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+/* Lista angosta (celular, o menú lateral abierto en una tablet): el nombre usa todo el ancho y abajo
+   van el precio y las etiquetas; el ícono de la ficha queda al final, a la derecha. */
+@container (max-width: 680px) {
+  .pr-li .cli-nom {
+    flex-basis: 100%;
+  }
+  .pr-li .pr-precio {
+    order: 1;
+  }
+  .pr-li .pr-chip {
+    order: 2;
+  }
+  .pr-li .cli-ver {
+    order: 3;
+  }
+}
+/* Si el ícono de la ficha baja solo a otro renglón, queda a la derecha (en el mismo renglón no cambia
+   nada: el nombre ya ocupa el espacio libre) */
+.pr-li .cli-ver {
+  margin-left: auto;
 }
 .pr-li > .ico {
   flex: none;
@@ -3782,20 +3945,6 @@ dialog.prod-d {
   opacity: 0.8;
 }
 @media (max-width: 600px) {
-  .pr-li .cli-fila {
-    flex-wrap: wrap;
-    row-gap: 4px;
-  }
-  .pr-li .cli-nom {
-    flex: 1 1 calc(100% - 110px);
-  }
-  .pr-li .pr-chip {
-    order: 5;
-  }
-  .pr-li .pr-precio {
-    order: 4;
-    margin-left: 56px;
-  }
   .pf-cab {
     flex-direction: column;
     align-items: flex-start;
@@ -5039,7 +5188,10 @@ dialog.datos-d .pf-pie {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  width: 112px;
+  /* Ancho mínimo parejo; si el nombre es largo («Refrigerantes») la tarjeta crece en vez de cortarlo */
+  width: auto;
+  min-width: 112px;
+  max-width: 168px;
   min-height: 98px;
   padding: 12px 8px 10px;
   border-radius: 16px;
@@ -5053,7 +5205,8 @@ dialog.datos-d .pf-pie {
   font-size: 13.5px;
   font-weight: 700;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  /* Baja de renglón entre palabras; solo corta una palabra si no entra ni en el ancho máximo */
+  overflow-wrap: break-word;
 }
 .cat-tile .chip-n {
   margin: 2px 0 0;
@@ -5121,7 +5274,7 @@ dialog.datos-d .pf-pie {
   background: var(--bg3);
   border: 1px solid var(--line);
   color: var(--mut);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 700;
   display: grid;
@@ -5200,7 +5353,8 @@ dialog.datos-d .pf-pie {
 }
 @media (max-width: 640px) {
   .cat-tile {
-    width: 92px;
+    min-width: 92px;
+    max-width: 150px;
     min-height: 90px;
   }
   .cat-ico {
@@ -5363,7 +5517,7 @@ main.panel-acceso {
 /* ---------- Marca y presentación visibles al público ---------- */
 .card-marca {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -5381,7 +5535,7 @@ main.panel-acceso {
   gap: 0;
 }
 .pd-datos dt {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--mut);
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -5481,7 +5635,7 @@ main.panel-acceso {
 }
 .res-txt small {
   color: var(--acc);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.4px;
   text-transform: uppercase;
@@ -6147,7 +6301,7 @@ dialog.fiesta::backdrop {
   border-radius: 99px;
   background: var(--g1);
   color: #032015;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -6155,4 +6309,18 @@ dialog.fiesta::backdrop {
   .fi-estrella {
     animation: none;
   }
+}
+
+/* ---------- Códigos y teléfonos: nunca se cortan en el guion ---------- */
+/* «LCC-000001», «LC-2026-000001», «WEB-120», «351 555-1234»: partidos en dos renglones
+   («LCC-» arriba y «000001» abajo) confunden al leerlos o dictarlos. */
+.cod {
+  white-space: nowrap;
+}
+/* Dentro de un texto largo (SinCortarCodigos.jsx): el código baja ENTERO al renglón siguiente. Es una
+   caja en línea (inline-block) de como mucho el ancho disponible: solo si no entra ni en un renglón
+   completo se parte, así nunca desborda una caja angosta como el historial del club en 320 px. */
+.cod-txt {
+  display: inline-block;
+  max-width: 100%;
 }

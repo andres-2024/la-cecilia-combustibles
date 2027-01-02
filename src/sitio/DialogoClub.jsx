@@ -12,6 +12,7 @@ import Aviso from '../componentes/Aviso.jsx';
 import Campo from '../componentes/Campo.jsx';
 import Dialogo, { CabeceraDialogo } from '../componentes/Dialogo.jsx';
 import Qr from '../componentes/Qr.jsx';
+import SinCortarCodigos from '../componentes/SinCortarCodigos.jsx';
 import { useAuth } from '../contextos/Auth.jsx';
 import { useClub } from '../contextos/Club.jsx';
 import { useConfirmar } from '../contextos/Confirmar.jsx';
@@ -745,7 +746,7 @@ function TabHistorial({ F, cambiar }) {
               </span>
               <div>
                 <b>
-                  {m.texto}
+                  <SinCortarCodigos texto={m.texto} />
                   {novedad > 0 && m.tipo === 'suma' && m.lote > novedad && (
                     <span className="mov-nuevo">Nuevo</span>
                   )}

@@ -110,9 +110,13 @@ export default function DialogoCuenta() {
             </span>
             <b>Mi Club</b>
             <small id="accClub">
-              {socio
-                ? `${nf(saldo)} puntos · ${socio.numero}`
-                : `Súmate y gana ${nf(cfg?.puntos_bienvenida ?? 10)} puntos`}
+              {socio ? (
+                <>
+                  {nf(saldo)} puntos · <span className="cod">{socio.numero}</span>
+                </>
+              ) : (
+                `Súmate y gana ${nf(cfg?.puntos_bienvenida ?? 10)} puntos`
+              )}
             </small>
           </button>
         )}

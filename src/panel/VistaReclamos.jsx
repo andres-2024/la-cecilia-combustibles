@@ -137,12 +137,12 @@ export default function VistaReclamos() {
   const filas = (carga.data?.filas || []).map(r => ({
     key: r.id,
     celdas: [
-      r.numero || '—',
+      r.numero ? <span className="cod">{r.numero}</span> : '—',
       fecha(r.created_at),
       `${r.nombre} ${r.apellido || ''}`.trim(),
       r.telefono || r.email ? (
         <>
-          {r.telefono && <>📞 {r.telefono}</>}
+          {r.telefono && <span className="cod">📞 {r.telefono}</span>}
           {r.telefono && r.email && <br />}
           {r.email && <>✉️ {r.email}</>}
         </>

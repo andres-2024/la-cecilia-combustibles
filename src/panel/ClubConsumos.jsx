@@ -84,10 +84,10 @@ export function ConsumosClub({ productos, fil: F, setFil, version, alCambiar }) 
         <>
           {s.nombre}
           <br />
-          <span className="muted">{s.numero}</span>
+          <span className="muted cod">{s.numero}</span>
         </>,
         nombreProducto(productos, c.producto),
-        c.ticket,
+        c.ticket && <span className="cod">{c.ticket}</span>,
         money(c.monto),
         nf(c.puntos),
         <>

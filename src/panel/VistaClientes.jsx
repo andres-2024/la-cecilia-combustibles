@@ -1,22 +1,31 @@
 /*
  * CLIENTES: lista con buscador y filtros. Al tocar un cliente se abre FichaCliente.jsx.
+ * El super admin ve además un tacho para eliminar clientes (pregunta antes y avisa al terminar).
  */
 import { useEffect, useRef, useState } from 'react';
 import Avatar from '../componentes/Avatar.jsx';
 import Dialogo from '../componentes/Dialogo.jsx';
-import { IconoFicha } from '../componentes/Iconos.jsx';
+import { IconoBorrar, IconoFicha } from '../componentes/Iconos.jsx';
+import { useConfirmar } from '../contextos/Confirmar.jsx';
+import { usePanel } from '../contextos/Panel.jsx';
+import { useToast } from '../contextos/Toast.jsx';
 import { useFotos } from '../hooks/useFotos.js';
 import {
   ENCABEZADOS_CSV_CLIENTES,
   FILTROS_CLIENTE,
   agruparFamilia,
   faltaMigracionClientes,
+  faltaMigracionEliminar,
   filaCSVCliente,
   filtrarClientes,
   incompleto,
   inicial,
-  nomCompleto
+  nomCompleto,
+  resumenEliminar,
+  sePuedeEliminar
 } from '../lib/clientes.js';
+import { traducirError } from '../lib/errores.js';
+import { FALLO, LISTO, PREGUNTA } from '../lib/mensajes.js';
 import { exportarCSV } from '../lib/panel.js';
 import { sb } from '../lib/supabase.js';
 import { ROLES, nf } from '../lib/utils.js';
@@ -32,6 +41,10 @@ export default function VistaClientes() {
   const [ficha, setFicha] = useState(null); // null (cerrada) | { lista, i = posición }
   // Botón desde el que se abrió la ficha, para devolverle el foco al cerrarla.
   const ultimoFoco = useRef(null);
+  const { esAdmin, user } = usePanel();
+  const confirmar = useConfirmar();
+  const toast = useToast();
+  const [borrando, setBorrando] = useState(null); // id del cliente que se está eliminando
 
   // La búsqueda se hace en la base, un instante después de dejar de escribir.
   useEffect(() => {
@@ -68,6 +81,34 @@ export default function VistaClientes() {
       </>
     );
   const lista = d ? filtrarClientes(d.filas, filtro) : [];
+
+  // ELIMINAR: pregunta, borra en la base (con todo lo del cliente), quita sus archivos y avisa.
+  const eliminar = async (c, boton) => {
+    const nombre = nomCompleto(c);
+    if (!(await confirmar(PREGUNTA.eliminarCliente(nombre, resumenEliminar(c))))) {
+      boton?.focus?.();
+      return;
+    }
+    setBorrando(c.user_id);
+    const { error } = await sb.rpc('eliminar_cliente', { p_id: c.user_id });
+    if (error) {
+      setBorrando(null);
+      boton?.focus?.();
+      return toast(
+        FALLO(
+          faltaMigracionEliminar(error)
+            ? 'Para eliminar clientes, ejecuta supabase/21_eliminar_cliente.sql en el SQL Editor de Supabase.'
+            : traducirError(error)
+        )
+      );
+    }
+    await quitarArchivos(c.user_id);
+    await carga.recargar();
+    setBorrando(null);
+    toast(LISTO.eliminarCliente(nombre));
+    // El foco va al buscador (el botón del cliente ya no existe).
+    document.querySelector('#cliF input')?.focus();
+  };
 
   return (
     <>
@@ -134,7 +175,7 @@ export default function VistaClientes() {
           {lista.length ? (
             <ul className="cli-lista">
               {lista.map((c, i) => (
-                <li key={c.user_id}>
+                <li key={c.user_id} className="cli-li">
                   <button
                     type="button"
                     className="cli-fila"
@@ -153,7 +194,7 @@ export default function VistaClientes() {
                       <small>
                         {c.numero ? (
                           <>
-                            <span className="cli-num">{c.numero}</span> · {nf(c.saldo)} pts
+                            <span className="cli-num cod">{c.numero}</span> · {nf(c.saldo)} pts
                           </>
                         ) : (
                           'Sin club'
@@ -174,6 +215,23 @@ export default function VistaClientes() {
                       <IconoFicha />
                     </span>
                   </button>
+                  {esAdmin &&
+                    (sePuedeEliminar(c, esAdmin, user?.id) ? (
+                      <button
+                        type="button"
+                        className="ico cli-borrar"
+                        data-tip="Eliminar cliente"
+                        aria-label={`Eliminar a ${nomCompleto(c)}`}
+                        disabled={borrando !== null}
+                        aria-busy={borrando === c.user_id || undefined}
+                        onClick={e => eliminar(c, e.currentTarget)}
+                      >
+                        <IconoBorrar />
+                      </button>
+                    ) : (
+                      // Personal (o uno mismo): no se elimina desde aquí; el espacio mantiene la columna.
+                      <span className="cli-borrar-no" aria-hidden="true" />
+                    ))}
                 </li>
               ))}
             </ul>
@@ -207,4 +265,18 @@ export default function VistaClientes() {
       </Dialogo>
     </>
   );
+}
+
+// Borra la foto de perfil, los tickets del club y los comprobantes del cliente eliminado.
+// Si algo falla no se avisa: los datos ya se borraron y un archivo suelto no molesta a nadie.
+async function quitarArchivos(id) {
+  for (const bucket of ['avatares', 'club-tickets', 'comprobantes']) {
+    try {
+      const { data } = await sb.storage.from(bucket).list(id, { limit: 1000 });
+      const rutas = (data || []).filter(f => f.name).map(f => `${id}/${f.name}`);
+      if (rutas.length) await sb.storage.from(bucket).remove(rutas);
+    } catch {
+      // se ignora (ver arriba)
+    }
+  }
 }

@@ -2828,3 +2828,37 @@ begin
 end $$;
 
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- 26. Eliminar clientes desde el panel (migración 21): solo el super admin, solo rol «cliente»
+-- =====================================================================
+-- 1) EL SUPER ADMIN PUEDE QUITAR LA FOTO DE PERFIL DE UN CLIENTE (al eliminarlo).
+drop policy if exists avatares_quitar_admin on storage.objects;
+create policy avatares_quitar_admin on storage.objects for delete to authenticated
+  using (bucket_id = 'avatares' and public.es_admin());
+
+-- 2) ELIMINAR UN CLIENTE. Devuelve el nombre, para el aviso de "eliminado".
+--    Al borrar la cuenta (auth.users), la base borra en cadena todo lo que depende de ella.
+create or replace function public.eliminar_cliente(p_id uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare v_rol text; v_nombre text;
+begin
+  if not public.es_admin() then
+    raise exception 'Solo el super admin puede eliminar clientes.';
+  end if;
+  if p_id is null then raise exception 'Falta indicar qué cliente eliminar.'; end if;
+  if p_id = auth.uid() then raise exception 'No puedes eliminar tu propia cuenta.'; end if;
+  select rol, nombre into v_rol, v_nombre from public.profiles where id = p_id;
+  if not found then
+    raise exception 'Ese cliente ya no existe: puede que otra persona lo haya eliminado.';
+  end if;
+  if v_rol <> 'cliente' then
+    raise exception 'Solo se pueden eliminar clientes. Primero pásalo a «Cliente» en Ajustes → Usuarios.';
+  end if;
+  delete from auth.users where id = p_id;
+  return v_nombre;
+end $$;
+revoke execute on function public.eliminar_cliente(uuid) from public, anon;
+grant execute on function public.eliminar_cliente(uuid) to authenticated;
+
+notify pgrst, 'reload schema';

@@ -1,6 +1,6 @@
 // Lógica pura de la pestaña "Clientes" del panel: filtros, resúmenes y filas del CSV. Sin React ni Supabase.
 import { COMBUSTIBLES, MESES, TIPOS_VEH } from './perfil.js';
-import { ROLES, fecha, inicialDe } from './utils.js';
+import { ROLES, fecha, inicialDe, nf } from './utils.js';
 
 /** Opciones del filtro "Mostrar": [valor, texto]. */
 export const FILTROS_CLIENTE = [
@@ -111,6 +111,22 @@ export const filaCSVCliente = (c, familia = {}) => [
   c.pedidos,
   fecha(c.alta)
 ];
+
+/** ¿Se puede eliminar esta cuenta? Solo el super admin, solo clientes y nunca la propia. */
+export const sePuedeEliminar = (c, esAdmin, miId) =>
+  !!esAdmin && c?.rol === 'cliente' && !!c.user_id && c.user_id !== miId;
+
+/** Datos que se muestran en la pregunta "¿Eliminar a…?", para confirmar que es la persona correcta. */
+export const resumenEliminar = c => [
+  ['Correo', c.email || 'Sin correo'],
+  ['Club', c.numero ? `${c.numero} · ${nf(c.saldo)} pts` : 'No es socio'],
+  ['DNI', c.dni || 'Sin completar'],
+  ['Pedidos', c.pedidos ? nf(c.pedidos) : 'Ninguno']
+];
+
+/** ¿El error es porque falta ejecutar 21_eliminar_cliente.sql? */
+export const faltaMigracionEliminar = e =>
+  /eliminar_cliente|schema cache|could not find the function/i.test(e?.message || '');
 
 /** ¿El error es porque falta ejecutar 09_clientes.sql? */
 export const faltaMigracionClientes = e =>

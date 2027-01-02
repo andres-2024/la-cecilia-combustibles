@@ -153,7 +153,7 @@ const Contacto = ({ f }) => (
   <>
     {f.telefono && (
       <>
-        {verCel(f.telefono)}
+        <span className="cod">{verCel(f.telefono)}</span>
         {f.acepta_whatsapp && (
           <>
             {' '}
@@ -420,7 +420,7 @@ function Cumple({ cfg, mes, setMes }) {
       <>
         {f.nombre || '—'}
         <br />
-        <span className="muted">{f.numero || 'Sin club'}</span>
+        <span className="muted cod">{f.numero || 'Sin club'}</span>
       </>,
       `${f.cumple} años`,
       <Contacto f={f} />,
@@ -554,7 +554,7 @@ function Familia({ dias, setDias }) {
         <>
           {nombreCompleto(f) || '—'}
           <br />
-          <span className="muted">{f.numero || 'Sin club'}</span>
+          <span className="muted cod">{f.numero || 'Sin club'}</span>
         </>,
         <Contacto f={f} />,
         celdaAcc(
@@ -661,7 +661,7 @@ function Aceite({ cfg, F, setF }) {
         <>
           {f.nombre || '—'}
           <br />
-          <span className="muted">{f.numero || 'Sin club'}</span>
+          <span className="muted cod">{f.numero || 'Sin club'}</span>
         </>,
         <>
           {tipoConEmoji(f.tipo)}

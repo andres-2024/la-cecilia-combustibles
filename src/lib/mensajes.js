@@ -181,6 +181,17 @@ export const PREGUNTA = {
     aceptar: 'Sí, enviar'
   }),
 
+  // ---- Panel → Clientes (solo super admin)
+  eliminarCliente: (nombre, resumen) => ({
+    titulo: `¿Eliminar a ${nombre}?`,
+    texto: 'Revisa que sea la persona correcta antes de seguir.',
+    resumen,
+    alerta:
+      'Se borran para siempre su cuenta, sus datos, vehículos y familiares, sus puntos y vouchers del club, y sus pedidos y comprobantes. No se puede deshacer.',
+    aceptar: 'Sí, eliminar',
+    cancelar: 'No, conservarlo',
+    tono: 'peligro'
+  }),
   // ---- Cuenta y libro de quejas
   crearCuenta: ({ nombre, apellido, email, tel }) => ({
     titulo: `¿${conNombre('Creamos tu cuenta', nombre)}?`,
@@ -243,6 +254,11 @@ export const LISTO = {
     texto: `Te avisaremos antes del cumpleaños de ${nombre}.`
   }),
   quitarFamiliar: nombre => ({ titulo: 'Listo', texto: `Quitamos a ${nombre} de tu familia.` }),
+  // ---- Panel → Clientes
+  eliminarCliente: nombre => ({
+    titulo: 'Cliente eliminado',
+    texto: `${nombre} y toda su información se eliminaron correctamente.`
+  }),
   sinFamilia: marcado =>
     marcado
       ? { titulo: '¡Paso completo!', texto: 'Guardamos tu respuesta con éxito.' }

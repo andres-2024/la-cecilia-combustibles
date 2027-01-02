@@ -169,7 +169,7 @@ function TarjetaSocio({ s, alCambiar }) {
       <div>
         <b>{s.nombre || s.email || '—'}</b>
         <small>
-          {s.numero} · DNI {s.dni}
+          <span className="cod">{s.numero}</span> · DNI {s.dni}
           {s.email ? ' · ' + s.email : ''}
         </small>
       </div>
@@ -263,7 +263,7 @@ function BuscarSocio({ alElegir }) {
                   <span>
                     <b>{s.nombre || s.email}</b>
                     <small>
-                      {s.numero} · DNI {s.dni} · {nf(s.saldo)} pts
+                      <span className="cod">{s.numero}</span> · DNI {s.dni} · {nf(s.saldo)} pts
                     </small>
                   </span>
                 </button>
@@ -469,10 +469,10 @@ function Tickets({ productos, version, alCambiar }) {
         <>
           {s.nombre}
           <br />
-          <span className="muted">{s.numero}</span>
+          <span className="muted cod">{s.numero}</span>
         </>,
         nombreProducto(productos, c.producto),
-        c.ticket,
+        c.ticket && <span className="cod">{c.ticket}</span>,
         verDia(c.fecha),
         money(c.monto),
         nf(c.puntos),
@@ -667,7 +667,8 @@ function Voucher({ voucher, setVoucher }) {
               <small>
                 {v.socio?.numero ? (
                   <>
-                    Socio: <b>{v.socio.nombre || '—'}</b> · {v.socio.numero} · DNI {v.socio.dni}
+                    Socio: <b>{v.socio.nombre || '—'}</b> ·{' '}
+                    <span className="cod">{v.socio.numero}</span> · DNI {v.socio.dni}
                   </>
                 ) : (
                   <>

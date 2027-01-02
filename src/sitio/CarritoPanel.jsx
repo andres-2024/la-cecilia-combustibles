@@ -161,7 +161,6 @@ export default function CarritoPanel() {
         className="btn p"
         id="buy"
         ref={botonRef}
-        style={{ marginTop: 12, width: '100%' }}
         disabled={enviando}
         onClick={finalizar}
       >
